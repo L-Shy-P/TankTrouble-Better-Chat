@@ -1,6 +1,6 @@
-# 🛡 TankTrouble Chat Unblock
+# 💬 TankTrouble Better Chat
 
-> Browser extension to unlock multi-language chat in TankTrouble.com
+> A better chat experience for TankTrouble.com — multi-select copy, cached history, reverse order, and optional legacy encoding
 
 <p align="center">
   📖 <a href="docs/INSTALL.md"><b>Install Guide & FAQ</b></a> &nbsp;|&nbsp;
@@ -22,23 +22,59 @@
   <a href="#বাংলা">বাংলা</a>
 </p>
 
-> ⚠️ **Update required: v3.1.0** — the 2026-10-09 TankTrouble update broke every older version; only v3.1.0+ works.
-> ⚠️ **必须更新到 v3.1.0** — 2026-10-09 的 TankTrouble 更新使所有旧版本失效，仅 v3.1.0 及以后可用。
+> ⚠️ **Update required: v4.0.0** — the game now supports multilingual chat natively, so encoding is **off by default**. This release focuses on copy, cached history and reverse order; only enable encoding to talk with users of the legacy Chat Unblocker.
+> ⚠️ **必须更新到 v4.0.0** — 官网现已原生支持多语言聊天，编码**默认关闭**。本版本主打复制、本地缓存与反向显示；仅在需要与旧版 Chat Unblocker 用户通信时才启用编码。
 
 ---
 
 ## English
 
 ### What It Does
-TankTrouble.com blocks non-ASCII characters in chat — Chinese, Japanese, Korean, Arabic, Cyrillic, emoji, and more are rejected by the server. This extension bypasses the restriction by encoding Unicode characters into ASCII-safe `~XXXX` escape sequences before sending, then decoding them back on the receiving end.
+TankTrouble.com now supports multilingual chat natively, so the old Unicode-encoding workaround is no longer needed for everyday chatting. **TankTrouble Better Chat** keeps all the quality-of-life features that the game still lacks: multi-select copy, locally cached chat history that survives a page refresh, reversed chat order, and a copy-direction label. The legacy `~XXXX` encoding is still available (off by default) for players who want to talk to users of the older Chat Unblocker extension.
 
 ### Features
-- 🌍 **All writing systems** — CJK, Arabic, Cyrillic, Thai, Hindi, emoji, special symbols
-- 🔐 **XOR scrambling** — avoids browser/network sensitive-word filters
+- 🧲 **Multi-select & batch copy** — check circles on the left of every message, range selection with live preview, floating toolbar
+- ⇵ **Reverse copy** — copy the current selection in reverse chat order with one click
+- 📚 **Cached chat history** — messages are saved locally and restored after a refresh
+- 🔄 **Reverse chat order** — show the newest message at the bottom (native chat style)
+- **Chat controls** — Send uses the game's chat input. Hover or focus the gear to expand it, or click to keep it open. The gear offers system-message filtering, local player muting, and streaming mode. Stream display settings control the minimum and maximum reading time and simultaneous message count. The defaults are 5–15 seconds and 4 messages.
+- **Chat keyboard controls** — at the end of a draft, press Right to expand the gear. Use Up/Down to select, Right to enter, Left to return, and Space to activate. With an empty input, Left selects the chat bubble. Space collapses chat and Left releases focus.
+- **Saved chat layout and appearance** — opening the game restores the bubble position, chat panel size, and whether chat was expanded. Appearance settings control message font size, input font size, and line height. Configuration backups include the chat layout and the gear's settings.
+- **Lobby rooms** — scroll the original cards or open Rooms and players below the right sidebar. See occupancy, queue, spectators and player names, group guests, and prioritize favorite players' rooms. Use the small refresh button to the left of the panel. In an online match, joining or watching a different room queues a switch for the end of the round. You can cancel the switch from the panel. The player lookup workflow was inspired by [Game Joiner](https://github.com/WillyWonkaBar/TankTrouble-Mod-Loader).
+- 🏷 **Read-direction label** — prefix copied text with "Read top to bottom / bottom to top"
+- 🎛 **Popup panel** with 12-language UI and a sliding encoding-settings sub-page
 - ⏱ **Timeout recovery** — auto-resets UI when server drops the receipt
-- 🎛 **Popup panel** with language selector (12 languages)
-- 🧲 **Multi-select & batch copy** — check circles, range selection with preview, floating toolbar
-- ✍️ **Signature watermark** — non-extension users see `[Chat Unblocker]` tag
+- ✍️ **Signature watermark** — non-extension users see `[Chat Unblocker]` tag (encoding mode only)
+
+### What's New in v4.0.0
+
+- **Stream polish (N21):** Edge feathering follows the collapsing chat area. Temporary messages can switch sides to stay on-screen. The default persistent height is half the input-state height.
+- **流式显示修复（N21）：** 收起时羽化跟随边缘；临时消息会避开屏幕边缘；常显高度默认为输入态的一半。
+
+> 🔧 **Reverse-layout rebuild — 2026-11-24**
+
+- **Stable bubble position** — Round changes preserve the bubble position. The persistent message area stays within the available viewport.
+- **Edge-aware temporary stream** — Temporary messages normally follow the selected layout. If they would run off-screen, the stream can use the other side of the input without a scrollbar.
+- 🔄 **Reverse display order** — CSS places the newest message at the bottom while the game keeps its newest-first DOM order. Selection and copying follow the displayed order.
+- 🖱 **Drag to the screen edges** — In either mode, the bubble can reach every viewport edge with the list open or closed.
+- ↕ **Resize handle** — Drag the outer right corner away from the input to increase the list height, or rightward to widen it.
+
+- 🏷 **Renamed to TankTrouble Better Chat** — the extension is no longer just an encoding bypass; it is a full chat improvement layer
+- 🔴 **Encoding is off by default** — the game ships native multilingual chat now. Turning encoding on shows a warning card (same style as the V1.2 warning) which can be dismissed with "I understand"
+- ⚙️ **Encoding settings sub-page** — Signature / Version Tag / Mirror Site / Message Format moved into a sub-page that slides in from the right with a smooth left-right animation
+- 🐛 **Fixed multi-select losing messages** — copy now reads the selected rows from the DOM (every green row is guaranteed to be included) instead of trusting the internal array, so earlier selections are never dropped when a new range is confirmed
+- 🔤 **Decode separated from encoding** — a dedicated "Decode Messages" toggle controls only whether `~XXXX` / `\uXXXX` is shown as readable text; on by default, independent of send-side encoding
+- 📌 **Always Show Toolbar** — optional; keeps the multi-select toolbar visible with zero selections (selection actions are dimmed)
+- ⇵ **Reverse copy button** in the multi-select toolbar
+- 📚 **Local chat-history cache** — the extension serializes writes to daily shards in `chrome.storage.local`. History restores in configurable chunks (default 50) and preserves the order of messages saved in the same millisecond. In-game history is scoped to the current site.
+- 🗔 **Cache storage manager** — a sub-page tree of year → month → day (all sorted oldest-first) with per-day sizes, a per-day message viewer with filter, single-day export, move-to-trash, trash restore / permanent delete / empty-trash, whole-cache clear, total usage stats and automatic clean-up after N days
+- 📂 **Export & folder access** — export the whole cache or a single day as TXT, and jump straight to the downloads folder from the popup
+- 🛠 **Fixed multi-select toolbar position & overlap** — the toolbar now anchors to the real DOM input (it used to fall back to the top-left corner and get buried under message text); in reverse mode it moves below the input box so it never covers messages; background restored to semi-transparent dark (82%) so it neither hides text nor turns solid black
+- 🖱 **Whole row is clickable** — clicking anywhere on the encoding / cache row (including the label text) opens the sub-page; if you drag-select text, releasing does not navigate
+- 📐 **Fixed bottom-edge height animation** — the target page is rendered before its height is measured; the old order measured an empty page and corrected it 380ms later, making the bottom edge shrink then bounce back
+- 🎛 **Arrow moved to the right of each switch row** (`›` at the far right, text no longer turns green — the whole row brightens instead; label text stays selectable and no longer triggers navigation)
+- ✏️ **Renamed labels** — "Encode Messages" (was "Enable Encoding") now says it converts non-ASCII to Unicode escapes; "Read Direction Label" (was "Copy Direction Label") now explains it marks the reading direction on top of the copied text
+- 🐛 **Fixed the Message Format dropdown being clipped in the sub-page** — the panel temporarily grows to fit the menu
 
 ### What's New in v3.1.0
 - 🚨 **Major release — only v3.1.0+ works**: the 2026-10-09 TankTrouble update removed the interfaces every older version relied on; all versions up to v2.10.x are no longer usable. Please update
@@ -144,15 +180,50 @@ You type "你好"
 ## 中文
 
 ### 功能
-TankTrouble.com 的聊天系统会拦截非 ASCII 字符——中文、日文、韩文、阿拉伯文、表情符号等都会被服务器拒绝。此扩展在发送前将 Unicode 字符编码为 ASCII 安全的 `~XXXX` 转义序列，接收端自动解码还原。
+官网现已原生支持多语言聊天，旧的 Unicode 编码方案不再是日常聊天的必需品。**TankTrouble Better Chat** 保留游戏仍然缺失的体验增强：多选复制、刷新不丢的本地聊天缓存、反向显示聊天记录，以及复制方向标识。旧版 `~XXXX` 编码仍然保留（默认关闭），供需要与旧版 Chat Unblocker 用户通信时手动开启。
 
 ### 特性
-- 🌍 支持所有书写系统
-- 🔐 XOR 加扰规避敏感词过滤器
+- 🧲 多选与批量复制（每条消息左侧勾选圆圈、范围实时预览、浮动工具栏）
+- ⇵ 反向复制（按当前聊天记录顺序逆序复制选中消息）
+- 📚 本地缓存聊天记录（刷新网页后自动恢复）
+- 🔄 反向显示聊天记录（最新消息显示在下方，像原生聊天一样）
+- 🏷 阅读方向标识（在复制文本最上方标注「从上往下阅读 / 从下往上阅读」）
+- 🎛 12 种语言的弹出面板 + 多级左右滑动子页（编码设置 / 缓存设置 / 空间管理 / 回收站）
 - ⏱ 超时无应答自动恢复 UI
-- 🎛 多语言弹出面板（12 种语言）
-- 🧲 多选与批量复制（勾选圆圈、范围预览、浮动工具栏）
-- ✍️ 未装扩展的玩家会看到 `[Chat Unblocker]` 签名水印
+- ✍️ 未装扩展的玩家会看到 `[Chat Unblocker]` 签名水印（仅编码模式）
+
+### v4.0.0 更新内容
+
+> 🔧 **反向布局重做 — 2026-11-24**
+
+- **换局保留气泡位置**：气泡和常显消息区留在屏幕内。
+- **临时消息避开屏幕边缘**：临时消息通常按当前布局显示，空间不足时可换到输入框另一侧，不出现滚动条。
+- 🔄 **反向显示顺序** — CSS 将最新消息显示在底部，游戏 DOM 保持最新消息在前。勾选与复制遵循显示顺序。
+- **聊天设置** — 发送按钮位于输入框内侧。悬停或键盘聚焦会展开齿轮，点击可固定面板。设置里可以隐藏系统消息、选择本地屏蔽玩家并开启流式消息。「流式显示设置」可调整最短停留、最长停留和同时显示条数，默认 5–15 秒、最多 4 条。
+- **聊天快捷键** — 光标在草稿末尾时按 `→` 展开齿轮，再用 `↑` / `↓` 选择、`→` 进入、`←` 返回、空格操作。输入框为空时按 `←` 选中气泡，再按空格收起聊天，或按 `←` 退出输入状态。
+- **布局与外观** — 进入游戏时会恢复气泡位置、聊天面板尺寸和展开或收起状态。「外观设置」可调整消息字号、输入字号和消息行高。扩展弹窗的配置备份包含聊天布局及齿轮设置。
+- **大厅房间** — 用箭头或滚轮浏览原版房间卡片，或从右侧栏下方打开「房间与玩家」查看对局、排队和观战名单。刷新按钮在面板左边，可合并游客并优先显示特别关心的玩家所在房间。联机对局中可预约回合结束后加入或观战另一间房，也可取消预约。找玩家的交互参考了 [Game Joiner](https://github.com/WillyWonkaBar/TankTrouble-Mod-Loader)。
+- 🖱 **气泡可拖到屏幕边缘** — 正向和反向都能在展开或收起时把气泡拖到视口四边。
+- ↕ **调整消息区尺寸** — 把远离输入框的右侧手柄往外拖可增加高度，向右拖可增加宽度。
+
+- 🏷 **更名为 TankTrouble Better Chat** — 扩展不再只是编码绕过工具，而是完整的聊天体验增强层
+- 🔴 **编码默认关闭** — 官网已内置多语言聊天。手动开启编码时弹出与 V1.2 同款样式的警告卡片，可点「我已知晓」关闭
+- ⚙️ **编码设置子页** — 签名 / 版本号 / 镜像站 / 消息格式移入从右侧滑入的子页，左右滑动切换带丝滑动画与面板高度过渡
+- 🐛 **修复多选复制丢消息** — 复制改为以 DOM 中带勾选样式的行为准（每一条看起来变绿的消息都会进入复制结果），不再依赖内部数组，连续确认新范围时先前的勾选不会被丢掉
+- 📚 **本地聊天缓存** — 扩展将消息按天依次写入 `chrome.storage.local`。历史记录分批恢复，默认每批 50 条，并保留同一毫秒内的消息顺序。游戏内只恢复当前站点的历史。
+- 🗔 **缓存空间管理** — 子页里按「年 → 月 → 日」逐级查看（全部从早到晚排序），显示每天的数据量；点进某天可筛选、查看具体消息、导出或移入回收站。回收站支持恢复 / 彻底删除 / 清空；另有一键清空全部缓存、总占用统计与「超过 N 天自动清理」
+- 📂 **导出与文件夹** — 支持导出全部缓存或单日 TXT；可直接打开下载文件夹管理导出的文件
+- 🛠 **修复多选工具栏位置与遮挡** — 工具栏改为直查真实 DOM 输入框定位（此前取不到输入框会退到屏幕左上角并被消息文字压住）；反向模式下工具栏自动落到输入框**下方**，不再压住消息；背景恢复半透明深色（不透明度 82%），不会透字也不死黑
+- 🖱 **整行可点** — 编码 / 缓存入口整行（含文字区域）单击都会进入子页；长按拖动选中文字后松手不进入（有选区时拦截 click）
+- 📐 **修复下边缘高度动画** — 页面切换先渲染目标页再测高度；旧实现先量到空页高度、380ms 后又改成真实高度，导致底部先缩后弹
+- 🎛 **箭头移到开关行最右侧**（`›` 位于按钮右侧，暗示向右滑入子页）；去掉文字变绿，改为整行背景变亮；标签文字保持可选中，点击文字不再误触子页
+- ✏️ **文案改名** — 「启用编码」改为「编码消息」，描述为「把非 ASCII 字符编码成 Unicode 码的形式」；「复制方向标识」改为「阅读方向标识」，描述为「在复制出的文本最上方标注阅读方向，比如『从上往下阅读』」
+- 🐛 **修复子页消息格式下拉被裁剪** — 展开下拉时面板临时撑高，两个选项都完整可见
+- 🔤 **解码与编码分离** — 新增独立「解码消息」开关，只控制 `~XXXX` / `\uXXXX` 是否显示成可读文字；默认开启，与发送侧编码互不影响
+- 📌 **常驻工具栏** — 可选：没有勾选时也显示多选工具栏（选中类按钮置灰）
+- ⚙️ **编码设置入口** — 整个编码开关块可点击；所有开关统一右对齐
+- ⇵ **多选工具栏新增反向复制按钮**
+- 🏷 **阅读方向标识开关** — 可选在复制文本最上方加一行阅读方向说明
 
 ### v3.1.0 更新内容
 - 🚨 **大版本发布——仅 v3.1.0+ 可用**：2026-10-09 游戏更新移除了所有旧版依赖的接口，v2.10.x 及更早版本全部失效，请务必更新
@@ -1066,8 +1137,35 @@ MIT © 2026 L_Shy_P
 
 ## Changelog / 更新日志
 
-> ⛔ **All versions before v3.1.0 are no longer usable** — the 2026-10-09 TankTrouble update removed the interfaces they depend on. Only v3.1.0+ works.
-> ⛔ **v3.1.0 之前的所有版本均已失效** — 2026-10-09 的 TankTrouble 更新移除了它们依赖的接口，仅 v3.1.0 及以后可用。
+> ⛔ **All versions before v3.1.0 are no longer usable** — the 2026-10-09 TankTrouble update removed the interfaces they depend on. v3.1.0+ works; **v4.0.0** is the current release.
+> ⛔ **v3.1.0 之前的所有版本均已失效** — 2026-10-09 的 TankTrouble 更新移除了它们依赖的接口。v3.1.0 及以后可用，**v4.0.0** 为当前版本。
+
+### v4.0.0 — 2026-11-16
+
+**Better Chat / 聊天体验增强：**
+- 🏷 **Renamed to TankTrouble Better Chat** — no longer just an encoding bypass; now a full chat improvement layer
+- 🏷 **更名为 TankTrouble Better Chat** — 不再只是编码绕过工具，而是完整的聊天体验增强层
+- 🔴 **Encoding is off by default** — the game now supports multilingual chat natively; turning encoding on shows a dismissible warning card styled like the V1.2 warning
+- 🔴 **编码默认关闭** — 官网已原生支持多语言聊天；手动开启时显示可关闭的警告卡片（与 V1.2 警告同款样式）
+- ⚙️ **Encoding settings sub-page** — Signature / Version Tag / Mirror Site / Message Format moved into a sub-page with a smooth left-right slide and panel-height transition
+- ⚙️ **编码设置子页** — 签名 / 版本号 / 镜像站 / 消息格式移入子页，左右滑动切换并平滑过渡面板高度
+- 🐛 **Fixed multi-select dropping earlier messages** — copy now reads selected rows from the DOM, so every row that looks green is guaranteed to be copied instead of only the latest confirmed range
+- 🐛 **修复多选丢失先前消息** — 复制改为以 DOM 中的勾选行为准，所有看起来变绿的行都会进入复制结果，而不只是最近确认的一段
+- 📚 **Local chat-history cache** — messages are stored in `chrome.storage.local` per day, restored in configurable chunks while scrolling, with a year/month/day storage manager, trash and export (fingerprint de-duplicated)
+- 📚 **本地聊天缓存** — 消息按天存入 `chrome.storage.local`，滚动时按可配置分块恢复；带年/月/日空间管理、回收站与导出（文本指纹去重）
+- 🔄 **Reverse chat order** — CSS places the newest message at the bottom while the game keeps its newest-first DOM order. Selection and copying follow the displayed order.
+- 🔄 **反向显示聊天记录** — CSS 把最新消息显示在底部，游戏 DOM 保持最新消息在前。勾选与复制遵循显示顺序。
+- 🔤 **Decode separated from encoding** — independent "Decode Messages" toggle (default on), plus an "Always Show Toolbar" switch
+- 🔤 **解码与编码分离** — 独立「解码消息」开关（默认开），并新增「常驻工具栏」开关
+- ⇵ **Reverse copy button** in the toolbar + optional **read-direction label** at the top of copied text
+- ⇵ **工具栏反向复制按钮** + 可选的**复制方向标识**（从下往上 / 从上往下读）
+
+#### Reverse-layout rebuild — 2026-11-24 / 反向布局重做 — 2026-11-24
+
+- **Stable bubble position** — Round changes preserve the bubble position. The persistent message area stays within the available viewport.
+- 🧭 **换局保留气泡位置** — 贴边时，输入框和消息列表会向屏幕内让位。
+- 🖱 **Drag and resize** — Both directions use the full viewport for bubble dragging. The resize handle follows the outer right corner of the list.
+- 🖱 **拖动与缩放** — 正向和反向都可把气泡拖到视口四边。缩放手柄跟随消息列表远离输入框的右侧角落。
 
 ### v3.1.0 — 2026-10-13
 
@@ -1286,5 +1384,5 @@ MIT © 2026 L_Shy_P
 
 ## Links
 
-- 🔗 [GitHub Repository](https://github.com/L-Shy-P/TankTrouble-Chat-Unblock)
+- 🔗 [GitHub Repository](https://github.com/L-Shy-P/TankTrouble-Better-Chat)
 - 🎮 [TankTrouble.com](https://tanktrouble.com)

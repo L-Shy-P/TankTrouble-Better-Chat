@@ -1,0 +1,663 @@
+#chat.tt-chat-viewport {
+  --tt-send-size: clamp(25px, calc(var(--tt-chat-panel-width) - 55px), 48px);
+}
+
+#chat.tt-chat-viewport .content > form.tt-chat-compose {
+  --tt-compose-start: 0px;
+  display: grid;
+  width: 4px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--tt-send-size));
+  align-items: center;
+  /* Native and skin padding is sized for a form without a send column. */
+  padding: 0 2px 0 var(--tt-compose-start) !important;
+  transition: width .3s .2s, padding .3s .2s;
+}
+
+#chat.tt-chat-viewport:is(.open, .opening) .content > form.tt-chat-compose {
+  --tt-compose-start: 25px;
+  width: var(--tt-chat-panel-width);
+  /* A hidden draft textarea can still match :placeholder-shown.
+     Size the form from the visible grid row, not the stock placeholder rule. */
+  height: auto;
+  min-height: 18px;
+  transition: width .3s, padding .3s;
+}
+
+#chat.tt-chat-viewport .content > form.tt-chat-compose > textarea {
+  grid-area: 1 / 1;
+  box-sizing: border-box;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  left: auto;
+  padding-right: 4px;
+}
+
+#chat.tt-chat-viewport .tt-chat-compose > .autocompleteMirror {
+  grid-area: 1 / 1 / 2 / 2;
+  box-sizing: border-box;
+  left: 0;
+  right: 0;
+  width: auto;
+  padding-right: 4px;
+}
+
+#chat .tt-chat-send {
+  grid-area: 1 / 2;
+  box-sizing: border-box;
+  width: 100%;
+  height: 16px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  border: 1px solid #adbfda;
+  border-radius: 4px;
+  background: #edf3fd;
+  color: #244b87;
+  font: 600 11px/1 "Segoe UI", Arial, sans-serif;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  transition: background-color .18s, border-color .18s, color .18s, transform .2s,
+    box-shadow .18s, opacity .18s, visibility 0s .18s;
+}
+
+#chat:is(.opening, .open) .tt-chat-send {
+  opacity: 1;
+  visibility: visible;
+  transition-delay: 0s;
+}
+
+#chat .tt-chat-send:is(:hover, :focus-visible) {
+  outline: 0;
+  background: #dce9ff;
+  border-color: #688ccc;
+  box-shadow: 0 2px 5px #36588838;
+}
+
+#chat .tt-chat-send:enabled:active { transform: scale(.94); }
+#chat .tt-chat-send:disabled {
+  background:#ededee; border-color:#d6d6d8; color:#858588;
+  cursor:default; box-shadow:none;
+}
+#chat .content > form > :is(textarea[data-tt-draft-source], textarea[data-tt-offline-draft][hidden]) {
+  display:none !important;
+}
+/* Use a full line box for CJK instead of pinning the placeholder to 16px. */
+#chat.tt-chat-viewport:is(.open, .opening) .content > form.tt-chat-compose > textarea[data-tt-offline-draft] {
+  --tt-draft-line: max(19px, calc(1.25em + 3px));
+  height: var(--tt-draft-line);
+  min-height: var(--tt-draft-line) !important;
+  max-height: min(calc(5em + 3px), max(var(--tt-draft-line), calc(var(--tt-chat-view-height, 100vh) - 12px)));
+  line-height: 1.25;
+  padding-top: 0;
+  padding-bottom: 3px;
+  overflow-y: auto;
+  /* Preserve the native fade, but never animate a stale height. */
+  transition-property: opacity;
+}
+#chat.tt-chat-viewport:is(.open, .opening) .content > form.tt-chat-compose[data-tt-draft-width-ready] > textarea[data-tt-offline-draft] {
+  height: var(--tt-draft-fit, var(--tt-draft-line));
+}
+#chat .tt-chat-compose > textarea[data-tt-offline-draft]::placeholder {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+#chat .status.button:focus-visible {
+  outline: 2px solid #426bc1;
+  outline-offset: -3px;
+  border-radius: 13px;
+  filter: brightness(1.08);
+}
+#chat .status.button { transition: filter .18s, outline-offset .18s; }
+
+:is(.tt-chat-filter-dock, .tt-lobby-tools) {
+  --tt-filter-ease: cubic-bezier(.18,.78,.23,1);
+  --tt-shell-duration: .32s;
+}
+
+.tt-chat-filter-dock {
+  position: fixed;
+  z-index: 2147483050;
+  left: var(--tt-dock-x);
+  top: var(--tt-dock-y);
+  height: 26px;
+  width: 0;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--tt-shell-duration) var(--tt-filter-ease), visibility 0s var(--tt-shell-duration);
+}
+
+.tt-chat-filter-dock.tt-dock-active { opacity: 1; visibility: visible; transition-delay: 0s; }
+.tt-chat-filter-dock:has(> .tt-filter-overlap) { --tt-shell-duration: .35s; }
+
+/* Keep the hover path continuous when edge placement clears the input row. */
+.tt-dock-active:has(> .tt-filter-visible)::before {
+  content: "";
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 28px;
+  height: calc(26px + var(--tt-shell-clearance));
+  pointer-events: auto;
+}
+
+.tt-dock-active:has(> .tt-filter-visible.tt-filter-up)::before { top: auto; bottom: 0; }
+
+.tt-chat-filter-menu {
+  --tt-gear-shift: 0px;
+  --tt-gear-reserve: 0px;
+  --tt-shell-offset: 0px;
+  --tt-width-time: var(--tt-shell-duration);
+  --tt-width-delay: 0s;
+  --tt-offset-time: var(--tt-shell-duration);
+  --tt-offset-delay: 0s;
+  position: absolute;
+  top: var(--tt-shell-offset);
+  right: calc(-1 * var(--tt-gear-shift));
+  box-sizing: border-box;
+  width: 28px;
+  height: 26px;
+  border: 1px solid #a7bce0;
+  border-radius: 7px;
+  background: #f7faff;
+  color: #243552;
+  box-shadow: 0 1px 4px #334f7b2b;
+  pointer-events: auto;
+  font: 13px/1.35 "Segoe UI", Arial, sans-serif;
+  text-align: left;
+  transition: width var(--tt-width-time) var(--tt-filter-ease) var(--tt-width-delay),
+    height var(--tt-shell-duration) var(--tt-filter-ease),
+    right var(--tt-width-time) var(--tt-filter-ease) var(--tt-width-delay),
+    top var(--tt-offset-time) var(--tt-filter-ease) var(--tt-offset-delay),
+    bottom var(--tt-offset-time) var(--tt-filter-ease) var(--tt-offset-delay),
+    border-radius var(--tt-shell-duration) var(--tt-filter-ease),
+    background-color var(--tt-shell-duration) var(--tt-filter-ease),
+    box-shadow var(--tt-shell-duration) var(--tt-filter-ease),
+    border-color var(--tt-shell-duration) var(--tt-filter-ease);
+}
+
+.tt-chat-filter-menu.tt-filter-up { top: auto; bottom: var(--tt-shell-offset); --tt-gear-reserve: 28px; }
+
+/* At the viewport edge, first clear the composer vertically. Shrink before
+   returning so the panel's border never sweeps across the text field. */
+.tt-chat-filter-menu.tt-filter-overlap {
+  --tt-width-time: .22s;
+  --tt-offset-time: .13s;
+  --tt-offset-delay: .22s;
+}
+
+.tt-chat-filter-menu.tt-filter-overlap.tt-filter-visible {
+  --tt-width-delay: .13s;
+  --tt-offset-delay: 0s;
+}
+
+.tt-chat-filter-menu.tt-filter-visible {
+  --tt-gear-shift: var(--tt-shell-overhang);
+  --tt-shell-offset: var(--tt-shell-clearance);
+  width: var(--tt-shell-width);
+  height: min(var(--tt-shell-room), calc(35px + var(--tt-view-height, 112px) + var(--tt-gear-reserve)));
+  border-radius: 12px;
+  border-color: #8ea9d4;
+  background: #fff;
+  box-shadow: 0 8px 26px #294b7a30;
+}
+
+.tt-chat-filter-gear {
+  position: absolute;
+  top: 0;
+  right: var(--tt-gear-shift);
+  width: 26px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: #edf3fe;
+  color: #305789;
+  font: 17px/1 Arial, sans-serif;
+  cursor: pointer;
+  transition: right var(--tt-width-time) var(--tt-filter-ease) var(--tt-width-delay),
+    color .18s, background-color .18s, box-shadow .18s;
+}
+
+.tt-filter-up .tt-chat-filter-gear { top: auto; bottom: 0; }
+.tt-chat-filter-gear span { transition: transform .32s var(--tt-filter-ease); }
+.tt-chat-filter-gear:is(:hover, :focus-visible, [aria-pressed="true"]) {
+  outline: none;
+  background: #dce9fc;
+  box-shadow: inset 0 0 0 1px #8daada;
+}
+.tt-filter-visible .tt-chat-filter-gear span { transform: rotate(45deg); }
+.tt-chat-filter-gear:active span { transform: rotate(45deg) scale(.83); }
+
+.tt-filter-content-clip {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.tt-filter-contents {
+  position: absolute;
+  left: 0;
+  top: 0;
+  box-sizing: border-box;
+  width: calc(var(--tt-shell-width, 265px) - 2px);
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  transition: opacity .13s ease-in, transform .19s var(--tt-filter-ease);
+}
+
+.tt-filter-visible .tt-filter-contents {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  transition-delay: .11s;
+}
+.tt-filter-visible.tt-filter-overlap .tt-filter-contents { transition-delay: .18s; }
+
+.tt-filter-heading {
+  height: 32px;
+  box-sizing: border-box;
+  padding: 8px var(--tt-heading-right, 12px) 5px var(--tt-heading-left, 36px);
+  color: #274e88;
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tt-filter-aperture { height: var(--tt-view-height, 112px); overflow: clip; }
+.tt-filter-track {
+  display: grid;
+  width: 400%;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+  transition: transform .31s var(--tt-filter-ease);
+}
+
+.tt-chat-filter-menu[data-view="1"] .tt-filter-track { transform: translateX(-25%); }
+.tt-chat-filter-menu[data-view="2"] .tt-filter-track { transform: translateX(-50%); }
+.tt-chat-filter-menu[data-view="3"] .tt-filter-track { transform: translateX(-75%); }
+
+.tt-filter-view {
+  box-sizing: border-box;
+  position: relative;
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  max-height: max(0px, calc(var(--tt-shell-room, 320px) - 35px - var(--tt-gear-reserve)));
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-gutter: stable;
+  scrollbar-color: #a3badf transparent;
+  padding: 3px 7px 8px;
+}
+
+.tt-filter-cursor {
+  position: absolute;
+  pointer-events: none;
+  left: 7px;
+  right: 7px;
+  top: 0;
+  opacity: 0;
+  border-radius: 7px;
+  background: #dfebff;
+  box-shadow: inset 2px 0 #577fca, inset 0 0 0 1px #bacff3;
+  transition: transform .22s var(--tt-filter-ease), opacity .18s, height .22s var(--tt-filter-ease);
+}
+
+.tt-filter-contents button, .tt-filter-contents input {
+  box-sizing: border-box;
+  position: relative;
+  color: inherit;
+  font: inherit;
+  margin: 0;
+  transition: background-color .18s, color .18s, transform .19s var(--tt-filter-ease), box-shadow .18s;
+}
+
+.tt-filter-contents button { cursor: pointer; border: 0; border-radius: 7px; }
+.tt-filter-option {
+  width: 100%;
+  min-height: 31px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-align: left;
+  background: transparent;
+  padding: 5px 8px;
+}
+
+.tt-filter-option > span:first-child { margin-right: auto; overflow-wrap: anywhere; }
+.tt-filter-contents button:focus-visible { outline: none; box-shadow: inset 0 0 0 1px #759bd3; }
+.tt-filter-option:hover { background: #e7effd; }
+.tt-filter-contents button:active { transform: scale(.97); }
+.tt-filter-count, .tt-filter-arrow, .tt-filter-player-action, .tt-filter-empty, .tt-filter-native, .tt-filter-group-title {
+  color: #526788;
+  font-size: 11px;
+}
+
+.tt-filter-arrow { font-size: 19px; line-height: 1; transition: transform .21s var(--tt-filter-ease); }
+.tt-filter-option:hover .tt-filter-arrow { transform: translateX(2px); }
+.tt-filter-player-action { flex: none; }
+.tt-filter-player-group {
+  margin-top: 5px;
+  padding: 3px;
+  border: 1px solid #dce6f4;
+  border-radius: 8px;
+  background: #f5f8fe;
+}
+.tt-filter-player-group-muted { border-color: #e3d9d5; background: #fcf7f4; }
+.tt-filter-group-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 4px 6px;
+  font-weight: 650;
+}
+.tt-filter-player-group-muted .tt-filter-group-title { color: #795344; }
+.tt-filter-group-count {
+  min-width: 18px;
+  padding: 1px 4px;
+  border-radius: 9px;
+  background: #e6edf9;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.tt-filter-player-group-muted .tt-filter-group-count { background: #f0e4dd; }
+
+.tt-filter-switch {
+  flex: none;
+  position: relative;
+  width: 29px;
+  height: 16px;
+  border-radius: 10px;
+  background: #adb8ca;
+  transition: background-color .22s;
+}
+
+.tt-filter-switch::after {
+  content: "";
+  position: absolute;
+  inset: 3px auto auto 3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: white;
+  transition: transform .24s var(--tt-filter-ease);
+}
+
+[aria-checked="true"] > .tt-filter-switch { background: #447ac9; }
+[aria-checked="true"] > .tt-filter-switch::after { transform: translateX(13px); }
+
+.tt-filter-entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; }
+.tt-filter-entry input, .tt-filter-stream-field input {
+  min-width: 0;
+  height: 30px;
+  border: 1px solid #aebcce;
+  border-radius: 6px;
+  outline: 0;
+  background: #f7f9fd;
+  padding: 5px 7px;
+}
+.tt-filter-entry input::placeholder { color: #63748f; }
+.tt-filter-contents input:focus { box-shadow: inset 0 0 0 1px #618ac8; }
+.tt-filter-add { background: #e3edfc; padding: 0 9px; }
+.tt-filter-add:hover { background: #cadcfa; }
+.tt-filter-empty, .tt-filter-native { margin: 5px 8px; }
+.tt-filter-native { border-top: 1px solid #e3e9f2; padding-top: 6px; }
+
+.tt-filter-stream-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+  padding: 0 8px;
+  cursor: text;
+}
+.tt-filter-stream-field span { position: relative; }
+.tt-filter-stream-field input { width: 46px; height: 26px; text-align: center; font-variant-numeric: tabular-nums; }
+.tt-filter-stream-defaults { color: #315d96; }
+.tt-filter-temporary-hint { color: #63748f; margin: 0 8px 5px; font-size: 11px; line-height: 1.35; }
+.tt-chat-filter-dock[data-tt-reset-motion] {
+  transition: opacity .18s ease, visibility 0s, left .24s var(--tt-filter-ease), top .24s var(--tt-filter-ease);
+}
+.tt-filter-reset-range { color: #315d96; transition: color .2s, transform .18s; }
+.tt-filter-reset-range:active { transform: scale(.98); }
+.tt-filter-reset-range-icon { margin-inline-start: auto; opacity: .66; }
+.tt-filter-reset-range[data-resetting] .tt-filter-reset-range-icon {
+  animation: tt-range-reset .34s var(--tt-filter-ease);
+}
+@keyframes tt-range-reset { from { transform: rotate(0); } to { transform: rotate(-360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .tt-filter-reset-range[data-resetting] .tt-filter-reset-range-icon { animation: none; }
+}
+
+#chat.tt-chat-message-font .chatMessage { font-size: var(--tt-chat-message-size); }
+#chat.tt-chat-line-spacing .chatMessage { line-height: var(--tt-chat-line-spacing); }
+#chat.tt-chat-input-font .tt-chat-compose {
+  min-height: calc(1.3 * var(--tt-chat-input-size) + 2px);
+}
+#chat.tt-chat-input-font .tt-chat-compose :is(textarea, .autocompleteMirror) {
+  font-size: var(--tt-chat-input-size);
+}
+#chat.tt-chat-input-font .tt-chat-compose textarea {
+  min-height: calc(1.3 * var(--tt-chat-input-size) + 2px) !important;
+}
+
+#chat .chatMessage[data-tt-filtered]:not([data-tt-filter-leaving]) { display: none !important; }
+#chat .chatMessage[data-tt-filter-leaving] { pointer-events: none; overflow: clip; }
+
+/* Scroll offsets are measured in CSS pixels. Drive the handle and scrollport
+   from the same interpolated, snapped edge so anchored text does not alternate
+   between fractional translations while the list expands. */
+@property --tt-chat-range-track {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+#chat.tt-chat-viewport { --tt-chat-range-track: var(--tt-chat-height-limit, 0px); }
+
+/* Keep the native scrollable message list for the always-visible range.
+   Only the zero-height mode uses expiring projected notifications. */
+#chat.tt-chat-viewport:has(> .tt-chat-feed) {
+  --tt-chat-range: var(--tt-chat-range-track);
+  --tt-chat-range: round(nearest, var(--tt-chat-range-track), 1px);
+  --tt-chat-layout-range: var(--tt-chat-fixed-range, var(--tt-chat-range));
+  --tt-chat-hidden-range: max(0px, calc(var(--tt-chat-layout-range) - var(--tt-chat-range)));
+  --tt-chat-range-ease: .22s cubic-bezier(.2,.75,.25,1);
+  --tt-stream-configured-height: calc(var(--tt-chat-height-limit) / 2);
+  transition: --tt-chat-range-track var(--tt-chat-range-ease);
+}
+#chat.tt-chat-viewport.tt-chat-stream-idle {
+  --tt-chat-range-track: min(var(--tt-chat-height-limit), var(--tt-stream-configured-height));
+}
+#chat.tt-chat-viewport.tt-chat-stream-legacy-only { --tt-chat-range-track: 0px; }
+#chat.tt-chat-viewport:has(> .tt-chat-feed) .content > .body {
+  top: calc(var(--tt-chat-edge-y) - var(--tt-chat-side-offset) * var(--tt-chat-layout-range)) !important;
+  width: var(--tt-chat-list-width) !important;
+  height: var(--tt-chat-layout-range) !important;
+  max-height: none;
+  min-height: 0;
+  overflow-anchor: none;
+  transition: width var(--tt-chat-range-ease),
+    clip-path .2s ease, opacity .16s ease, visibility 0s;
+}
+#chat.tt-chat-viewport:is(.open, .opening):has(> .tt-chat-feed) .content > .body {
+  clip-path: inset(calc(var(--tt-chat-side-offset) * var(--tt-chat-hidden-range)) 0
+    calc((1 - var(--tt-chat-side-offset)) * var(--tt-chat-hidden-range)) 0);
+  /* The clip is driven by the single animated range, not a second transition. */
+  transition-property: width, opacity, visibility;
+}
+/* The original fade uses the layout box edges. While that box stays fixed,
+   move its fade stops with the revealed edges and include the cropped rows. */
+#chat.tt-chat-viewport:is(.open, .opening):has(> .tt-chat-feed) .content > .body:not(.dragging) {
+  --tt-mask-top: calc(var(--tt-chat-side-offset) * var(--tt-chat-hidden-range));
+  --tt-mask-bottom: calc((1 - var(--tt-chat-side-offset)) * var(--tt-chat-hidden-range));
+  --tt-mask-gap-top: calc(var(--chat-scroll-top, 0px) + var(--tt-mask-top));
+  --tt-mask-gap-bottom: calc(var(--chat-scroll-bottom, 0px) + var(--tt-mask-bottom));
+  --tt-mask-width: min(40px, calc(var(--tt-chat-range) / 2));
+  mask-image: linear-gradient(to bottom,
+    transparent calc(var(--tt-mask-top) - (1px - min(var(--tt-mask-gap-top), 1px)) * 9999),
+    #000 calc(var(--tt-mask-top) + min(var(--tt-mask-gap-top), var(--tt-mask-width))),
+    #000 calc(100% - var(--tt-mask-bottom) - min(var(--tt-mask-gap-bottom), var(--tt-mask-width))),
+    transparent calc(100% - var(--tt-mask-bottom) + (1px - min(var(--tt-mask-gap-bottom), 1px)) * 9999));
+}
+#chat.tt-chat-viewport.tt-chat-stream-idle.tt-chat-stream-legacy-only > .ui-resizable-handle {
+  display: none !important;
+}
+#chat.tt-chat-viewport:has(> .tt-chat-feed) > .ui-resizable-handle {
+  top: calc(var(--tt-chat-edge-y) + var(--tt-chat-side-sign) * var(--tt-chat-range)) !important;
+  left: calc(var(--tt-chat-panel-x) + var(--tt-chat-list-width) + 20px) !important;
+  transition: left var(--tt-chat-range-ease);
+  touch-action: none;
+}
+#chat.tt-chat-viewport[data-tt-range-drag],
+#chat.tt-chat-viewport[data-tt-range-drag] > .ui-resizable-handle { transition: none; }
+#chat.tt-chat-viewport[data-tt-range-drag]:has(> .tt-chat-feed) .content > .body {
+  transition: opacity .18s ease, visibility 0s;
+}
+#chat.tt-chat-viewport[data-tt-range-drag].tt-chat-stream-transient .content > .body {
+  transition: opacity .18s ease, visibility 0s .18s;
+}
+#chat.tt-chat-stream-idle :is(.whistle, .reportedWhistle, .autocompleteDropdown) { visibility: hidden; }
+#chat.tt-chat-stream-transient :is(.content > .body, .scrollbar) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition-delay: 0s, 0s, 0s, .22s;
+}
+#chat.tt-chat-stream-transient .content > .body * { pointer-events: none !important; }
+/* One owner for the original thumb geometry; the original drag handler still
+   uses its live bounds. Ignore inline display:none from the native update
+   racing the range transition. Non-overflowing lists still hide the thumb. */
+#chat.tt-chat-viewport > .scrollbar[data-tt-managed-scrollbar] {
+  display: block !important;
+  left: var(--tt-track-x) !important;
+  top: var(--tt-track-y) !important;
+  height: var(--tt-track-height) !important;
+}
+/* Use the actual animated value in CSS, so a frame cannot resize the
+   clip first and move the track one frame later. */
+#chat.tt-chat-viewport[data-tt-chat-reveal] > .scrollbar[data-tt-managed-scrollbar] {
+  top: calc(var(--tt-chat-edge-y) - var(--tt-chat-side-offset) * var(--tt-chat-range)) !important;
+  height: var(--tt-chat-range) !important;
+}
+@supports (top: calc(1px * (2px / 3px))) {
+  #chat.tt-chat-viewport[data-tt-chat-reveal] > .scrollbar[data-tt-managed-scrollbar] .thumb {
+    --tt-live-thumb-size: min(calc(var(--tt-chat-range) - 2px),
+      max(12px, calc(20px + 30px * (var(--tt-chat-range) / var(--tt-track-total)))));
+    --tt-live-scroll-ratio: clamp(0,
+      (var(--tt-track-scroll) + var(--tt-chat-side-offset) * var(--tt-chat-hidden-range)) /
+      max(1px, calc(var(--tt-track-total) - var(--tt-chat-range))), 1);
+    height: var(--tt-live-thumb-size) !important;
+    top: calc((var(--tt-chat-range) - var(--tt-live-thumb-size)) * var(--tt-live-scroll-ratio)) !important;
+  }
+}
+#chat.tt-chat-viewport > .scrollbar[data-tt-managed-scrollbar="hidden"] {
+  opacity: 0;
+  pointer-events: none !important;
+  visibility: hidden;
+}
+#chat.tt-chat-viewport:not(.tt-chat-stream-transient) > .scrollbar[data-tt-managed-scrollbar="visible"] {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+#chat.tt-chat-viewport > .scrollbar[data-tt-managed-scrollbar] .thumb {
+  height: var(--tt-thumb-height) !important;
+  top: var(--tt-thumb-y) !important;
+}
+/* Keep wheel handling but never let an extra browser scrollbar appear on the right. */
+#chat.tt-chat-viewport .content > .body,
+#chat.tt-chat-viewport .tt-chat-feed { scrollbar-width: none !important; }
+#chat.tt-chat-viewport .content > .body::-webkit-scrollbar,
+#chat.tt-chat-viewport .tt-chat-feed::-webkit-scrollbar { display: none !important; }
+
+.tt-chat-feed {
+  position: absolute;
+  left: calc(var(--tt-chat-panel-x) + 20px);
+  top: var(--tt-chat-edge-y);
+  width: var(--tt-chat-list-width);
+  overflow: visible;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity .18s ease, visibility 0s .18s;
+}
+#chat.tt-chat-stream-transient:is(.open, .opening) .tt-chat-feed {
+  visibility: visible;
+  opacity: 1;
+  transition-delay: 0s;
+}
+.tt-chat-feed-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  position: absolute;
+  inset: 0 0 auto;
+  pointer-events: none;
+}
+#chat .tt-chat-feed[data-tt-feed-side="above"] { top: var(--tt-chat-feed-above, var(--tt-chat-edge-y)); }
+#chat .tt-chat-feed[data-tt-feed-side="below"] { top: var(--tt-chat-feed-below, var(--tt-chat-edge-y)); }
+#chat.tt-chat-above .tt-chat-feed:not([data-tt-feed-side]) .tt-chat-feed-stack,
+#chat .tt-chat-feed[data-tt-feed-side="above"] .tt-chat-feed-stack {
+  inset: auto 0 0;
+  flex-direction: column-reverse;
+}
+#chat .tt-chat-feed-stack .tt-chat-feed-line {
+  overflow-wrap: anywhere;
+  pointer-events: auto;
+}
+#chat .tt-chat-feed-exit { pointer-events: none; }
+#chat:not(.tt-chat-stream-transient) .tt-chat-feed * { pointer-events: none !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tt-chat-filter-dock, .tt-chat-filter-menu, .tt-chat-filter-menu *, .tt-chat-filter-menu *::after,
+  #chat .tt-chat-send, #chat .status.button, #chat .tt-chat-feed, #chat.tt-chat-viewport:has(> .tt-chat-feed),
+  #chat.tt-chat-viewport:has(> .tt-chat-feed) :is(.content > .body, .scrollbar, .ui-resizable-handle) {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}
+
+
+/* Only extension-rendered projections need their own hover rule.
+   Official live names use the website CSS and listener unchanged. */
+#chat:has(.content > form textarea:disabled):not(:has(textarea[data-tt-offline-draft]:not([hidden]))) :is(.tt-cached-rows,.tt-chat-feed) .username[data-tt-whisper-ready] { cursor: default; background-image: none; }
+#chat.tt-chat-stream-idle:has(.content > form textarea:enabled) .tt-chat-feed-stack .username[data-tt-whisper-ready] { pointer-events: auto; }
+
+/* The missing-name affordance itself uses the site's .username.foreign CSS. */
+.tt-history-mention-notice {
+  --tt-notice-bg:#fff;
+  --tt-notice-line:#dedee2;
+  position:fixed; z-index:2147483647;
+  width:max-content; max-width:min(280px,calc(100vw - 16px)); margin:0; box-sizing:border-box;
+  padding:7px 10px; border:1px solid var(--tt-notice-line); border-radius:8px;
+  color:#37373b; background:var(--tt-notice-bg); font:500 12px/1.45 system-ui,sans-serif;
+  box-shadow:0 3px 12px rgba(29,29,34,.14); pointer-events:none;
+}
+.tt-history-mention-notice::after {
+  content:""; position:absolute; left:var(--tt-notice-arrow,50%); bottom:-4px;
+  width:6px; height:6px; transform:translateX(-50%) rotate(45deg);
+  background:var(--tt-notice-bg); border-right:1px solid var(--tt-notice-line); border-bottom:1px solid var(--tt-notice-line);
+}
+.tt-history-mention-notice[data-placement="below"]::after {
+  top:-4px; bottom:auto; transform:translateX(-50%) rotate(225deg);
+}
+.tt-history-mention-notice[hidden] { display:none; }
+@media (prefers-reduced-motion:no-preference) {
+  .tt-history-mention-notice:not([hidden]) { animation:tt-history-notice-in .14s ease-out; }
+  .tt-history-mention-notice[data-leaving="1"]:not([hidden]) { animation:tt-history-notice-out .15s ease-in both; }
+  @keyframes tt-history-notice-in { from { opacity:0; transform:translateY(3px); } }
+  @keyframes tt-history-notice-out { to { opacity:0; transform:translateY(3px); } }
+}

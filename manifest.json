@@ -1,18 +1,35 @@
 {
   "manifest_version": 3,
-  "name": "TankTrouble Chat Unblock",
-  "version": "3.1.0",
-  "description": "Unlock multi-language chat in TankTrouble.com — 中文 / 日本語 / 한국어 / العربية / emoji & more",
+  "name": "TankTrouble Better Chat",
+  "version": "4.0.0",
+  "description": "Better chat for TankTrouble.com — multi-select copy, cached chat history, reverse order, and optional legacy encoding",
   "homepage_url": "https://github.com/L-Shy-P/TankTrouble-Chat-Unblock",
   "icons": {
     "128": "icon.png"
   },
+  "background": {
+    "service_worker": "cache-store.js"
+  },
   "content_scripts": [
     {
       "matches": ["*://tanktrouble.com/*", "*://*.tanktrouble.com/*"],
-      "js": ["early-hook.js"],
+      "css": ["lobby.css"],
+      "js": ["chat-native-names.js", "early-hook.js", "lobby-roster.js", "lobby.js"],
       "run_at": "document_start",
       "world": "MAIN",
+      "all_frames": true
+    },
+    {
+      "matches": ["*://tanktrouble.com/*", "*://*.tanktrouble.com/*"],
+      "css": ["chat-filters.css"],
+      "js": ["chat-record.js", "chat-history.js", "chat-feed.js", "chat-filters.js", "chat-mention-diagnostic.js"],
+      "run_at": "document_idle",
+      "all_frames": true
+    },
+    {
+      "matches": ["*://tanktrouble.com/*", "*://*.tanktrouble.com/*"],
+      "js": ["chat-draft-store.js"],
+      "run_at": "document_start",
       "all_frames": true
     },
     {
@@ -22,6 +39,7 @@
     },
     {
       "matches": ["*://tanktrouble.com/*", "*://*.tanktrouble.com/*"],
+      "css": ["reverse-layout.css"],
       "js": ["content.js"],
       "run_at": "document_idle",
       "world": "MAIN",
@@ -31,7 +49,7 @@
   "action": {
     "default_popup": "popup.html",
     "default_icon": "icon.png",
-    "default_title": "TankTrouble Chat Unblock"
+    "default_title": "TankTrouble Better Chat"
   },
-  "permissions": ["storage", "tabs"]
+  "permissions": ["storage", "unlimitedStorage", "downloads", "tabs"]
 }

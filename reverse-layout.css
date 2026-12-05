@@ -1,0 +1,111 @@
+/* Native layout callbacks still write left/top. The bubble uses the viewport anchor. */
+#chat.tt-chat-viewport {
+  left: var(--tt-chat-x) !important;
+  top: var(--tt-chat-y) !important;
+  z-index: 1000;
+  --tt-chat-clip-start: inset(0 0 100%);
+}
+
+#chat.tt-chat-viewport.tt-chat-above {
+  --tt-chat-clip-start: inset(100% 0 0);
+}
+
+#chat.tt-chat-viewport .status {
+  touch-action: none;
+  max-width: var(--tt-chat-view-width);
+  max-height: var(--tt-chat-view-height);
+  z-index: 4;
+}
+
+#chat.tt-chat-viewport .content > form {
+  position: absolute;
+  left: var(--tt-chat-panel-x);
+  top: var(--tt-chat-form-y);
+  box-sizing: border-box;
+  max-width: var(--tt-chat-panel-width);
+}
+
+#chat.tt-chat-viewport form > textarea {
+  max-width: max(0px, calc(var(--tt-chat-panel-width) - 29px));
+  max-height: max(16px, calc(var(--tt-chat-view-height) - 12px));
+}
+
+#chat.tt-chat-viewport .content > .body {
+  position: absolute;
+  left: var(--tt-chat-panel-x);
+  top: var(--tt-chat-list-y) !important;
+  margin-top: 0;
+  max-width: var(--tt-chat-width-limit);
+  max-height: var(--tt-chat-height-limit);
+}
+
+#chat.tt-chat-viewport .content > .body {
+  clip-path: var(--tt-chat-clip-start);
+  transition: clip-path .2s ease;
+}
+
+#chat.tt-chat-viewport:is(.open, .opening) .content > .body {
+  clip-path: inset(0);
+}
+
+@starting-style {
+  #chat.tt-chat-viewport:is(.open, .opening) .content > .body {
+    clip-path: var(--tt-chat-clip-start);
+  }
+}
+
+#chat.tt-chat-viewport > .scrollbar {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .18s ease;
+}
+#chat.tt-chat-viewport:is(.open, .opening) > .scrollbar {
+  opacity: 1;
+  pointer-events: auto;
+}
+#chat.tt-chat-viewport.tt-chat-stream-transient > .scrollbar {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#chat.tt-reverse-layout .content > .body::before {
+  content: "";
+  margin-top: auto;
+}
+
+#chat .body > .tt-cached-rows {
+  display: contents;
+}
+
+#chat.tt-reverse-layout :is(.body, .tt-cached-rows) > .chatMessage {
+  order: var(--tt-message-order, 0);
+  overflow-wrap: anywhere;
+}
+
+#chat.tt-reverse-layout .body > .chatMessage.tt-msg-pin {
+  min-width: 100%;
+}
+
+#chat.tt-chat-viewport > .ui-resizable-handle {
+  display: none !important;
+  top: var(--tt-chat-handle-y) !important;
+  left: calc(var(--tt-chat-panel-x) + var(--chat-body-width) + 20px) !important;
+  transform: translate(-100%, -100%);
+  cursor: nwse-resize;
+}
+
+#chat.tt-chat-viewport.tt-chat-above > .ui-resizable-handle {
+  transform: translateX(-100%) scaleY(-1);
+  cursor: nesw-resize;
+}
+
+#chat.tt-chat-viewport.open > .ui-resizable-handle {
+  display: block !important;
+  opacity: 1 !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #chat.tt-chat-viewport .content > .body {
+    transition: none;
+  }
+}

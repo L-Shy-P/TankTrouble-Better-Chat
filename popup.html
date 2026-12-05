@@ -6,15 +6,12 @@
   <title>TT Chat Unblock</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { width: 300px; font-family: system-ui, sans-serif; background: #1a1a2e; color: #e0e0e0; font-size: 13px; }
+    body { width: 300px; font-family: system-ui, sans-serif; background: #1a1a2e; color: #e0e0e0; font-size: 13px; overflow-x: hidden; }
     .header { position: relative; z-index: 10; background: linear-gradient(135deg, #16213e, #0f3460); padding: 14px 16px; text-align: center; border-bottom: 1px solid #333; }
     .header-inner { opacity: 0; transition: opacity .55s cubic-bezier(0.16, 1, 0.3, 1); }
     body.open .header-inner { opacity: 1; }
     .header h1 { font-size: 15px; color: #4f8; }
     .header .ver { font-size: 10px; color: #888; margin-top: 2px; }
-    .dot-row { display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; }
-    .dot { width: 8px; height: 8px; border-radius: 50%; background: #4f8; box-shadow: 0 0 6px #4f8; }
-    .dot.off { background: #f44; box-shadow: 0 0 6px #f44; }
     body.pre-open .toggle input + .s,
     body.pre-open .toggle input + .s::before,
     body.pre-open .toggle,
@@ -29,7 +26,60 @@
       transition: none !important; 
       animation: none !important; 
     }
-    .content { position: relative; padding: 10px 16px; }
+    .content { position: relative; padding: 0; }
+
+    /* 主面板 / 子页：横向轨道滑动（右进左出），面板高度随当前页平滑过渡 */
+    /* 裁剪放在容器上：横向用 clip 裁掉视口外的页，纵向用 auto —— 内容超过弹窗上限时
+       在**卡片内部**滚动，而不是把 header/footer 一起顶下去、让整个弹窗出滚动条。
+       裁剪绝不能放在 .track 上：track 是滑动的那一个盒子，给它 overflow:hidden
+       会把"本该滑进视口"的相邻页裁在盒子外（实测中间帧只剩主面板右边缘、子页整片空白）。
+       下拉菜单靠 pageOverflowPx() 先把容器撑高，所以不会被裁。 */
+    .pages { position: relative; overflow-x: clip; overflow-y: auto; scrollbar-gutter: stable; overscroll-behavior: contain; transition: height .34s cubic-bezier(0.22, 1, 0.36, 1); }
+    /* 卡片内滚动条：默认系统滚动条会把内容挤窄、还在浅色圆角卡片里格外显眼，换成 6px 细条 */
+    .pages::-webkit-scrollbar { width: 6px; }
+    .pages::-webkit-scrollbar-track { background: transparent; }
+    .pages::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .16); border-radius: 3px; }
+    .pages::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, .28); }
+    /* track 只做横向滑动，高度取当前 .pages（JS 设），不再被"最高的那一页"撑开。
+       旧写法 .page 参与 flex 流 → track 高度 = 最高页（缓存主页 ~431px），
+       而缓存页内容只有 ~250px → .pages 的 overflow-y:auto 多出 ~180px 可滚空白，
+       用户实测"日期列表下方一大片空白，往下滚什么都没有，纯占空间"。
+       改成所有页 absolute 叠放 + 各自 left:i*100%（在 popup.js initPageEls 里设），
+       track 用 height:100% 跟随 .pages，于是滚动范围 = 当前页真实高度，空白消失。
+       裁剪仍在 .pages 上，track 不加 overflow（见上方注释）。 */
+    .track { position: relative; display: flex; align-items: flex-start; width: 100%; height: 100%; transition: transform .34s cubic-bezier(0.22, 1, 0.36, 1); will-change: transform; }
+    .page { position: absolute; top: 0; width: 100%; padding: 10px 16px; box-sizing: border-box; }
+
+    /* 标题图标：自绘气泡 */
+    .header h1 { display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .logo-ic { width: 16px; height: 16px; color: #4f8; flex-shrink: 0; }
+
+    /* 编码设置入口：整行可点（文字区除外），整块背景变亮；右侧自绘 chevron 标识可进入 */
+    #pageMain .setting { position: relative; }
+    #pageMain .setting .toggle { margin-right: 17px; }   /* 统一给右侧箭头留位，所有开关同轴对齐 */
+    .setting--link { cursor: pointer; transition: background .18s ease; }
+    .setting--link:hover { background: rgba(255, 255, 255, 0.045); }
+    /* 整行都可点进子页：文字也参与点击（单击进入），但长按拖动仍能选中文字且不触发进入 */
+    .setting--link .setting-label { cursor: pointer; user-select: text; }
+    .setting--link::after {
+      content: ""; position: absolute; right: 4px; top: 50%;
+      width: 6px; height: 6px; border-top: 2px solid #4f8; border-right: 2px solid #4f8;
+      border-radius: 1px; transform: translateY(-50%) rotate(45deg);
+      pointer-events: none;
+    }
+
+    /* 子页顶部返回按钮：明显的可交互控件（边框 + 底色 + 自绘箭头） */
+    .sub-head { display: flex; align-items: center; gap: 8px; margin: 2px 0 8px; }
+    .back-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(77, 255, 136, 0.08); border: 1px solid rgba(77, 255, 136, 0.45);
+      color: #4f8; border-radius: 6px; padding: 5px 10px 5px 7px;
+      font-family: inherit; font-size: 12px; font-weight: 600; line-height: 1;
+      cursor: pointer; transition: background .2s, border-color .2s, box-shadow .2s, transform .15s;
+    }
+    .back-btn svg { width: 14px; height: 14px; flex-shrink: 0; display: block; }
+    .back-btn:hover { background: rgba(77, 255, 136, 0.18); border-color: #4f8; box-shadow: 0 0 10px rgba(77, 255, 136, 0.3); }
+    .back-btn:active { transform: scale(0.97); }
 
     .setting { display: flex; align-items: center; justify-content: space-between; padding: 7px 0; border-bottom: 1px solid #2a2a3e; }
     .setting-label { display: flex; flex-direction: column; flex: 1; min-width: 0; margin-right: 8px; }
@@ -117,7 +167,7 @@
       opacity: 0;              /* 显示/隐藏由 JS 控制（无透明度过渡，纯伸长动画） */
       visibility: hidden;
       pointer-events: none;    /* 显示期间由 JS 设 inline auto（含收起动画期间，hover 链不断） */
-      transition: top .38s cubic-bezier(0.16,1,0.3,1), height .38s cubic-bezier(0.16,1,0.3,1);
+      transition: top .34s cubic-bezier(0.2,0.8,0.2,1), height .34s cubic-bezier(0.2,0.8,0.2,1);
     }
     /* 外框（1px 内描边）用 ::after 绘制：伪元素树序在 .lang-items 之后，画在行背景之上
        （行不会盖住边框）；不占布局（无 border），当前项行精确落在按钮行 */
@@ -140,7 +190,7 @@
       left: 0; right: 0;
       top: 0px;               /* wheel 无布局边框，当前项行直接 = 按钮行（JS 动态调整同基准） */
       will-change: transform;
-      transition: top .38s cubic-bezier(0.16,1,0.3,1);   /* 与窗口伸长同步 */
+      transition: top .34s cubic-bezier(0.2,0.8,0.2,1);   /* 与窗口伸长同步（同时长同曲线，避免错位空白） */
     }
     .lang-items .drop-item {
       height: 24px;
@@ -240,6 +290,14 @@
     .warning.show { max-height: 100px; opacity: 1; padding: 8px 10px; margin: 8px 0; }
     .warn-icon { font-size: 14px; flex-shrink: 0; }
     .warn-text { line-height: 1.4; }
+    /* 编码警告：文案 + "我已知晓"确认按钮 */
+    .warn-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+    .warn-ack {
+      align-self: flex-end; background: rgba(255, 204, 0, 0.12); border: 1px solid #fc0;
+      color: #fc0; border-radius: 4px; padding: 3px 10px; font-size: 11px; font-weight: 600;
+      font-family: inherit; cursor: pointer; transition: background .2s, color .2s, box-shadow .2s;
+    }
+    .warn-ack:hover { background: rgba(255, 204, 0, 0.25); color: #ffd85e; box-shadow: 0 0 10px rgba(255, 204, 0, 0.35); }
 
     .version-row { display: flex; align-items: center; gap: 6px; padding: 6px 0; margin-top: 4px; }
     .ver-dot { width: 8px; height: 8px; border-radius: 50%; background: #888; flex-shrink: 0; }
@@ -252,6 +310,71 @@
     .mir-row { display: flex; align-items: stretch; gap: 6px; max-height: 0; opacity: 0; overflow: hidden; margin: 0; transition: max-height .3s ease, opacity .3s ease, margin .3s ease; }
     .mir-toast { flex: 1; background: #1a3a1a; border: 1px solid #4f8; border-radius: 4px; padding: 8px 10px; font-size: 11px; color: #8f8; display: flex; align-items: center; min-height: 32px; }
 
+    /* ===== 缓存设置 / 空间管理 ===== */
+    .num-input {
+      width: 62px; flex-shrink: 0; padding: 4px 6px; font-size: 12px; font-family: inherit;
+      text-align: center; background: #2a2a3e; color: #e0e0e0; border: 1px solid #444;
+      border-radius: 4px; outline: none; transition: border-color .2s, background .2s;
+    }
+    .num-input:hover { border-color: #555; }
+    .num-input:focus { border-color: #4f8; background: #2f2f46; }
+    .num-input::-webkit-inner-spin-button { opacity: .45; }
+
+    .cache-summary {
+      margin: 8px 0 6px; padding: 8px 10px; font-size: 11px; color: #9fb3c8; line-height: 1.55;
+      background: rgba(77, 255, 136, 0.055); border: 1px solid rgba(77, 255, 136, 0.2);
+      border-radius: 6px; word-break: break-word;
+    }
+    .cache-summary b { color: #4f8; }
+    .cache-actions { display: flex; gap: 6px; margin: 6px 0; }
+    .cache-btn {
+      flex: 1; padding: 7px 8px; font-size: 11px; font-family: inherit; font-weight: 600;
+      color: #cfcfcf; background: #2a2a3e; border: 1px solid #444; border-radius: 5px;
+      cursor: pointer; transition: background .18s, border-color .18s, color .18s, box-shadow .18s;
+    }
+    .cache-btn:hover { background: #343450; border-color: #4f8; color: #8f8; box-shadow: 0 0 8px rgba(77, 255, 136, .18); }
+    .cache-btn:active { transform: scale(.98); }
+    .cache-btn--primary { color: #4f8; border-color: rgba(77, 255, 136, .5); background: rgba(77, 255, 136, .1); }
+    .cache-btn--warn { color: #f88; border-color: rgba(255, 85, 85, .45); background: rgba(255, 85, 85, .08); }
+    .cache-btn--warn:hover { background: rgba(255, 85, 85, .16); border-color: #f88; color: #faa; box-shadow: 0 0 8px rgba(255, 85, 85, .22); }
+    .cache-crumb { font-size: 11px; color: #888; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .cache-list { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; }
+    .cache-item {
+      position: relative; display: flex; align-items: center; gap: 8px; padding: 7px 22px 7px 9px;
+      background: #23233a; border: 1px solid #33334a; border-radius: 5px;
+      cursor: pointer; transition: background .15s, border-color .15s;
+    }
+    .cache-item:hover { background: #2c2c46; border-color: #4a4a66; }
+    .cache-item::after {
+      content: ""; position: absolute; right: 8px; top: 50%;
+      width: 5px; height: 5px; border-top: 2px solid #666; border-right: 2px solid #666;
+      transform: translateY(-50%) rotate(45deg); pointer-events: none;
+    }
+    .cache-item:hover::after { border-color: #4f8; }
+    .cache-item-main { flex: 1; min-width: 0; }
+    .cache-item-title { font-size: 12px; font-weight: 600; color: #ddd; }
+    .cache-item-sub { font-size: 10px; color: #777; margin-top: 1px; }
+    .cache-item-size { font-size: 11px; font-weight: 700; color: #4f8; flex-shrink: 0; }
+    .cache-item--static { cursor: default; padding-right: 9px; }
+    .cache-item--static::after { display: none; }
+
+    /* 日内容 / 回收站行内按钮 */
+    .cache-mini {
+      flex-shrink: 0; padding: 3px 7px; font-size: 10px; font-family: inherit; font-weight: 600;
+      color: #aaa; background: #2a2a3e; border: 1px solid #444; border-radius: 4px;
+      cursor: pointer; transition: color .15s, border-color .15s, background .15s;
+    }
+    .cache-mini:hover { color: #8f8; border-color: #4f8; background: rgba(77, 255, 136, .1); }
+    .cache-mini--warn { color: #f88; border-color: rgba(255, 85, 85, .4); }
+    .cache-mini--warn:hover { color: #faa; border-color: #f88; background: rgba(255, 85, 85, .14); }
+
+    .cache-msgs { display: flex; flex-direction: column; gap: 2px; margin-top: 6px; }
+    .cache-msg { font-size: 11px; color: #bbb; line-height: 1.45; padding: 3px 6px; border-radius: 3px; background: rgba(255, 255, 255, .025); }
+    .cache-msg .ct { color: #667; margin-right: 6px; font-variant-numeric: tabular-nums; }
+    .cache-msg .cn { color: #4f8; font-weight: 600; margin-right: 4px; }
+    .cache-empty { padding: 20px 8px; text-align: center; font-size: 11px; color: #666; }
+
     .footer { padding: 8px 16px; text-align: center; border-top: 1px solid #333; font-size: 10px; color: #666; }
     .footer a { color: #4f8; text-decoration: none; }
   </style>
@@ -259,122 +382,344 @@
 <body class="pre-open">
   <div class="header">
     <div class="header-inner">
-      <h1>🛡 TT Chat Unblock</h1>
-      <div class="ver" id="verLabel"><span class="ver-dot-inline ok" id="verDot"></span> v3.1.0 — Stable</div>
-      <div class="dot-row">
-        <div class="dot" id="dot"></div>
-        <span id="sText">Active</span>
-      </div>
+      <h1><svg class="logo-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 11.6a8.5 8.5 0 1 1-3.4-6.8"/><path d="M20.5 4.5v6h-6"/><path d="M8 12h.01M12 12h.01M16 12h.01"/></svg>TankTrouble Better Chat</h1>
+      <div class="ver" id="verLabel"><span class="ver-dot-inline ok" id="verDot"></span> v4.0.0 — Stable</div>
     </div>
   </div>
 
   <div class="content" id="mainContent">
-    <!-- 开关 -->
-    <div class="setting">
-      <div class="setting-label">
-        <span class="t" id="lblOn">Enable Extension</span>
-        <span class="d" id="dOn">Turn on/off message encoding</span>
-      </div>
-      <label class="toggle"><input type="checkbox" id="tglOn"><span class="s"></span></label>
-    </div>
+    <div class="pages" id="pages">
+      <div class="track" id="pageTrack">
 
-    <div class="setting">
-      <div class="setting-label">
-        <span class="t" id="lblSig">Signature</span>
-        <span class="d" id="dSig">Show "[Chat Unblocker]" tag for non-users</span>
-      </div>
-      <label class="toggle"><input type="checkbox" id="tglSig"><span class="s"></span></label>
-    </div>
+        <!-- ===== 主面板 ===== -->
+        <div class="page" id="pageMain">
+          <!-- 编码开关（整块可点进入子页；右侧 › 标识） -->
+          <div class="setting setting--link" id="settingEnc">
+            <div class="setting-label">
+              <span class="t"><span id="lblOn">Enable Encoding</span></span>
+              <span class="d" id="dOn">Turn on/off message encoding</span>
+            </div>
+            <label class="toggle"><input type="checkbox" id="tglOn"><span class="s"></span></label>
+          </div>
 
-    <div class="setting">
-      <div class="setting-label">
-        <span class="t" id="lblVer">Version Tag</span>
-        <span class="d" id="dVer">Show " | v3.1.0" in decoded messages</span>
-      </div>
-      <label class="toggle"><input type="checkbox" id="tglVer"><span class="s"></span></label>
-    </div>
+          <!-- 解码开关（只负责把 Unicode 码显示成可读文字） -->
+          <div class="setting">
+            <div class="setting-label">
+              <span class="t" id="lblDec">Decode Messages</span>
+              <span class="d" id="dDec">Show ~XXXX / \uXXXX escapes as readable text</span>
+            </div>
+            <label class="toggle"><input type="checkbox" id="tglDec"><span class="s"></span></label>
+          </div>
 
-    <div class="setting">
-      <div class="setting-label">
-        <span class="t" id="lblMir">Mirror Site</span>
-        <span class="d" id="dMir">Run extension on cdn. and beta. prefixed sites</span>
-      </div>
-      <label class="toggle"><input type="checkbox" id="tglMir"><span class="s"></span></label>
-    </div>
-    <div class="mir-row" id="mirRow" style="display:none;">
-      <div class="mir-toast" id="mirToast">
-        <span id="mirToastText"></span>
-      </div>
-      <button class="btn-action btn-action--refresh" id="mirToastBtn">Refresh</button>
-    </div>
+          <!-- 编码警告卡片（开启编码时出现，点"我已知晓"关闭） -->
+          <div class="warning warning--enc" id="warnEncBox" style="display:none;">
+            <span class="warn-icon">⚠</span>
+            <div class="warn-body">
+              <span class="warn-text" id="warnEncText"></span>
+              <button class="warn-ack" id="encAckBtn" type="button">I understand</button>
+            </div>
+          </div>
 
-    <!-- 格式选择 -->
-    <div class="setting">
-      <div class="setting-label">
-        <span class="t" id="lblFmt">Message Format</span>
-        <span class="d" id="dFmt">V2.x is recommended</span>
-      </div>
-      <div class="dropdown dropdown--overlay dropdown--compact" id="fmtDD">
-        <button class="drop-btn" id="fmtBtn" type="button"><span id="fmtText">V2.x (~XXXX)</span><span class="drop-arrow">▾</span></button>
-        <div class="drop-menu" id="fmtMenu">
-          <div class="drop-menu-inner">
-            <div class="drop-item" data-val="v2">V2.x (~XXXX)</div>
-            <div class="drop-item" data-val="v1">V1.2 (\uXXXX)</div>
+          <!-- 反向显示聊天记录 -->
+          <div class="setting">
+            <div class="setting-label">
+              <span class="t" id="lblRev">Reverse Chat Order</span>
+              <span class="d" id="dRev">Newest message at the bottom</span>
+            </div>
+            <label class="toggle"><input type="checkbox" id="tglRev"><span class="s"></span></label>
+          </div>
+
+          <!-- 复制方向标识 -->
+          <div class="setting">
+            <div class="setting-label">
+              <span class="t" id="lblCdir">Copy Direction Label</span>
+              <span class="d" id="dCdir">Prefix copied text with read direction</span>
+            </div>
+            <label class="toggle"><input type="checkbox" id="tglCdir"><span class="s"></span></label>
+          </div>
+
+          <!-- 常驻工具栏 -->
+          <div class="setting">
+            <div class="setting-label">
+              <span class="t" id="lblBar">Always Show Toolbar</span>
+              <span class="d" id="dBar">Keep the multi-select toolbar visible</span>
+            </div>
+            <label class="toggle"><input type="checkbox" id="tglBar"><span class="s"></span></label>
+          </div>
+
+          <!-- 消息缓存（整块可点进入缓存设置；右侧 › 标识） -->
+          <div class="setting setting--link" id="settingCache">
+            <div class="setting-label">
+              <span class="t"><span id="lblCache">Message Cache</span></span>
+              <span class="d" id="dCache">Save chat history locally and restore it after refresh</span>
+            </div>
+            <label class="toggle"><input type="checkbox" id="tglCache"><span class="s"></span></label>
+          </div>
+
+          <!-- 配置备份（整块可点进入：导出/导入插件设置，不含聊天记录） -->
+          <div class="setting setting--link" id="settingBackup">
+            <div class="setting-label">
+              <span class="t"><span id="lblBackup">Config Backup</span></span>
+              <span class="d" id="dBackup">Export or import extension settings (not chat history)</span>
+            </div>
+          </div>
+
+          <!-- 缓存关闭警告 -->
+          <div class="warning warning--enc" id="warnCacheBox" style="display:none;">
+            <span class="warn-icon">⚠</span>
+            <div class="warn-body">
+              <span class="warn-text" id="warnCacheText"></span>
+              <button class="warn-ack" id="cacheAckBtn" type="button">I understand</button>
+            </div>
+          </div>
+
+          <!-- 页面语言 -->
+          <div class="setting" style="border-bottom:none;padding-bottom:0;">
+            <div class="setting-label">
+              <span class="t" id="lblLang">Page Language</span>
+            </div>
+          </div>
+          <div class="dropdown dropdown--overlay dropdown--lang" id="langDD">
+            <div class="lang-wheel" id="langWheel">
+              <div class="lang-items" id="langItems">
+                <div class="drop-item" data-val="en">English</div>
+                <div class="drop-item" data-val="zh">中文 (Chinese)</div>
+                <div class="drop-item" data-val="ja">日本語 (Japanese)</div>
+                <div class="drop-item" data-val="ko">한국어 (Korean)</div>
+                <div class="drop-item" data-val="ru">Русский (Russian)</div>
+                <div class="drop-item" data-val="ar">العربية (Arabic)</div>
+                <div class="drop-item" data-val="fr">Français (French)</div>
+                <div class="drop-item" data-val="es">Español (Spanish)</div>
+                <div class="drop-item" data-val="de">Deutsch (German)</div>
+                <div class="drop-item" data-val="pt">Português (Portuguese)</div>
+                <div class="drop-item" data-val="vi">Tiếng Việt (Vietnamese)</div>
+                <div class="drop-item" data-val="bn">বাংলা (Bengali)</div>
+              </div>
+            </div>
+            <button class="drop-btn" id="langBtn" type="button"><span id="langText">English</span><span class="drop-arrow">▾</span></button>
+          </div>
+
+          <!-- 各语言对应链接 + 复制 -->
+          <div class="copy-row">
+            <input type="text" id="linkInput" readonly>
+            <button class="btn-action btn-action--copy" id="copyBtn">Copy</button>
+          </div>
+
+          <!-- 重置按钮 -->
+          <div class="btn-row">
+            <button class="btn-action btn-action--reset" id="resetBtn">Reset Chat Input & Copy</button>
           </div>
         </div>
-      </div>
-    </div>
 
-    <!-- V1.2 警告 -->
-    <div class="warning" id="warnBox" style="display:none;">
-      <span class="warn-icon">⚠</span>
-      <span class="warn-text" id="warnText"></span>
-    </div>
+        <!-- ===== 编码设置子页 ===== -->
+        <div class="page" id="pageEnc">
+          <div class="sub-head">
+            <button class="back-btn" id="backBtn" data-back="1" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>
+              <span class="back-text" id="backText">Encoding Settings</span>
+            </button>
+          </div>
 
-    <!-- 页面语言 -->
-    <div class="setting" style="border-bottom:none;padding-bottom:0;">
-      <div class="setting-label">
-        <span class="t" id="lblLang">Page Language</span>
-      </div>
-    </div>
-    <div class="dropdown dropdown--overlay dropdown--lang" id="langDD">
-      <div class="lang-wheel" id="langWheel">
-        <div class="lang-items" id="langItems">
-          <div class="drop-item" data-val="en">English</div>
-          <div class="drop-item" data-val="zh">中文 (Chinese)</div>
-          <div class="drop-item" data-val="ja">日本語 (Japanese)</div>
-          <div class="drop-item" data-val="ko">한국어 (Korean)</div>
-          <div class="drop-item" data-val="ru">Русский (Russian)</div>
-          <div class="drop-item" data-val="ar">العربية (Arabic)</div>
-          <div class="drop-item" data-val="fr">Français (French)</div>
-          <div class="drop-item" data-val="es">Español (Spanish)</div>
-          <div class="drop-item" data-val="de">Deutsch (German)</div>
-          <div class="drop-item" data-val="pt">Português (Portuguese)</div>
-          <div class="drop-item" data-val="vi">Tiếng Việt (Vietnamese)</div>
-          <div class="drop-item" data-val="bn">বাংলা (Bengali)</div>
+          <div class="setting">
+            <div class="setting-label">
+              <span class="t" id="lblSig">Signature</span>
+              <span class="d" id="dSig">Show "[Chat Unblocker]" tag for non-users</span>
+            </div>
+            <label class="toggle"><input type="checkbox" id="tglSig"><span class="s"></span></label>
+          </div>
+
+          <div class="setting">
+            <div class="setting-label">
+              <span class="t" id="lblVer">Version Tag</span>
+              <span class="d" id="dVer">Show " | v4.0.0" in decoded messages</span>
+            </div>
+            <label class="toggle"><input type="checkbox" id="tglVer"><span class="s"></span></label>
+          </div>
+
+          <div class="setting">
+            <div class="setting-label">
+              <span class="t" id="lblMir">Mirror Site</span>
+              <span class="d" id="dMir">Run extension on cdn. and beta. prefixed sites</span>
+            </div>
+            <label class="toggle"><input type="checkbox" id="tglMir"><span class="s"></span></label>
+          </div>
+          <div class="mir-row" id="mirRow" style="display:none;">
+            <div class="mir-toast" id="mirToast">
+              <span id="mirToastText"></span>
+            </div>
+            <button class="btn-action btn-action--refresh" id="mirToastBtn">Refresh</button>
+          </div>
+
+          <!-- 格式选择 -->
+          <div class="setting">
+            <div class="setting-label">
+              <span class="t" id="lblFmt">Message Format</span>
+              <span class="d" id="dFmt">V2.x is recommended</span>
+            </div>
+            <div class="dropdown dropdown--overlay dropdown--compact" id="fmtDD">
+              <button class="drop-btn" id="fmtBtn" type="button"><span id="fmtText">V2.x (~XXXX)</span><span class="drop-arrow">▾</span></button>
+              <div class="drop-menu" id="fmtMenu">
+                <div class="drop-menu-inner">
+                  <div class="drop-item" data-val="v2">V2.x (~XXXX)</div>
+                  <div class="drop-item" data-val="v1">V1.2 (\uXXXX)</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- V1.2 警告 -->
+          <div class="warning" id="warnBox" style="display:none;">
+            <span class="warn-icon">⚠</span>
+            <span class="warn-text" id="warnText"></span>
+          </div>
         </div>
+
+        <!-- ===== 缓存设置 ===== -->
+        <div class="page" id="pageCache">
+          <div class="sub-head">
+            <button class="back-btn" data-back="1" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>
+              <span class="back-text">Back</span>
+            </button>
+          </div>
+
+          <div class="setting">
+            <div class="setting-label">
+              <span class="t" id="lblCache2">Enable Cache</span>
+              <span class="d" id="dCache2">Record chat messages locally</span>
+            </div>
+            <label class="toggle"><input type="checkbox" id="tglCache2"><span class="s"></span></label>
+          </div>
+
+          <div class="setting">
+            <div class="setting-label">
+              <span class="t" id="lblChunk">Chunk Size</span>
+              <span class="d" id="dChunk">Messages loaded per scroll chunk</span>
+            </div>
+            <input class="num-input" id="cacheChunk" type="number" min="10" max="200" step="10" value="50">
+          </div>
+
+          <div class="setting">
+            <div class="setting-label">
+              <span class="t" id="lblKeep">Auto Clean</span>
+              <span class="d" id="dKeep">Move entries older than N days to trash (0 = never)</span>
+            </div>
+            <input class="num-input" id="cacheKeep" type="number" min="0" max="3650" step="1" value="0">
+          </div>
+
+          <div class="cache-summary" id="cacheSummary"></div>
+
+          <div class="cache-actions">
+            <button class="cache-btn cache-btn--primary" id="cacheMgrBtn" type="button">Storage</button>
+            <button class="cache-btn" id="cacheTrashBtn" type="button">Trash</button>
+          </div>
+          <!-- 导出/打开文件夹已移除（2026-11-21 用户决定）：
+               "备份全部为 TXT" 与"打开下载目录"在缓存设置里语义不清，
+               且用户要的是**配置**的导出/导入 → 已迁到主面板「配置备份」独立子页。
+               浏览器扩展没有任何 API 能打开 chrome.storage 的实际存储目录，
+               所以"打开缓存文件夹"从技术上就不成立，不再保留这个按钮。 -->
+          <div class="cache-actions">
+            <button class="cache-btn cache-btn--warn" id="cacheClearAll" type="button">Clear All Cache</button>
+          </div>
+        </div>
+
+        <!-- ===== 配置备份：导出 / 导入插件设置 ===== -->
+        <div class="page" id="pageBackup">
+          <div class="sub-head">
+            <button class="back-btn" data-back="1" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>
+              <span class="back-text">Back</span>
+            </button>
+            <span class="cache-crumb" id="backupTitle">Config Backup</span>
+          </div>
+
+          <div class="cache-summary" id="backupHint"></div>
+
+          <div class="cache-actions">
+            <button class="cache-btn cache-btn--primary" id="cfgExportBtn" type="button">Export Config</button>
+            <button class="cache-btn" id="cfgImportBtn" type="button">Import Config</button>
+          </div>
+          <!-- 隐藏的文件选择器：导入配置用 -->
+          <input type="file" id="cfgFile" accept=".json,application/json" style="display:none;">
+        </div>
+
+        <!-- ===== 空间管理：年 ===== -->
+        <div class="page" id="pageCacheYears">
+          <div class="sub-head">
+            <button class="back-btn" data-back="1" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>
+              <span class="back-text">Back</span>
+            </button>
+            <span class="cache-crumb" id="cacheYearsTitle">Storage</span>
+          </div>
+          <div class="cache-summary" id="cacheYearsSummary"></div>
+          <div class="cache-list" id="cacheYearsList"></div>
+        </div>
+
+        <!-- ===== 空间管理：月 ===== -->
+        <div class="page" id="pageCacheMonths">
+          <div class="sub-head">
+            <button class="back-btn" data-back="1" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>
+              <span class="back-text">Back</span>
+            </button>
+            <span class="cache-crumb" id="cacheMonthsTitle"></span>
+          </div>
+          <div class="cache-list" id="cacheMonthsList"></div>
+        </div>
+
+        <!-- ===== 空间管理：日 ===== -->
+        <div class="page" id="pageCacheDays">
+          <div class="sub-head">
+            <button class="back-btn" data-back="1" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>
+              <span class="back-text">Back</span>
+            </button>
+            <span class="cache-crumb" id="cacheDaysTitle"></span>
+          </div>
+          <div class="cache-list" id="cacheDaysList"></div>
+        </div>
+
+        <!-- ===== 日内容 ===== -->
+        <div class="page" id="pageCacheDay">
+          <div class="sub-head">
+            <button class="back-btn" data-back="1" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>
+              <span class="back-text">Back</span>
+            </button>
+            <span class="cache-crumb" id="cacheDayTitle"></span>
+          </div>
+          <div class="cache-actions">
+            <button class="cache-btn cache-btn--warn" id="cacheDayTrash" type="button">Move to Trash</button>
+            <button class="cache-btn" id="cacheDayExport" type="button">Export Day</button>
+          </div>
+          <div class="cache-msgs" id="cacheDayMsgs"></div>
+        </div>
+
+        <!-- ===== 回收站 ===== -->
+        <div class="page" id="pageTrash">
+          <div class="sub-head">
+            <button class="back-btn" data-back="1" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5"/><path d="M11 18l-6-6 6-6"/></svg>
+              <span class="back-text">Back</span>
+            </button>
+            <span class="cache-crumb" id="trashTitle">Trash</span>
+          </div>
+          <div class="cache-actions">
+            <button class="cache-btn cache-btn--warn" id="trashClear" type="button">Empty Trash</button>
+          </div>
+          <div class="cache-list" id="trashList"></div>
+        </div>
+
       </div>
-      <button class="drop-btn" id="langBtn" type="button"><span id="langText">English</span><span class="drop-arrow">▾</span></button>
     </div>
-
-    <!-- 各语言对应链接 + 复制 -->
-    <div class="copy-row">
-      <input type="text" id="linkInput" readonly>
-      <button class="btn-action btn-action--copy" id="copyBtn">Copy</button>
-    </div>
-
-    <!-- 重置按钮 -->
-    <div class="btn-row">
-      <button class="btn-action btn-action--reset" id="resetBtn">Reset Chat Input & Copy</button>
-    </div>
-
-    <!-- 版本检测 -->
+  </div>
 
   <div class="footer">
     <span id="footerText">Made by L_Shy_P</span>
   </div>
-  </div>
 
+  <script src="chat-record.js"></script>
   <script src="popup.js"></script>
 </body>
 </html>

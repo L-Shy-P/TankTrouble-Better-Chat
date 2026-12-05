@@ -1,4 +1,4 @@
-// TT Chat Unblock — MAIN world (V3.1.0)
+// TankTrouble Better Chat — MAIN world (V4.0.0)
 (function () {
   "use strict";
 
@@ -12,7 +12,7 @@
     }
   }
 
-  var VERSION = "3.1.0";
+  var VERSION = "4.0.0";
   var V2_VER = " | v" + VERSION;
   var V2_SIG = V2_VER + " [Chat Unblocker]";
   var V1_SIG = " [Chat Unblocker]";
@@ -57,7 +57,8 @@
     return _domAdapter;
   }
 
-  var settings = { sig: true, enc: true, fmt: "v2", lang: null, ver: true, mir: true };
+  var settings = { sig: true, enc: false, dec: true, fmt: "v2", lang: null, ver: true, mir: true, rev: false, cdir: true, barAlways: false };
+  var _gotInit = false;   // 是否收到过 bridge 的 init（bridge 存活判定）
   // 同步读取语言，避免异步 init 消息延迟导致显示英文
   try { settings.lang = localStorage.getItem("tt-lang"); } catch (e) {}
   if (!settings.lang) settings.lang = "en";
@@ -148,21 +149,41 @@
     try { window.postMessage({ source: "tt-content", data: { type: "request-init" } }, "*"); } catch (e) {}
   }
   window.addEventListener("message", function (e) {
-    if (!e.data || e.data.source !== "tt-bridge") return;
+    if (e.source !== window || e.origin !== location.origin || e.data?.source !== "tt-bridge" || !e.data.data) return;
     var d = e.data.data;
-    if (d.type === "init")  { settings.sig = d.sig; settings.enc = d.enc; settings.fmt = d.fmt || "v2"; settings.lang = d.lang; settings.ver = d.ver !== false; settings.mir = d.mir !== false; console.log("[TT] init sig=" + settings.sig + " enc=" + settings.enc + " fmt=" + settings.fmt + " lang=" + settings.lang + " ver=" + settings.ver + " mir=" + settings.mir); }
+    if (d.type === "init") {
+      applySavedChatPosition(d.position, true);
+      applySavedChatSize(d.panelSize, true);
+    }
+    if (d.type === "chat-position") applySavedChatPosition(d.value, false);
+    if (d.type === "chat-panel-size") applySavedChatSize(d.value, false);
+    if (d.type === "init")  { _gotInit = true; settings.sig = d.sig; settings.enc = d.enc; settings.dec = d.dec !== false; settings.fmt = d.fmt || "v2"; settings.lang = d.lang; settings.ver = d.ver !== false; settings.mir = d.mir !== false; settings.rev = !!d.rev; settings.cdir = d.cdir !== false; settings.barAlways = !!d.barAlways; console.log("[TT] init sig=" + settings.sig + " enc=" + settings.enc + " dec=" + settings.dec + " fmt=" + settings.fmt + " lang=" + settings.lang + " ver=" + settings.ver + " mir=" + settings.mir + " rev=" + settings.rev + " cdir=" + settings.cdir + " bar=" + settings.barAlways); applyReverseMode(settings.rev); updateStatusBar(); }
+    if (d.type === "init" && _chatLayout) _chatLayout.chat.setAttribute("data-tt-chat-layout-ready", "");
     if (d.type === "sig")   { settings.sig = d.value; console.log("[TT] sig→" + settings.sig); }
     if (d.type === "enc")   { settings.enc = d.value; console.log("[TT] enc→" + settings.enc); toggleMessages(); }
+    if (d.type === "dec")   { settings.dec = d.value !== false; console.log("[TT] dec→" + settings.dec); toggleMessages(); }
     if (d.type === "fmt")   { settings.fmt = d.value; console.log("[TT] fmt→" + settings.fmt); }
     if (d.type === "lang")  { settings.lang = d.value; console.log("[TT] lang→" + settings.lang); toggleMessages(); updateCopyLabels(); }
     if (d.type === "ver")   { settings.ver = d.value; console.log("[TT] ver→" + settings.ver); toggleMessages(); }
     if (d.type === "mir")   { settings.mir = d.value; console.log("[TT] mir→" + settings.mir); try { localStorage.setItem("tt-mir", d.value ? "1" : "0"); } catch (e) {} }
+    if (d.type === "rev")   { settings.rev = !!d.value; console.log("[TT] rev→" + settings.rev); applyReverseMode(settings.rev); }
+    if (d.type === "cdir")  { settings.cdir = d.value !== false; console.log("[TT] cdir→" + settings.cdir); }
+    if (d.type === "bar")   { settings.barAlways = !!d.value; console.log("[TT] barAlways→" + settings.barAlways); updateStatusBar(); }
     if (d.type === "reset") { doReset(); }
   });
   // 脚本启动即请求 init（bridge 在 document_start 已注册监听，可立即响应）
   requestInit();
   // 兜底：延迟再请求一次，覆盖 document_start → document_idle 之间的所有时序
   setTimeout(requestInit, 300);
+  // bridge 存活判定：收到过一次 init 才算活着。
+  // 扩展被重载/更新（开发者反复点 Reload）之后，页面里这份 bridge.js 会变成失去扩展上下文
+  // 的孤儿：它的 chrome.storage 调用全部抛错、onChanged 再也不触发 → popup 里任何开关点了
+  // 都"没反应"，重开面板又像是自己变回去（因为页面侧的设置一直停在旧值）。
+  // 这种情况只能刷新页面，所以在这里把话说明白，别让人以为是开关坏了。
+  setTimeout(function () {
+    if (_gotInit) return;
+    console.warn("[TT] bridge 无响应：扩展可能刚被重载/更新 → 请刷新游戏页面（F5）后再操作开关。");
+  }, 1800);
 
   // ---- 切换消息显示（编码开关 → 从 _raw 实时解析后重绘） ----
   function toggleMessages() {
@@ -175,7 +196,7 @@
       for (var i = 0; i < CB.messages.length; i++) {
         var msg = CB.messages[i];
         if (msg._raw) {
-          if (settings.enc) {
+          if (settings.dec) {
             var decoded = null, isOld = false, isMixed = false;
             if (isV2(msg._raw) && isV1(msg._raw)) {
               decoded = stripSig(decodeV1(decodeV2(msg._raw)));
@@ -201,9 +222,7 @@
           }
         }
       }
-      _suppressGuard = true;   // 自身重绘：抑制翻译守卫误报
       CB._refreshChat(true);
-      setTimeout(function () { _suppressGuard = false; }, 200);
       // 消息DOM全部重绘：旧行全部失效（异步重建时 pruneChecked 的断开检测不可靠），
       // 强制清空勾选/预览/常驻圆圈/工具栏数量，避免"勾选消失但数量不变"及后续点击状态紊乱
       hideAll();
@@ -276,7 +295,8 @@
   // 与最终显示内容天然一致。本函数只做纯文本编解码，不依赖任何游戏对象。
   window.__TT_DECODE__ = function (text) {
     if (!text || typeof text !== "string") return text;
-    if (!settings.enc) return text;
+    // 解码开关独立于编码：只负责把 ~XXXX / \uXXXX 显示成可读文字
+    if (!settings.dec) return text;
     try {
       if (isV2(text) && isV1(text)) return stripSig(decodeV1(decodeV2(text)));
       if (isV2(text)) return stripSig(decodeV2(text));
@@ -337,18 +357,19 @@
   // ---- 全局CSS：选中样式修复 + 文本换行修复 + 复制按钮样式 ----
   var style = document.createElement("style");
   style.textContent = [
-    "[data-tt-chat-body], [data-tt-chat-body] *:not(.username):not([class$='-messageUsername']):not(a) { user-select: text !important; -webkit-user-select: text !important; }",
-    "[data-tt-chat-body] .username, [data-tt-chat-body] [class$='-messageUsername'], [data-tt-chat-body] a { cursor: pointer !important; -webkit-user-select: none !important; user-select: none !important; }",
+    "[data-tt-chat-body], :is([data-tt-chat-body],.tt-chat-feed-stack) * { user-select: text !important; -webkit-user-select: text !important; }",
+    ":is([data-tt-chat-body],.tt-chat-feed-stack) :is(.username,[class*='messageUsername'],a), :is([data-tt-chat-body],.tt-chat-feed-stack) :is(.username,[class*='messageUsername'],a) * { -webkit-user-select: none !important; user-select: none !important; }",
+    "[data-tt-chat-body] a { cursor: pointer !important; }",
     "[data-tt-chat-body] { overflow-x: hidden !important; word-wrap: break-word !important; overflow-wrap: break-word !important; }",
     "[data-tt-chat-body] > div, [data-tt-chat-body] > p, [data-tt-chat-body] > td, [data-tt-chat-body] div > div, [data-tt-chat-body] td > div, [data-tt-chat-body] td > p { word-wrap: break-word !important; overflow-wrap: break-word !important; word-break: break-word !important; white-space: normal !important; max-width: 100% !important; }",
-    "[data-tt-chat-body] *::selection { background: #4f8 !important; color: #000 !important; text-shadow: none !important; -webkit-text-stroke: 0px !important; -webkit-text-fill-color: #000 !important; }",
+    ":is([data-tt-chat-body],.tt-chat-feed-stack) *::selection { background: #4f8 !important; color: #000 !important; text-shadow: none !important; -webkit-text-stroke: 0px !important; -webkit-text-fill-color: #000 !important; }",
     "[data-tt-chat-body] *::-moz-selection { background: #4f8 !important; color: #000 !important; text-shadow: none !important; }",
     ".tt-copy-icon { transition: left 0.2s cubic-bezier(0.1,0.9,0.2,1.0), top 0.2s cubic-bezier(0.1,0.9,0.2,1.0), opacity 0.25s cubic-bezier(0.16,1,0.3,1), transform 0.18s cubic-bezier(0.34,1.56,0.64,1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }",
     ".tt-copy-icon::before { content:'';position:absolute;left:-8px;top:0;bottom:0;width:8px; }",
     ".tt-copy-icon:hover { background:rgba(255,255,255,0.97) !important; box-shadow:0 2px 8px rgba(0,0,0,0.18) !important; }",
     ".tt-copy-menu { transition: left 0.2s cubic-bezier(0.1,0.9,0.2,1.0), top 0.2s cubic-bezier(0.1,0.9,0.2,1.0), opacity 0.18s ease; }",
     // 多选小圆圈：3种状态（未选/待选/已选）+ 常驻已选；内部半透明、边缘不透明
-    ".tt-check { position:fixed;z-index:99998;width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(0,0,0,0.55);background:rgba(255,255,255,0.35);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;opacity:0;pointer-events:none;box-sizing:border-box;transform:scale(0.5);transition:opacity 0.25s cubic-bezier(0.16,1,0.3,1),background 0.2s ease,border-color 0.2s ease,transform 0.3s cubic-bezier(0.34,1.56,0.64,1),box-shadow 0.2s ease,left 0.2s cubic-bezier(0.1,0.9,0.2,1.0),top 0.2s cubic-bezier(0.1,0.9,0.2,1.0); }",
+    ".tt-check { position:fixed;z-index:2147483001;width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(0,0,0,0.55);background:rgba(255,255,255,0.35);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;opacity:0;pointer-events:none;box-sizing:border-box;transform:scale(0.5);transition:opacity 0.25s cubic-bezier(0.16,1,0.3,1),background 0.2s ease,border-color 0.2s ease,transform 0.3s cubic-bezier(0.34,1.56,0.64,1),box-shadow 0.2s ease,left 0.2s cubic-bezier(0.1,0.9,0.2,1.0),top 0.2s cubic-bezier(0.1,0.9,0.2,1.0); }",
     ".tt-check.show { opacity:1; pointer-events:auto; transform:scale(1); }",
     ".tt-check:hover { border-color:#2d8f4f;transform:scale(1.25);box-shadow:0 0 8px rgba(77,255,136,0.6); }",
     ".tt-check.preview { background:rgba(77,255,136,0.6);border-color:#2d8f4f;box-shadow:0 0 8px rgba(77,255,136,0.6); }",
@@ -367,14 +388,17 @@
     // 宽度/上边由 JS 内联给（width = 名字右缘、top = 名字行底），与主块无缝拼接。
     ".tt-row-lower { position:absolute;left:0;bottom:0;background:rgba(77,255,136,0.25);pointer-events:none;z-index:-1;opacity:0;transition:width 0.3s cubic-bezier(0.16,1,0.3,1),opacity 0.3s ease,background 0.3s ease; }",
     // 多选工具栏（透明背景+浮空按钮，官网风格阴影；纵向排布：计数在上、按钮行在下）
-    ".tt-multi-bar { position:fixed;z-index:99997;opacity:0;pointer-events:none;background:transparent;display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:6px 10px 10px;box-shadow:0 0 0 0 rgba(77,255,136,0),0 0 14px rgba(77,255,136,0),0 0 36px rgba(77,255,136,0),0 0 60px rgba(77,255,136,0);transition:opacity 0.25s ease,box-shadow 0.25s ease; }",
+    // 工具栏：无底色（按钮本身有白底与投影，足够了）；计数行放在按钮行**下方**（column-reverse），
+    // 与上方输入框/下方消息区形成对称的"两行"
+    ".tt-multi-bar { position:fixed;z-index:2147483000;opacity:0;pointer-events:none;background:transparent;border-radius:7px;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:3px;padding:6px 10px 6px;box-shadow:0 0 0 0 rgba(77,255,136,0),0 0 14px rgba(77,255,136,0),0 0 36px rgba(77,255,136,0),0 0 60px rgba(77,255,136,0);transition:opacity 0.25s ease,box-shadow 0.25s ease,left 0.32s cubic-bezier(0.22,1,0.36,1),top 0.32s cubic-bezier(0.22,1,0.36,1); }",
     ".tt-multi-bar.show { opacity:1;pointer-events:auto; }",
     // 复制成功绿框 / 失败红框：box-shadow 多级衰减渐变发光（描边→紧贴光晕→中层→外层扩散，
     // 从框边向外的"硬边"被逐层化开；box-shadow 不占布局 → 出现时工具栏零位移；
     // spread 外扩 2px 画在按钮外围 → 按钮 hover 放大 8% 也盖不住框）
     ".tt-multi-bar.tt-flash-ok { box-shadow:0 0 0 2px rgba(77,255,136,0.9),0 0 14px rgba(77,255,136,0.65),0 0 36px rgba(77,255,136,0.45),0 0 60px rgba(77,255,136,0.25); }",
     ".tt-multi-bar.tt-flash-err { box-shadow:0 0 0 2px rgba(255,85,85,0.9),0 0 14px rgba(255,85,85,0.65),0 0 36px rgba(255,85,85,0.45),0 0 60px rgba(255,85,85,0.25); }",
-    ".tt-multi-bar .tt-mcount { padding:0 4px 2px;font-weight:700;font-size:12px;white-space:nowrap;color:#8f8f8f;text-shadow:0 2px 5px rgba(0,0,0,0.8),0 1px 0 rgba(0,0,0,0.35);-webkit-text-stroke:1.5px #fff;paint-order:stroke fill;transition:opacity 0.25s ease,transform 0.25s ease; }",
+    // 计数行没有底色垫着 → 深灰字 + 白描边，深色/浅色背景上都读得出来（原来的中灰+白描边在浅色页面上几乎看不见）
+    ".tt-multi-bar .tt-mcount { padding:3px 4px 0;font-weight:700;font-size:12px;white-space:nowrap;color:#333;text-shadow:0 1px 3px rgba(0,0,0,0.45),0 0 6px rgba(0,0,0,0.25);-webkit-text-stroke:1.5px #fff;paint-order:stroke fill;transition:opacity 0.25s ease,transform 0.25s ease; }",
     ".tt-multi-bar .tt-mcount b { color:#4f8;font-weight:800;text-shadow:0 2px 5px rgba(0,0,0,0.8),0 0 10px rgba(77,255,136,0.85);-webkit-text-stroke:1.5px #fff;paint-order:stroke fill; }",
     ".tt-multi-bar .tt-mcount.tt-fade { opacity:0;transform:translateY(-4px); }",
     ".tt-multi-bar .tt-mbtnrow { display:flex;align-items:center;gap:4px; }",
@@ -389,11 +413,13 @@
     ".tt-multi-bar .tt-mbtn-batch.on { color:#2d8f4f;background:rgba(77,255,136,0.3);border-color:#2d8f4f; }",
     // 清除按钮"危险但克制"：仅红描边+红图标，不整块填充红色（避免像危险警报那样刺眼）
     ".tt-multi-bar .tt-mbtn-clear { color:#c0392b;border-color:rgba(220,70,60,0.6);margin-left:8px; }",
+    // 常驻工具栏 + 0 条勾选：选中类操作置灰不可点（批量/名字开关仍可切换）
+    ".tt-multi-bar.tt-empty .tt-mbtn-copy, .tt-multi-bar.tt-empty .tt-mbtn-copyrev, .tt-multi-bar.tt-empty .tt-mbtn-export, .tt-multi-bar.tt-empty .tt-mbtn-clear { opacity:0.5;pointer-events:none; }",
     // 按钮悬浮黑色解释气泡。外框 .tt-mtip 只负责整体透明度与位置（fixed 锚点左上角，
     // 用 translate 做居中偏移）；内部 .tt-mtip-txt 承载文字并做淡入淡出。
     // 切换文本时保持 DOM 复用：改内部文字 → 外框 width/height 过渡到新尺寸、transform 过渡到新位置，
     // 文字层先淡出→换字→淡入，实现"长宽、位置丝滑 + 文字淡入淡出"。
-    ".tt-mtip { position:fixed;z-index:99998;left:0;top:0;transform:translate(0px,0px) translate(-50%,-100%);padding:4px 8px;border-radius:5px;background:rgba(24,24,24,0.94);color:#fff;font-size:11px;font-weight:600;line-height:1.2;white-space:nowrap;pointer-events:none;opacity:0;box-shadow:0 3px 10px rgba(0,0,0,0.35);transition:opacity 0.18s ease,transform 0.18s ease,width 0.2s cubic-bezier(0.16,1,0.3,1),height 0.2s cubic-bezier(0.16,1,0.3,1); }",
+    ".tt-mtip { position:fixed;z-index:2147483002;left:0;top:0;transform:translate(0px,0px) translate(-50%,-100%);padding:4px 8px;border-radius:5px;background:rgba(24,24,24,0.94);color:#fff;font-size:11px;font-weight:600;line-height:1.2;white-space:nowrap;pointer-events:none;opacity:0;box-shadow:0 3px 10px rgba(0,0,0,0.35);transition:opacity 0.18s ease,transform 0.18s ease,width 0.2s cubic-bezier(0.16,1,0.3,1),height 0.2s cubic-bezier(0.16,1,0.3,1); }",
     ".tt-mtip.show { opacity:1; }",
     // 文字双 span 交叉淡入淡出：绝对定位叠放在内容区左上角（气泡尺寸由 JS 显式控制，
     // span 不参与布局）。切换时新文字立即加 .on 淡入、旧文字同时去 .on 淡出 →
@@ -454,39 +480,32 @@
   var _lastChatPosKey = null;   // 上次chat容器位置（拖动检测）
   var _chatVisibleLast = false; // 上次轮询时聊天栏可见性（关闭/打开边沿检测）
   var _savedHoverRow = null;    // 关闭消息栏前最后hover的消息行（重新打开时恢复）
-  var _repaintTimer = null;     // 翻译回归自动重绘防抖定时器
-  var _repainting = false;      // 正在自动重绘（防循环）
-  var _suppressGuard = false;   // 游戏/插件自身重绘期间抑制翻译守卫（避免误报）
-  var _guardBound = false;      // 翻译守卫是否已绑定
-  var _baseUsername = null;     // 基准.username引用（用于检测被浏览器翻译替换）
-  var _origNameText = null;     // 人名原文文本（用于区分"翻译中"与"已回归原文"）
-  var _translated = false;      // 是否检测到过翻译（文本偏离原文）；只有翻译过才允许回归时重绘
 
   var COPY_LABELS = {
     en: { icon: "\uD83D\uDCCB", copyText: "Copy text", copyName: "Copy name", copyFull: "Copy all", copied: "✓", title: "Copy message",
-          checkTitle: "Select message", copySelText: "Copy selected messages", selected: "Selected: {0}", clear: "Clear", batchOn: "Batch: ON", batchOff: "Batch: OFF", nameToggle: "Include sender names: ON", exportText: "Export as TXT", exported: "Exported {0} msgs · {1} chars" },
+          checkTitle: "Select message", copySelText: "Copy selected messages", selected: "Selected: {0}", clear: "Clear", batchOn: "Batch: ON", batchOff: "Batch: OFF", nameToggle: "Include sender names: ON", exportText: "Export as TXT", exported: "Exported {0} msgs · {1} chars", copyRevText: "Copy in reverse order", dirTop: "Read top to bottom", dirBottom: "Read bottom to top" },
     zh: { icon: "\uD83D\uDCCB", copyText: "复制内容", copyName: "复制名字", copyFull: "复制整条", copied: "✓", title: "复制消息内容",
-          checkTitle: "勾选消息", copySelText: "复制选中消息", selected: "已选 {0} 条", clear: "清除", batchOn: "批量: 开", batchOff: "批量: 关", nameToggle: "包含发消息者名字：开", exportText: "导出选中为 TXT 文件", exported: "已导出 {0} 条 · {1} 字符" },
+          checkTitle: "勾选消息", copySelText: "复制选中消息", selected: "已选 {0} 条", clear: "清除", batchOn: "批量: 开", batchOff: "批量: 关", nameToggle: "包含发消息者名字：开", exportText: "导出选中为 TXT 文件", exported: "已导出 {0} 条 · {1} 字符", copyRevText: "逆序复制", dirTop: "从上往下读", dirBottom: "从下往上读" },
     ja: { icon: "\uD83D\uDCCB", copyText: "本文コピー", copyName: "名前コピー", copyFull: "全てコピー", copied: "✓", title: "メッセージをコピー",
-          checkTitle: "メッセージ選択", copySelText: "選択中をコピー", selected: "選択中: {0}件", clear: "クリア", batchOn: "一括: オン", batchOff: "一括: オフ", nameToggle: "送信者名を含む: オン", exportText: "選択をTXTとして書き出す", exported: "{0}件・{1}文字を書き出し" },
+          checkTitle: "メッセージ選択", copySelText: "選択中をコピー", selected: "選択中: {0}件", clear: "クリア", batchOn: "一括: オン", batchOff: "一括: オフ", nameToggle: "送信者名を含む: オン", exportText: "選択をTXTとして書き出す", exported: "{0}件・{1}文字を書き出し", copyRevText: "逆順にコピー", dirTop: "上から下へ読む", dirBottom: "下から上へ読む" },
     ko: { icon: "\uD83D\uDCCB", copyText: "내용 복사", copyName: "이름 복사", copyFull: "전체 복사", copied: "✓", title: "메시지 복사",
-          checkTitle: "메시지 선택", copySelText: "선택 복사", selected: "선택됨: {0}개", clear: "삭제", batchOn: "일괄: 켜짐", batchOff: "일괄: 꺼짐", nameToggle: "보낸 사람 이름 포함: 켜짐", exportText: "선택 항목을 TXT로 내보내기", exported: "{0}개 · {1}자 내보냄" },
+          checkTitle: "메시지 선택", copySelText: "선택 복사", selected: "선택됨: {0}개", clear: "삭제", batchOn: "일괄: 켜짐", batchOff: "일괄: 꺼짐", nameToggle: "보낸 사람 이름 포함: 켜짐", exportText: "선택 항목을 TXT로 내보내기", exported: "{0}개 · {1}자 내보냄", copyRevText: "역순으로 복사", dirTop: "위에서 아래로 읽기", dirBottom: "아래에서 위로 읽기" },
     ru: { icon: "\uD83D\uDCCB", copyText: "Копия текста", copyName: "Копия имени", copyFull: "Копия всего", copied: "✓", title: "Копировать сообщение",
-          checkTitle: "Выбрать сообщение", copySelText: "Копировать выбранные", selected: "Выбрано: {0}", clear: "Очистить", batchOn: "Пакет: ВКЛ", batchOff: "Пакет: ВЫКЛ", nameToggle: "Включать имена: ВКЛ", exportText: "Экспорт в TXT", exported: "Экспорт: {0} сообщ. · {1} символов" },
+          checkTitle: "Выбрать сообщение", copySelText: "Копировать выбранные", selected: "Выбрано: {0}", clear: "Очистить", batchOn: "Пакет: ВКЛ", batchOff: "Пакет: ВЫКЛ", nameToggle: "Включать имена: ВКЛ", exportText: "Экспорт в TXT", exported: "Экспорт: {0} сообщ. · {1} символов", copyRevText: "Копировать в обратном порядке", dirTop: "Читать сверху вниз", dirBottom: "Читать снизу вверх" },
     ar: { icon: "\uD83D\uDCCB", copyText: "نسخ النص", copyName: "نسخ الاسم", copyFull: "نسخ الكل", copied: "✓", title: "نسخ الرسالة",
-          checkTitle: "تحديد الرسالة", copySelText: "نسخ المحدد", selected: "محدد: {0}", clear: "مسح", batchOn: "دفعة: تشغيل", batchOff: "دفعة: إيقاف", nameToggle: "تضمين الأسماء: تشغيل", exportText: "تصدير كـ TXT", exported: "تم التصدير: {0} رسالة · {1} حرف" },
+          checkTitle: "تحديد الرسالة", copySelText: "نسخ المحدد", selected: "محدد: {0}", clear: "مسح", batchOn: "دفعة: تشغيل", batchOff: "دفعة: إيقاف", nameToggle: "تضمين الأسماء: تشغيل", exportText: "تصدير كـ TXT", exported: "تم التصدير: {0} رسالة · {1} حرف", copyRevText: "نسخ بالترتيب العكسي", dirTop: "اقرأ من الأعلى إلى الأسفل", dirBottom: "اقرأ من الأسفل إلى الأعلى" },
     fr: { icon: "\uD83D\uDCCB", copyText: "Copier texte", copyName: "Copier nom", copyFull: "Tout copier", copied: "✓", title: "Copier le message",
-          checkTitle: "Sélectionner le message", copySelText: "Copier la sélection", selected: "Sélectionné: {0}", clear: "Effacer", batchOn: "Lot: ON", batchOff: "Lot: OFF", nameToggle: "Inclure les noms: ON", exportText: "Exporter en TXT", exported: "{0} messages · {1} caractères exportés" },
+          checkTitle: "Sélectionner le message", copySelText: "Copier la sélection", selected: "Sélectionné: {0}", clear: "Effacer", batchOn: "Lot: ON", batchOff: "Lot: OFF", nameToggle: "Inclure les noms: ON", exportText: "Exporter en TXT", exported: "{0} messages · {1} caractères exportés", copyRevText: "Copier dans l'ordre inverse", dirTop: "Lire de haut en bas", dirBottom: "Lire de bas en haut" },
     es: { icon: "\uD83D\uDCCB", copyText: "Copiar texto", copyName: "Copiar nombre", copyFull: "Copiar todo", copied: "✓", title: "Copiar mensaje",
-          checkTitle: "Seleccionar mensaje", copySelText: "Copiar selección", selected: "Seleccionado: {0}", clear: "Limpiar", batchOn: "Lote: ON", batchOff: "Lote: OFF", nameToggle: "Incluir nombres: ON", exportText: "Exportar como TXT", exported: "Exportados: {0} mensajes · {1} caracteres" },
+          checkTitle: "Seleccionar mensaje", copySelText: "Copiar selección", selected: "Seleccionado: {0}", clear: "Limpiar", batchOn: "Lote: ON", batchOff: "Lote: OFF", nameToggle: "Incluir nombres: ON", exportText: "Exportar como TXT", exported: "Exportados: {0} mensajes · {1} caracteres", copyRevText: "Copiar en orden inverso", dirTop: "Leer de arriba a abajo", dirBottom: "Leer de abajo a arriba" },
     de: { icon: "\uD83D\uDCCB", copyText: "Text kopieren", copyName: "Name kopieren", copyFull: "Alles kopieren", copied: "✓", title: "Nachricht kopieren",
-          checkTitle: "Nachricht auswählen", copySelText: "Auswahl kopieren", selected: "Ausgewählt: {0}", clear: "Löschen", batchOn: "Stapel: AN", batchOff: "Stapel: AUS", nameToggle: "Namen einschließen: AN", exportText: "Als TXT exportieren", exported: "{0} Nachrichten · {1} Zeichen exportiert" },
+          checkTitle: "Nachricht auswählen", copySelText: "Auswahl kopieren", selected: "Ausgewählt: {0}", clear: "Löschen", batchOn: "Stapel: AN", batchOff: "Stapel: AUS", nameToggle: "Namen einschließen: AN", exportText: "Als TXT exportieren", exported: "{0} Nachrichten · {1} Zeichen exportiert", copyRevText: "In umgekehrter Reihenfolge kopieren", dirTop: "Von oben nach unten lesen", dirBottom: "Von unten nach oben lesen" },
     pt: { icon: "\uD83D\uDCCB", copyText: "Copiar texto", copyName: "Copiar nome", copyFull: "Copiar tudo", copied: "✓", title: "Copiar mensagem",
-          checkTitle: "Selecionar mensagem", copySelText: "Copiar seleção", selected: "Selecionado: {0}", clear: "Limpar", batchOn: "Lote: LIG", batchOff: "Lote: DES", nameToggle: "Incluir nomes: LIG", exportText: "Exportar como TXT", exported: "Exportado: {0} mensagens · {1} caracteres" },
+          checkTitle: "Selecionar mensagem", copySelText: "Copiar seleção", selected: "Selecionado: {0}", clear: "Limpar", batchOn: "Lote: LIG", batchOff: "Lote: DES", nameToggle: "Incluir nomes: LIG", exportText: "Exportar como TXT", exported: "Exportado: {0} mensagens · {1} caracteres", copyRevText: "Copiar em ordem inversa", dirTop: "Ler de cima para baixo", dirBottom: "Ler de baixo para cima" },
     vi: { icon: "\uD83D\uDCCB", copyText: "Sao chép văn bản", copyName: "Sao chép tên", copyFull: "Sao chép tất cả", copied: "✓", title: "Sao chép tin nhắn",
-          checkTitle: "Chọn tin nhắn", copySelText: "Sao chép tin đã chọn", selected: "Đã chọn: {0}", clear: "Xóa", batchOn: "Hàng loạt: BẬT", batchOff: "Hàng loạt: TẮT", nameToggle: "Kèm tên người gửi: BẬT", exportText: "Xuất thành TXT", exported: "Đã xuất {0} tin · {1} ký tự" },
+          checkTitle: "Chọn tin nhắn", copySelText: "Sao chép tin đã chọn", selected: "Đã chọn: {0}", clear: "Xóa", batchOn: "Hàng loạt: BẬT", batchOff: "Hàng loạt: TẮT", nameToggle: "Kèm tên người gửi: BẬT", exportText: "Xuất thành TXT", exported: "Đã xuất {0} tin · {1} ký tự", copyRevText: "Sao chép theo thứ tự ngược", dirTop: "Đọc từ trên xuống", dirBottom: "Đọc từ dưới lên" },
     bn: { icon: "\uD83D\uDCCB", copyText: "টেক্সট কপি করুন", copyName: "নাম কপি করুন", copyFull: "সব কপি করুন", copied: "✓", title: "বার্তা কপি করুন",
-          checkTitle: "বার্তা নির্বাচন করুন", copySelText: "নির্বাচিত বার্তা কপি করুন", selected: "নির্বাচিত: {0}", clear: "মুছুন", batchOn: "ব্যাচ: চালু", batchOff: "ব্যাচ: বন্ধ", nameToggle: "প্রেরকের নাম অন্তর্ভুক্ত: চালু", exportText: "TXT হিসেবে রপ্তানি করুন", exported: "{0} বার্তা · {1} অক্ষর রপ্তানি হয়েছে" }
+          checkTitle: "বার্তা নির্বাচন করুন", copySelText: "নির্বাচিত বার্তা কপি করুন", selected: "নির্বাচিত: {0}", clear: "মুছুন", batchOn: "ব্যাচ: চালু", batchOff: "ব্যাচ: বন্ধ", nameToggle: "প্রেরকের নাম অন্তর্ভুক্ত: চালু", exportText: "TXT হিসেবে রপ্তানি করুন", exported: "{0} বার্তা · {1} অক্ষর রপ্তানি হয়েছে", copyRevText: "উল্টো ক্রমে কপি করুন", dirTop: "উপর থেকে নিচে পড়ুন", dirBottom: "নিচ থেকে উপরে পড়ুন" }
   };
 
   function _L(key) {
@@ -508,140 +527,66 @@
     if (_menuEl && _menuEl.style.opacity !== "0" && _currentRow) showMenu();
   }
 
+  // chat 容器尺寸变化 → 手柄/气泡重新贴边（正向拖动调整大小、反向拖动、游戏自身重排都会触发）。
+  // 必须独立于 ensureChatMarked 的"首次标记"分支：hook() 会先给元素打标记，
+  // 之后 ensureChatMarked 一律走早退分支，旧写法导致 observer 永远没绑定（拖动后手柄错位）。
+  var _chatMetricsObs = null;
+  var _chatMetricsEl = null;
+  function bindChatResizeObserver(el) {
+    if (!window.ResizeObserver || !el || _chatMetricsEl === el) return;
+    try { if (_chatMetricsObs) _chatMetricsObs.disconnect(); } catch (e) {}
+    _chatMetricsEl = el;
+    _chatMetricsObs = new ResizeObserver(function () {
+      clearTimeout(_resizeTimer);
+      if (!_resizing && _iconEl && _iconEl.style.opacity === "1") {
+        _resizing = true;
+        if (_menuEl) { _menuEl.style.opacity = "0"; _menuEl.style.pointerEvents = "none"; }
+        if (_iconEl) _iconEl.style.opacity = "0.6";
+      }
+      if (_currentRow) showIcon(_currentRow);
+      // 尺寸变化：手柄/滚动条由游戏自己的 ResizeObserver 重算，这里只需让工具栏重新贴边
+      try { if (_statusBarEl) positionMultiBar(); } catch (e2) {}
+      _resizeTimer = setTimeout(function () {
+        _resizing = false;
+        if (_iconEl && _iconEl.style.opacity !== "0") _iconEl.style.opacity = "1";
+        if (_currentRow) showIcon(_currentRow);
+      }, 180);
+    });
+    _chatMetricsObs.observe(el);
+  }
+
   function ensureChatMarked() {
     // 已标记的chat仍在DOM → 直接成功（避免chat容器被游戏重建后失效）
     var cur = document.querySelector("[data-tt-chat-body]");
+    var nativeBody = document.querySelector("#chat .content > .body");
+    if (cur && nativeBody && cur !== nativeBody) {
+      cur.removeAttribute("data-tt-chat-body");
+      cur = null;
+    }
     if (cur && cur.isConnected) {
-      // hook 可能直接给 chat 打了标记（绕过本函数的标记流程），导致 initTranslateGuard 从未绑定。
-      if (!_guardBound) initTranslateGuard();
+      bindChatResizeObserver(cur);   // 尺寸变化 → 手柄/气泡重新贴边（早退分支也必须绑定）
+      bindChatObserver();       // 反向顺序 / 本地缓存行的 DOM 监听（懒绑定）
+      bindChatLayout(cur);
       return true;
     }
     _chatContainerMarked = false;
-    _guardBound = false;        // 聊天容器被重建：重置翻译守卫，使其绑定到新容器
-    _baseUsername = null;
-    _origNameText = null;
-    _translated = false;
     try {
-      var CB = getCB();
-      if (!CB) return false;
-      var el = (CB.chatBody && CB.chatBody[0]) || (CB.chat && CB.chat[0]);
+      var CB = nativeBody ? null : getCB();
+      var el = nativeBody || (CB && CB.chatBody && CB.chatBody[0]);
       if (el) {
         el.setAttribute("data-tt-chat-body", "1");
         _chatContainerMarked = true;
         console.log("[TT] marked chat body:", el.tagName, el.className || "(no class)");
 
-        if (window.ResizeObserver) {
-          new ResizeObserver(function () {
-            clearTimeout(_resizeTimer);
-            if (!_resizing && _iconEl && _iconEl.style.opacity === "1") {
-              _resizing = true;
-              if (_menuEl) { _menuEl.style.opacity = "0"; _menuEl.style.pointerEvents = "none"; }
-              if (_iconEl) _iconEl.style.opacity = "0.6";
-            }
-            if (_currentRow) showIcon(_currentRow);
-            _resizeTimer = setTimeout(function () {
-              _resizing = false;
-              if (_iconEl && _iconEl.style.opacity !== "0") _iconEl.style.opacity = "1";
-              if (_currentRow) showIcon(_currentRow);
-            }, 180);
-          }).observe(el);
-        }
+        bindChatResizeObserver(el);
 
-        initTranslateGuard();
+        bindChatObserver();     // 新 chat 容器：绑定顺序/缓存监听并立即恢复本地缓存行
+        bindChatLayout(el);
 
         return true;
       }
     } catch (e) {}
     return false;
-  }
-
-  // ---- 浏览器翻译守卫 ----
-  // 浏览器翻译（或翻译回归）会重建消息DOM，导致游戏在.username上挂的@点击绑定丢失。
-  // 检测到基准.username元素被移除/替换后，防抖自动重绘消息，恢复@功能。
-  function initTranslateGuard() {
-    var chat = getChat();
-    if (!chat || !window.MutationObserver || _guardBound) return;
-    _guardBound = true;
-    _baseUsername = queryUsers(chat)[0];
-    _origNameText = _baseUsername ? _baseUsername.textContent : null;
-    _translated = false;
-    new MutationObserver(function (mutations) {
-      // 游戏/插件自身重绘期间忽略，避免误报
-      if (_repainting || _suppressGuard) return;
-      for (var i = 0; i < mutations.length; i++) {
-        var m = mutations[i];
-        if (m.type === "characterData") {
-          // 浏览器翻译直接改写username文本：标记翻译状态（目标为username或其内文本节点）
-          if (m.target === _baseUsername || (_baseUsername && _baseUsername.contains(m.target))) {
-            if (_origNameText !== null && _baseUsername.textContent !== _origNameText) {
-              _translated = true;   // 检测到译文
-            } else if (_translated && _baseUsername.textContent === _origNameText) {
-              _translated = false;  // 同一元素回归原文：@绑定仍在元素上，无需重绘
-            }
-          }
-          continue;
-        }
-        if (m.type !== "childList") continue;
-        for (var j = 0; j < m.removedNodes.length; j++) {
-          var node = m.removedNodes[j];
-          if (node === _baseUsername || (_baseUsername && node.contains && node.contains(_baseUsername))) {
-            scheduleRepaint();
-            return;
-          }
-        }
-      }
-      // 兜底自愈（放在 removedNodes 判定之后，不能提前 return）：
-      // 基准是"死引用"（消息上限溢出移除旧行时，移除事件被 _suppressGuard 抑制窗口吞掉）。
-      // 若前置判断，翻译替换导致旧基准 isConnected=false 时会走"自愈"直接 return，
-      // 跳过上面 scheduleRepaint → _translated 永不置位 → 回归原文被误判"游戏自身重绘"而不重绘，@绑定永久丢失。
-      // 放到最后，让翻译替换的移除事件先走 scheduleRepaint 正确记录翻译状态。
-      if (!_baseUsername || !_baseUsername.isConnected) {
-        _baseUsername = queryUsers(chat)[0];
-        _origNameText = _baseUsername ? _baseUsername.textContent : null;
-      }
-    }).observe(chat, { childList: true, subtree: true, characterData: true });
-  }
-
-  function scheduleRepaint() {
-    if (_repainting) return;
-    clearTimeout(_repaintTimer);
-    _repaintTimer = setTimeout(function () {
-      if (_repainting) return;
-      var chat = getChat();
-      if (!chat) return;
-      var nowUsername = queryUsers(chat)[0];
-      if (!nowUsername) return;
-      // 元素未替换（仅文本变化已由 observer 标记处理）：无需重绘
-      if (nowUsername === _baseUsername) return;
-      // 新文本与原文不同 → 仍处于翻译状态（译文）：保持译文，仅推进基准，等回归原文后再恢复
-      if (_origNameText !== null && nowUsername.textContent !== _origNameText) {
-        _baseUsername = nowUsername;
-        _translated = true;   // 元素替换型翻译也要置位：否则回归原文时被误判"游戏自身重绘"而不重绘，@绑定永久丢失
-        return;
-      }
-      // 新文本 == 原文：区分"游戏自身重绘"与"翻译回归"
-      if (!_translated) {
-        // 从未检测到翻译 → 游戏/插件自身的重绘（如关闭重开消息栏），@绑定已由游戏重新挂载，无需多余重绘
-        _baseUsername = nowUsername;
-        return;
-      }
-      // 确实翻译过且已回归原文：重绘消息，恢复游戏挂载在 .username 上的@绑定
-      _translated = false;
-      try {
-        var CB = getCB();
-        if (!CB || typeof CB._refreshChat !== "function") return;
-        _repainting = true;
-        hideAll();           // 清理hover状态（旧行引用已失效）
-        pruneChecked();      // 清理被重建移除的勾选行
-        CB._refreshChat(true);
-        console.log("[TT] repaint after translate restore");
-      } catch (e) {}
-      setTimeout(function () {
-        _repainting = false;
-        _baseUsername = getChat() ? queryUsers(getChat())[0] : null;
-        _origNameText = _baseUsername ? _baseUsername.textContent : _origNameText;
-      }, 250);
-    }, 600);
   }
 
   // 清理已失效（被翻译/重绘/重建移除）的勾选消息行
@@ -667,11 +612,669 @@
 
   function getChat() { return document.querySelector("[data-tt-chat-body]"); }
 
+  // The game prepends new messages and removes its oldest row at the DOM tail.
+  // Flex order changes the presentation while keeping that native ordering intact.
+  var _revBoundChat = null;
+  var _revObs = null;
+  var _revObsEvents = null;
+  var _revStickUntil = 0;
+  var _revStickRaf = 0;
+  var _revStickChat = null;
+
+  function getChatRows(body) {
+    var chat = body || getChat();
+    return chat ? Array.from(chat.querySelectorAll(
+      ":scope > .chatMessage, :scope > .tt-cached-rows > .chatMessage"
+    )) : [];
+  }
+
+  function setChatRowOrder(rows) {
+    for (var i = 0; i < rows.length; i++) {
+      setChatStyle(rows[i], "--tt-message-order", String(rows.length - i));
+    }
+  }
+
+  function setChatMessageDirection(body, on) {
+    var rows = getChatRows(body);
+    if (on) {
+      setChatRowOrder(rows);
+    } else {
+      stopStickChatBottom();
+      for (var i = 0; i < rows.length; i++) rows[i].style.removeProperty("--tt-message-order");
+    }
+    if (body.clientHeight) body.scrollTop = on ? body.scrollHeight : 0;
+  }
+
+  function chatAtBottom(chat) {
+    return chat.scrollHeight - chat.scrollTop - chat.clientHeight < 60;
+  }
+
+  function scrollChatBottom() {
+    var chat = getChat();
+    if (chat) chat.scrollTop = chat.scrollHeight;
+  }
+
+  // Follow the latest row through the game's height animation, until the user scrolls.
+  function stickChatBottom(ms) {
+    var chat = getChat();
+    if (!chat || !_reverseMode) return;
+    if (_revStickChat !== chat) {
+      stopStickChatBottom();
+      _revStickChat = chat;
+    }
+    _revStickUntil = Math.max(_revStickUntil, performance.now() + ms);
+    if (_revStickRaf) return;
+    function tick(now) {
+      _revStickRaf = 0;
+      if (!_reverseMode || !chat.isConnected || getChat() !== chat || now >= _revStickUntil) return;
+      chat.scrollTop = chat.scrollHeight;
+      _revStickRaf = requestAnimationFrame(tick);
+    }
+    _revStickRaf = requestAnimationFrame(tick);
+  }
+
+  function stopStickChatBottom() {
+    cancelAnimationFrame(_revStickRaf);
+    _revStickRaf = 0;
+    _revStickUntil = 0;
+    _revStickChat = null;
+  }
+
+  // Keep line wrapping stable while the game expands a new row from zero width.
+  function pinEnterWidth(row) {
+    row.classList.add("tt-msg-pin");
+    setTimeout(function () { row.classList.remove("tt-msg-pin"); }, 500);
+  }
+
+  // Keep the requested bubble position across native layout writes and chat remounts.
+  // The input and list are laid out separately inside the visible viewport.
+  var _reverseMode = false;
+  var _chatLayout = null;
+  var _savedChatPosition = null;
+  var _savedChatSize = null;
+  var CHAT_LIST_GAP = 10;
+  var CHAT_ACTIONS_WIDTH = 34;
+
+  function getChatRoot() { return document.getElementById("chat"); }
+
+  function isChatOpen(chat) {
+    return chat.classList.contains("open") || chat.classList.contains("opening");
+  }
+
+  function setChatStyle(el, name, value) {
+    if (el.style.getPropertyValue(name) !== value) el.style.setProperty(name, value);
+  }
+
+  function setChatPixels(el, name, value) {
+    setChatStyle(el, name, value + "px");
+  }
+
+  function clampChatValue(value, min, max) {
+    return Math.max(min, Math.min(value, Math.max(min, max)));
+  }
+
+  function applySavedChatPosition(position, initial) {
+    if (!position || !Number.isFinite(position.x) || !Number.isFinite(position.y) ||
+        position.x < 0 || position.x > 1 || position.y < 0 || position.y > 1) return;
+    var state = _chatLayout;
+    if (state && (state.gesture || (initial && state.userMoved))) return;
+    _savedChatPosition = { x: position.x, y: position.y };
+    if (state && state.chat.isConnected) {
+      state.position = _savedChatPosition;
+      renderChatLayout(state);
+    }
+  }
+
+  function setChatPanelSize(state, size) {
+    state.panelSize = size;
+    state.body.dispatchEvent(new Event("tt-chat-range-will-change"));
+    setChatPixels(state.body, "width", size.width);
+    setChatPixels(state.body, "height", size.height);
+  }
+
+  function applySavedChatSize(size, initial) {
+    if (!size || !Number.isFinite(size.width) || !Number.isFinite(size.height) ||
+        size.width <= 0 || size.width > 32768 || size.height <= 0 || size.height > 32768) return;
+    var state = _chatLayout;
+    if (state && (state.gesture || (initial && state.userResized))) return;
+    _savedChatSize = { width: size.width, height: size.height };
+    if (state && state.chat.isConnected) {
+      setChatPanelSize(state, _savedChatSize);
+      renderChatLayout(state);
+    }
+  }
+
+  function getChatViewport() {
+    var view = window.visualViewport;
+    var left = view ? view.offsetLeft : 0, top = view ? view.offsetTop : 0;
+    var width = view ? view.width : document.documentElement.clientWidth;
+    var height = view ? view.height : document.documentElement.clientHeight;
+    return { left: left, top: top, right: left + width, bottom: top + height, width: width, height: height };
+  }
+
+  function getChatBubbleBounds(state, root) {
+    var bounds = { left: 0, right: 0, top: 0, bottom: 0 };
+    state.bubbles.forEach(function (bubble) {
+      var rect = bubble.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      bounds.left = Math.min(bounds.left, rect.left - root.left);
+      bounds.right = Math.max(bounds.right, rect.right - root.left);
+      bounds.top = Math.min(bounds.top, rect.top - root.top);
+      bounds.bottom = Math.max(bounds.bottom, rect.bottom - root.top);
+    });
+    return bounds;
+  }
+
+  function getChatPreferredSize(body) {
+    // Typed OM returns the specified size before max-width / max-height clamp it.
+    // Rendered dimensions also include the current Stream range and viewport clamp.
+    return { width: parseFloat(body.style.width) || 220, height: parseFloat(body.style.height) || 200 };
+  }
+
+  function syncChatScrollbar(state) {
+    var body = state.body, chat = state.chat, track = chat.querySelector(":scope > .scrollbar");
+    if (!track) return;
+    var layoutHeight = body.clientHeight, height = layoutHeight;
+    if (chat.hasAttribute("data-tt-chat-reveal")) {
+      var reveal = parseFloat(getComputedStyle(chat).getPropertyValue("--tt-chat-range-track"));
+      if (Number.isFinite(reveal)) height = Math.min(layoutHeight, Math.round(reveal));
+    }
+    var topInset = state.above ? layoutHeight - height : 0;
+    var max = body.scrollHeight - height;
+    var visible = isChatOpen(chat) && height >= 8 && max > 0 &&
+      !chat.classList.contains("tt-chat-stream-transient");
+    var phase = visible ? "visible" : "hidden";
+    if (track.dataset.ttManagedScrollbar !== phase) track.dataset.ttManagedScrollbar = phase;
+    if (!visible) return;
+    var thumb = track.querySelector(".thumb");
+    var length = Math.min(height - 2, Math.max(12, 20 + 30 * height / body.scrollHeight));
+    setChatPixels(track, "--tt-track-x", body.offsetLeft - 12);
+    setChatPixels(track, "--tt-track-y", body.offsetTop + topInset);
+    setChatPixels(track, "--tt-track-height", height);
+    setChatPixels(track, "--tt-track-total", body.scrollHeight);
+    setChatPixels(track, "--tt-track-scroll", body.scrollTop);
+    if (thumb) {
+      setChatPixels(thumb, "--tt-thumb-height", length);
+      setChatPixels(thumb, "--tt-thumb-y", (height - length) * clampChatValue((body.scrollTop + topInset) / max, 0, 1));
+    }
+  }
+
+  function syncChatChrome(state) {
+    if (!state.body.offsetHeight) return;
+    // The native scrollbar uses the body's offset from #chat.
+    state.body.dispatchEvent(new Event("scroll"));
+    if (_statusBarEl) positionMultiBar();
+  }
+
+  function revealChatList(state) {
+    state.reveals.forEach(function (animation) { animation.cancel(); });
+    state.reveals = [];
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var start = state.above ? "inset(100% 0 0)" : "inset(0 0 100%)";
+    var parts = [state.body];
+    state.reveals = parts.filter(function (part) { return part && part.offsetHeight; }).map(function (part) {
+      return part.animate([{ clipPath: start }, { clipPath: "inset(0)" }],
+        { duration: 160, easing: "ease-out" });
+    });
+  }
+
+  function renderChatLayout(state, dragAnchor) {
+    var chat = state.chat, body = state.body;
+    if (!chat.isConnected) return;
+    var view = getChatViewport();
+    var preferred = getChatPreferredSize(body);
+    var gap = CHAT_LIST_GAP;
+    var maxWidth = Math.max(1, view.width - 55 - CHAT_ACTIONS_WIDTH);
+    setChatPixels(chat, "--tt-chat-view-width", view.width);
+    setChatPixels(chat, "--tt-chat-view-height", view.height);
+    setChatPixels(chat, "--tt-chat-width-limit", maxWidth);
+
+    var root = chat.getBoundingClientRect();
+    var bubble = getChatBubbleBounds(state, root);
+    var left = view.left - bubble.left, top = view.top - bubble.top;
+    var travelX = Math.max(0, view.right - bubble.right - left);
+    var travelY = Math.max(0, view.bottom - bubble.bottom - top);
+    var position = state.position;
+    var target = dragAnchor || (position ? { x: left + travelX * position.x, y: top + travelY * position.y } : state.anchor);
+    var x = clampChatValue(target.x, left, left + travelX);
+    var y = clampChatValue(target.y, top, top + travelY);
+    if (dragAnchor) {
+      state.anchor = { x: x, y: y };
+      state.position = {
+        x: travelX ? (x - left) / travelX : position?.x || 0,
+        y: travelY ? (y - top) / travelY : position?.y || 0
+      };
+      state.userMoved = true;
+    }
+    setChatPixels(chat, "--tt-chat-x", x);
+    setChatPixels(chat, "--tt-chat-y", y);
+
+    var open = isChatOpen(chat);
+    var width = Math.min(preferred.width, maxWidth);
+    var panelWidth = width + 22;
+    setChatPixels(chat, "--chat-body-width", width);
+    setChatPixels(chat, "--tt-chat-list-width", width);
+    setChatPixels(chat, "--tt-chat-panel-width", panelWidth);
+    var formHeight = state.form.offsetHeight;
+    var above = _reverseMode;
+    var visibleInput = state.form.querySelector("textarea[data-tt-offline-draft]:not([hidden]), textarea:not([data-tt-draft-source]):not([data-tt-offline-draft])");
+    var oneLine = Math.max(18, parseFloat(getComputedStyle(state.form).minHeight) || 0,
+      visibleInput ? parseFloat(getComputedStyle(visibleInput).minHeight) || 0 : 0);
+    var formY = clampChatValue(above ? y - Math.max(0, formHeight - oneLine) : y, view.top, view.bottom - formHeight);
+    // Reverse composition is anchored at its bottom, normal at its top.
+    var listVisible = body.offsetHeight > 0;
+    var edge = above ? formY - gap : formY + formHeight + gap;
+    edge = clampChatValue(edge, view.top + 2, view.bottom - 2);
+    var available = above ? edge - view.top - 2 : view.bottom - edge - 2;
+    var height = Math.max(0, Math.min(preferred.height, available));
+    var formWidth = state.form.offsetWidth;
+    var footprint = open ? Math.max(panelWidth, formWidth) + CHAT_ACTIONS_WIDTH :
+      listVisible ? Math.max(panelWidth, formWidth) : formWidth;
+    var panelX = clampChatValue(x, view.left, view.right - footprint);
+    // Leave room for the bubble and the settings button when docking at the right edge.
+    panelX = Math.max(view.left, panelX - Math.min(bubble.right - bubble.left, x - panelX));
+    var panelOffset = panelX - x;
+    var listY = above ? edge - height : edge;
+    var listOffset = listY - y;
+
+    setChatPixels(chat, "--tt-chat-height-limit", height);
+    setChatPixels(chat, "--tt-chat-available-height", Math.max(0, available));
+    setChatPixels(chat, "--tt-chat-panel-x", panelOffset);
+    setChatPixels(chat, "--tt-chat-form-y", formY - y);
+    setChatPixels(chat, "--tt-chat-list-y", listOffset);
+    setChatPixels(chat, "--tt-chat-handle-y", above ? listOffset : listOffset + height);
+    setChatPixels(chat, "--tt-chat-edge-y", edge - y);
+    setChatPixels(chat, "--tt-chat-feed-above", clampChatValue(formY - gap, view.top + 2, view.bottom - 2) - y);
+    setChatPixels(chat, "--tt-chat-feed-below", clampChatValue(formY + formHeight + gap, view.top + 2, view.bottom - 2) - y);
+    setChatStyle(chat, "--tt-chat-side-offset", above ? "1" : "0");
+    setChatStyle(chat, "--tt-chat-side-sign", above ? "-1" : "1");
+    chat.classList.toggle("tt-chat-range-tiny", body.clientHeight < 24);
+    chat.classList.toggle("tt-chat-above", above);
+
+    var changedSide = state.above !== undefined && above !== state.above;
+    state.above = above;
+    if (open && listVisible && changedSide) revealChatList(state);
+    var chromeKey = [open, panelOffset, listOffset, width, height, listVisible].join("/");
+    if (chromeKey !== state.chromeKey) {
+      state.chromeKey = chromeKey;
+      syncChatChrome(state);
+    }
+  }
+
+  function stopChatGesture(state) {
+    if (!state.gesture) return;
+    state.gesture.abort();
+    state.gesture = null;
+    state.chat.removeAttribute("data-tt-range-drag");
+  }
+
+  function startChatGesture(state, event) {
+    if (!event.isPrimary) return;
+    state.skipBubbleClick = false;
+    if (event.button !== 0) return;
+    var handle = event.target.closest(".ui-resizable-handle");
+    var status = event.target.closest(".status");
+    if (!handle && !status) return;
+
+    var chat = state.chat, body = state.body;
+    if (handle && !isChatOpen(chat)) return;
+    var idleHandle = handle && chat.classList.contains("tt-chat-stream-idle");
+
+    event.preventDefault();
+    stopChatGesture(state);
+
+    var gesture = new AbortController();
+    state.gesture = gesture;
+    var options = { capture: true, signal: gesture.signal };
+    var anchor = chat.getBoundingClientRect();
+    var startX = event.clientX, startY = event.clientY;
+    var preferred = getChatPreferredSize(body);
+    var limit = parseFloat(chat.style.getPropertyValue("--tt-chat-available-height")) || 0;
+    if (idleHandle) limit = Math.min(limit, parseFloat(chat.style.getPropertyValue("--tt-chat-height-limit")) || 0);
+    var startWidth = body.offsetWidth, startHeight = idleHandle
+      ? Math.min(limit, parseFloat(getComputedStyle(chat).getPropertyValue("--tt-chat-range-track")) || 0)
+      : Math.min(preferred.height, limit);
+    var idleHeight = startHeight;
+    var above = state.above;
+    var moved = false;
+
+    function move(e) {
+      if (event.pointerId !== e.pointerId) return;
+      var dx = e.clientX - startX, dy = e.clientY - startY;
+      if (!moved && Math.abs(dx) + Math.abs(dy) < 4) return;
+      if (!moved) {
+        (handle || status).setPointerCapture(e.pointerId);
+        if (handle) {
+          body.dispatchEvent(new Event("tt-chat-range-will-change"));
+          chat.setAttribute("data-tt-range-drag", "");
+        }
+      }
+      moved = true;
+
+      if (idleHandle) {
+        idleHeight = Math.round(clampChatValue(startHeight + (above ? -dy : dy), 0, limit));
+        setChatPixels(chat, "--tt-stream-configured-height", idleHeight);
+        chat.dataset.ttStreamRange = String(idleHeight);
+        chat.classList.toggle("tt-chat-stream-transient", idleHeight === 0);
+      } else if (handle) {
+        var maxWidth = parseFloat(getComputedStyle(body).maxWidth);
+        setChatPanelSize(state, {
+          width: clampChatValue(startWidth + dx, Math.min(180, maxWidth), maxWidth),
+          height: clampChatValue(startHeight + (above ? -dy : dy), Math.min(100, limit), Math.max(1, limit))
+        });
+        state.userResized = true;
+        renderChatLayout(state);
+      } else {
+        state.skipBubbleClick = true;
+        renderChatLayout(state, { x: anchor.left + dx, y: anchor.top + dy });
+      }
+    }
+
+    function finish(e) {
+      if (e.pointerId !== event.pointerId) return;
+      stopChatGesture(state);
+      if (handle && moved) renderChatLayout(state);
+      if (moved && e.type === "pointerup") {
+        // The isolated script reads this after a real pointer gesture ends.
+        if (idleHandle) chat.dataset.ttChatStreamHeight = JSON.stringify(idleHeight);
+        else if (handle) chat.dataset.ttChatSize = JSON.stringify(state.panelSize);
+        else chat.dataset.ttChatPosition = JSON.stringify(state.position);
+      }
+    }
+
+    window.addEventListener("pointermove", move, options);
+    window.addEventListener("pointerup", finish, options);
+    window.addEventListener("pointercancel", finish, options);
+    (handle || status).addEventListener("lostpointercapture", finish, options);
+    window.addEventListener("blur", function () { stopChatGesture(state); }, options);
+  }
+
+  function setChatLayoutDirection(state, on) {
+    stopChatGesture(state);
+    state.chat.classList.toggle("tt-reverse-layout", on);
+
+    // Reserve room above the untouched native starting position for saved reverse mode.
+    if (on && !state.position && !state.userMoved && !state.reversePlaced && !isChatOpen(state.chat) && state.anchor.y === 20) {
+      state.anchor.y = getChatViewport().top + getChatPreferredSize(state.body).height + CHAT_LIST_GAP;
+    }
+    if (on) state.reversePlaced = true;
+
+    renderChatLayout(state);
+    setChatMessageDirection(state.body, on);
+    if (on && isChatOpen(state.chat) && !state.body.offsetHeight) stickChatBottom(600);
+    updateCheckedPositions();
+    scheduleHoverCheck();
+  }
+
+  function bindChatLayout(body) {
+    if (_chatLayout && _chatLayout.body === body) return;
+    var chat = body.closest("#chat");
+    var form = body.parentElement.querySelector(":scope > form");
+    if (!chat || !form || !body.matches(".content > .body")) return;
+
+    var previous = _chatLayout;
+    if (previous) {
+      stopChatGesture(previous);
+      previous.events.abort();
+      previous.classes.disconnect();
+      previous.sizes.disconnect();
+      previous.scrollChanges?.disconnect();
+      cancelAnimationFrame(previous.scrollFrame);
+      previous.statusStyles.disconnect();
+      previous.parentChanges.disconnect();
+    }
+
+    var initial = chat.getBoundingClientRect();
+    var state = {
+      chat: chat, body: body, form: form, events: new AbortController(), reveals: [],
+      anchor: previous ? previous.anchor : { x: initial.left, y: initial.top },
+      position: previous?.position || _savedChatPosition,
+      reversePlaced: previous && previous.reversePlaced,
+      userMoved: previous && previous.userMoved,
+      userResized: previous && previous.userResized
+    };
+    _chatLayout = state;
+    var size = previous?.panelSize || _savedChatSize;
+    if (size) setChatPanelSize(state, size);
+    var signal = state.events.signal;
+    var options = { capture: true, signal: signal };
+    var open = isChatOpen(chat);
+    function render() {
+      renderChatLayout(state);
+      if (reading) syncReading();
+      syncChatScrollbar(state);
+    }
+    function scrollbarSoon() {
+      if (state.scrollFrame) return;
+      state.scrollFrame = requestAnimationFrame(function () {
+        state.scrollFrame = 0;
+        if (!signal.aborted) syncChatScrollbar(state);
+      });
+    }
+    state.scrollChanges = new MutationObserver(scrollbarSoon);
+    state.scrollChanges.observe(body, { childList: true, subtree: true, attributes: true,
+      attributeFilter: ["data-tt-filtered", "style", "class"] });
+    body.addEventListener("scroll", scrollbarSoon, { signal, passive: true });
+    body.addEventListener("tt-chat-check-original", function (event) {
+      var row = event.target;
+      if (row.parentElement !== body || !row.matches(".chatMessage")) return;
+      pruneChecked();
+      if (!isChecked(row)) toggleCheck(row);
+      setTimeout(function () {
+        if (!row.isConnected || !isChecked(row) || chat.classList.contains("tt-chat-stream-idle") || !body.clientHeight) return;
+        var bounds = body.getBoundingClientRect(), visible = row.getBoundingClientRect();
+        if (visible.top < bounds.top) body.scrollTop += visible.top - bounds.top;
+        else if (visible.bottom > bounds.bottom) body.scrollTop += visible.bottom - bounds.bottom;
+        updateCheckedPositions();
+      }, 260);
+    }, { signal });
+
+    state.sizes = new ResizeObserver(render);
+    state.sizes.observe(body);
+    state.sizes.observe(form);
+    state.statusStyles = new MutationObserver(render);
+    function bindBubbles() {
+      if (state.bubbles) state.bubbles.forEach(function (bubble) { state.sizes.unobserve(bubble); });
+      state.statusStyles.disconnect();
+      state.bubbles = Array.from(chat.querySelectorAll(".status"));
+      state.bubbles.forEach(function (bubble) {
+        state.sizes.observe(bubble);
+        state.statusStyles.observe(bubble, { attributes: true, attributeFilter: ["style", "class"] });
+      });
+    }
+    bindBubbles();
+
+    state.classes = new MutationObserver(function (changes) {
+      if (changes.some(function (change) { return change.type === "childList"; })) bindBubbles();
+      var nowOpen = isChatOpen(chat);
+      if (nowOpen !== open) {
+        open = nowOpen;
+        stopChatGesture(state);
+        state.reveals.forEach(function (animation) { animation.cancel(); });
+        state.reveals = [];
+        if (_reverseMode && open) {
+          scrollChatBottom();
+          stickChatBottom(600);
+        } else if (!open) {
+          stopStickChatBottom();
+        }
+      }
+      render();
+    });
+    state.classes.observe(chat, { childList: true, attributes: true, attributeFilter: ["class"] });
+
+    // Native round/layout transitions may rebuild the chat as well as writing its inline offsets.
+    // Restore the anchor as soon as a replacement appears under the same parent.
+    state.parentChanges = new MutationObserver(function () {
+      if (!chat.isConnected) ensureChatMarked();
+    });
+    state.parentChanges.observe(chat.parentElement, { childList: true });
+
+    // Preserve the physical reading position through the animated viewport resize.
+    // In reversed layout the bottom edge is beside the composer, so retaining raw
+    // scrollTop would show older rows as the window shrinks. Preserve distance
+    // from that edge instead, including when the scrollport reaches zero height.
+    var reading = null, readingFrame = 0, readingUntil = 0, revealTimer, revealFrame;
+    function followRevealScrollbar() {
+      syncChatScrollbar(state);
+      if (chat.hasAttribute("data-tt-chat-reveal")) revealFrame = requestAnimationFrame(followRevealScrollbar);
+    }
+    function finishReveal() {
+      clearTimeout(revealTimer);
+      cancelAnimationFrame(revealFrame);
+      revealFrame = 0;
+      if (!chat.hasAttribute("data-tt-chat-reveal")) return;
+      chat.removeAttribute("data-tt-chat-reveal");
+      chat.style.removeProperty("--tt-chat-fixed-range");
+      if (reading) syncReading();
+      syncChatScrollbar(state);
+    }
+    body.addEventListener("tt-chat-range-reveal", function (event) {
+      if (!isChatOpen(chat) || chat.hasAttribute("data-tt-range-drag") ||
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      var info = event.detail;
+      var expanded = parseFloat(chat.style.getPropertyValue("--tt-chat-height-limit")) || 0;
+      var target = info.temporary ? 0 : info.idle ? Math.min(expanded, info.height ?? expanded / 2) : expanded;
+      var current = parseFloat(getComputedStyle(chat).getPropertyValue("--tt-chat-range-track")) || 0;
+      if (Math.abs(current - target) < 1) return;
+      clearTimeout(revealTimer);
+      // Lay out and anchor all rows once at the larger height. Only the
+      // clip then moves, so text never tracks fractional scroll offsets.
+      setChatPixels(chat, "--tt-chat-fixed-range", Math.round(Math.max(target, current, body.clientHeight)));
+      chat.setAttribute("data-tt-chat-reveal", "");
+      if (reading) syncReading();
+      if (!revealFrame) revealFrame = requestAnimationFrame(followRevealScrollbar);
+      revealTimer = setTimeout(finishReveal, 250);
+    }, { signal });
+    signal.addEventListener("abort", finishReveal, { once: true });
+    function stopReading() {
+      cancelAnimationFrame(readingFrame);
+      readingFrame = 0;
+      reading = null;
+      body.removeAttribute("data-tt-range-anchoring");
+    }
+    function syncReading() {
+      var max = Math.max(0, body.scrollHeight - body.clientHeight);
+      var target = reading.fromBottom ? max - reading.offset : reading.offset;
+      if (Math.abs(body.scrollTop - target) > .5) body.scrollTop = target;
+    }
+    function keepReading(now) {
+      if (!reading || !body.isConnected) { stopReading(); return; }
+      syncReading();
+      if (now < readingUntil || chat.hasAttribute("data-tt-range-drag")) {
+        readingFrame = requestAnimationFrame(keepReading);
+      } else stopReading();
+    }
+    body.addEventListener("tt-chat-range-will-change", function () {
+      if (!isChatOpen(chat)) return;
+      var distance = Math.max(0, body.scrollHeight - body.clientHeight - body.scrollTop);
+      var fromBottom = state.above;
+      if (!reading) reading = { fromBottom: fromBottom, offset: fromBottom ? distance : body.scrollTop };
+      stopStickChatBottom();
+      readingUntil = performance.now() + 270;
+      body.setAttribute("data-tt-range-anchoring", "");
+      if (!readingFrame) readingFrame = requestAnimationFrame(keepReading);
+    }, { signal: signal });
+    for (const type of ["wheel", "touchstart"]) body.addEventListener(type, stopReading, { passive: true, signal: signal });
+    signal.addEventListener("abort", stopReading, { once: true });
+    chat.addEventListener("pointerdown", function (event) {
+      if (event.target.closest(".scrollbar")) {
+        stopReading();
+        stopStickChatBottom();
+      }
+      startChatGesture(state, event);
+    }, options);
+    chat.addEventListener("click", function (event) {
+      if (!state.skipBubbleClick || !event.detail || !event.target.closest(".status")) return;
+      state.skipBubbleClick = false;
+      event.preventDefault();
+      event.stopPropagation();
+    }, options);
+    chat.addEventListener("tt-chat-reset-range", function () {
+      stopChatGesture(state);
+      applySavedChatSize({ width: 220, height: 200 }, false);
+    }, { signal: signal });
+    window.addEventListener("resize", render, { signal: signal });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", render, { signal: signal });
+      window.visualViewport.addEventListener("scroll", render, { signal: signal });
+    }
+
+    chat.classList.add("tt-chat-viewport");
+    if (_reverseMode) {
+      setChatLayoutDirection(state, true);
+      ackReverse(true);
+    } else {
+      render();
+    }
+    if (_gotInit) chat.setAttribute("data-tt-chat-layout-ready", "");
+  }
+
+  function applyReverseMode(on) {
+    if (_reverseMode !== on) {
+      _reverseMode = on;
+      if (_chatLayout && _chatLayout.chat.isConnected) setChatLayoutDirection(_chatLayout, on);
+    }
+    ackReverse(on);
+  }
+
+  function ackReverse(want) {
+    var root = getChatRoot();
+    var applied = !!(root && root.classList.contains("tt-reverse-layout"));
+    window.postMessage({ source: "tt-content", data: { type: "rev-ack", v: applied, want: want } }, "*");
+  }
+
+  function bindChatObserver() {
+    var chat = getChat();
+    if (!chat || _revBoundChat === chat) return;
+    if (_revObs) {
+      _revObs.disconnect();
+      _revObsEvents.abort();
+    }
+    _revBoundChat = chat;
+    _revObsEvents = new AbortController();
+    var signal = _revObsEvents.signal;
+
+    var initialRows = getChatRows(chat);
+    var previousRows = new Set(initialRows);
+    var wasAtBottom = chatAtBottom(chat);
+    _revObs = new MutationObserver(function (changes) {
+      if (!chat.isConnected || !changes.some(function (change) {
+        return change.target === chat || (change.target.parentElement === chat && change.target.classList.contains("tt-cached-rows"));
+      })) return;
+      var rows = getChatRows(chat);
+      var live = rows.filter(function (row) { return !row.hasAttribute("data-tt-cached"); });
+      var added = live.filter(function (row) { return !previousRows.has(row); });
+      var rebuilt = added.length > 0 && added.length === live.length;
+      previousRows = new Set(rows);
+
+      if (_reverseMode) {
+        var followLatest = wasAtBottom || chatAtBottom(chat);
+        setChatRowOrder(rows);
+        if (!chat.hasAttribute("data-tt-range-anchoring") && (rebuilt || (followLatest && added.length))) {
+          scrollChatBottom();
+          stickChatBottom(rebuilt ? 260 : 420);
+        }
+        if (!rebuilt) added.forEach(pinEnterWidth);
+      }
+    });
+    _revObs.observe(chat, { childList: true, subtree: true });
+    chat.addEventListener("scroll", function () { wasAtBottom = chatAtBottom(chat); }, { signal: signal });
+    chat.addEventListener("wheel", stopStickChatBottom, { passive: true, signal: signal });
+    chat.addEventListener("touchstart", stopStickChatBottom, { passive: true, signal: signal });
+    chat.addEventListener("mousedown", stopStickChatBottom, { capture: true, signal: signal });
+    chat.addEventListener("tt-chat-filter-change", function () {
+      updateStatusBar();
+      updateCheckedPositions();
+      scheduleHoverCheck();
+    }, { signal: signal });
+  }
+
   function getOrCreateIcon() {
       if (_iconEl) return _iconEl;
       _iconEl = document.createElement("div");
       _iconEl.className = "tt-copy-icon";
-      _iconEl.style.cssText = "position:fixed;z-index:99998;opacity:0;pointer-events:none;width:24px;height:24px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;border-radius:4px;cursor:pointer;background:rgba(255,255,255,0.94);color:#555;border:1px solid rgba(0,0,0,0.1);box-shadow:0 1px 4px rgba(0,0,0,0.1);";
+      _iconEl.style.cssText = "position:fixed;z-index:2147483001;opacity:0;pointer-events:none;width:24px;height:24px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;border-radius:4px;cursor:pointer;background:rgba(255,255,255,0.94);color:#555;border:1px solid rgba(0,0,0,0.1);box-shadow:0 1px 4px rgba(0,0,0,0.1);";
       _iconEl.textContent = _L("icon");
       _iconEl.setAttribute("data-tip", _L("title"));   // 弃原生 title：描述走与工具栏同款气泡（动画/样式/延迟统一）
       _iconEl.addEventListener("mouseenter", function () { showMenu(); });
@@ -693,6 +1296,7 @@
     _checkEl.addEventListener("click", function (ev) {
       ev.stopPropagation();
       if (!_currentRow) return;
+      pruneChecked();
       if (_batchMode && _lastCheckedRow && _lastCheckedRow !== _currentRow) {
         confirmBatchCheck(_currentRow);
       } else {
@@ -708,14 +1312,14 @@
   function getAllMessageRows() {
     var chat = getChat();
     if (!chat) return [];
-    var rows = [];
-    var children = chat.children;
-    for (var i = 0; i < children.length; i++) {
-      var c = children[i];
-      if (c === chat || c.nodeType !== 1) continue;
-      rows.push(c);
+    if (chat.closest("#chat.tt-chat-stream-transient")) {
+      var stream = Array.from(chat.closest("#chat").querySelectorAll(".tt-chat-feed-stack > .tt-chat-feed-line"));
+      return _reverseMode ? stream.reverse() : stream;
     }
-    return rows;
+    var rows = getChatRows(chat);
+    if (!rows.length) return Array.from(chat.children);
+    rows = rows.filter(function (row) { return !row.hasAttribute("data-tt-filtered"); });
+    return _reverseMode ? rows.reverse() : rows;
   }
 
   function getRowsBetween(from, to) {
@@ -728,8 +1332,11 @@
 
   // ---- 滚动可视区判断（消息列表过长时游戏产生滚动条+边缘淡出，附属浮层需随消息一起淡出） ----
   // 找到消息列表的滚动容器（overflow-y auto/scroll 且实际可滚动）；无则 null
-  function getScrollContainer() {
+  function getScrollContainer(row) {
+    if (row) return row.closest(".tt-chat-feed-stack, [data-tt-chat-body]");
     var el = getChat();
+    var stream = el?.closest("#chat.tt-chat-stream-transient");
+    if (stream) return stream.querySelector(".tt-chat-feed-stack");
     if (!el) return null;
     for (var i = 0; i < 5 && el && el !== document.body; i++) {
       var cs = getComputedStyle(el);
@@ -741,11 +1348,12 @@
 
   // 行在滚动容器可视区内的可见比例（0~1）；无滚动容器视为全可见
   function rowVisibleRatio(row) {
+    if (row.hasAttribute("data-tt-filtered") || getComputedStyle(row).visibility === "hidden") return 0;
     var rr = row.getBoundingClientRect();
     if (rr.width <= 0 || rr.height <= 0) return 0;
     var top = rr.top, bottom = rr.bottom;
     // 滚动容器裁剪（消息列表滚动：行滚出列表可视区）
-    var sc = getScrollContainer();
+    var sc = getScrollContainer(row);
     if (sc) {
       var cr = sc.getBoundingClientRect();
       top = Math.max(top, cr.top);
@@ -776,6 +1384,11 @@
     var now = Date.now();
     if (_sbZone.chat === chat && _sbZone.key === key && now - _sbZone.t < 800) return _sbZone.right > 0 ? _sbZone : null;
     if (_sbZone.chat === chat && now - _sbZone.t < 150) return _sbZone.right > 0 ? _sbZone : null;   // 扫描限频
+    var actual = chat.closest("#chat")?.querySelector(":scope > .scrollbar");
+    if (actual && getComputedStyle(actual).visibility !== "hidden" && actual.offsetHeight) {
+      var track = actual.getBoundingClientRect();
+      return { left: track.left - 1, right: track.right + 1 };
+    }
     var left = 0, right = 0;
     var roots = [chat, chat.parentElement];
     for (var r = 0; r < roots.length; r++) {
@@ -845,11 +1458,15 @@
 
   // 浮层按可见区域（滚动容器 ∩ 视口）边缘硬裁剪：与普通消息滚出列表时被直接挡住的行为一致
   // （替代旧的 opacity 随可见比例渐变淡出）；完全出界时整体裁空（clip 区域不响应点击）
-  function applyEdgeClip(el) {
+  function applyEdgeClip(el, row) {
     var er = el.getBoundingClientRect();
     if (er.width <= 0 || er.height <= 0) return;
     var t = 0, b = window.innerHeight;
-    var sc = getScrollContainer();
+    var sc = getScrollContainer(row);
+    if (sc && (getComputedStyle(sc).visibility === "hidden" || !sc.clientHeight)) {
+      el.style.clipPath = "inset(100% 0 0)";
+      return;
+    }
     if (sc) {
       var cr = sc.getBoundingClientRect();
       t = Math.max(t, cr.top);
@@ -870,7 +1487,7 @@
     var p = computeCheckPos(row);
     el.style.left = p.checkLeft + "px";
     el.style.top = (p.top + 5) + "px";
-    applyEdgeClip(el);
+    applyEdgeClip(el, row);
   }
 
   function createCheckedEl(row) {
@@ -904,10 +1521,15 @@
   function chatVisible() {
     var chat = getChat();
     if (!chat) return false;
+    if (chat.closest("#chat.tt-chat-stream-transient")) {
+      return !!chat.closest("#chat.open, #chat.opening") && getAllMessageRows().length > 0;
+    }
+    if (chat.closest("#chat.tt-reverse-layout:not(.open)")) return false;
     if (chat.getClientRects().length > 0) return true;
     // 兜底：chat 自身无 rect（如滚动容器塌陷/高度为0），但存在可见消息行 → 视为聊天打开，避免误判导致圆圈不显示
-    for (var i = 0; i < chat.children.length; i++) {
-      var c = chat.children[i];
+    var rows = getAllMessageRows();
+    for (var i = 0; i < rows.length; i++) {
+      var c = rows[i];
       if (!c || c.nodeType !== 1 || c === chat) continue;
       var r = c.getBoundingClientRect();
       if (r.width > 0 && r.height > 0) return true;
@@ -1025,7 +1647,7 @@
               // 可见性由 clip-path 边缘裁剪独立控制（按元素实际渲染位置计算）——
               // 返回 null 会触发跟随移除导致圆圈残留
               if (!row || !row.isConnected) return null;
-              applyEdgeClip(el);
+              applyEdgeClip(el, row);
               var p = computeCheckPos(row);
               return { x: p.checkLeft, y: p.top + 5 };
             }
@@ -1132,9 +1754,14 @@
   }, 100);
 
   function toggleCheck(row) {
+    if (row.classList.contains("tt-chat-feed-line")) {
+      row.dispatchEvent(new Event("tt-chat-check-stream-row", { bubbles: true }));
+      return;
+    }
     var idx = _checkedSet.indexOf(row);
     if (idx === -1) {
       _checkedSet.push(row);
+      row.closest("#chat")?.dispatchEvent(new Event("tt-chat-enter-selection"));
       _lastCheckedRow = row;
       row.classList.add("tt-row-checked");
       // 立即移出待选预览集合：否则轮询 clearPreview 会无差别移除该行高亮层，
@@ -1226,6 +1853,7 @@
     clearPreview();
     if (!_lastCheckedRow || !targetRow) { toggleCheck(targetRow); return; }
     var rows = getRowsBetween(_lastCheckedRow, targetRow);
+    if (!rows.length) { toggleCheck(targetRow); return; }
     for (var i = 0; i < rows.length; i++) {
       var r = rows[i];
       if (!isChecked(r)) {
@@ -1235,6 +1863,7 @@
       }
     }
     _lastCheckedRow = targetRow;
+    targetRow.closest("#chat")?.dispatchEvent(new Event("tt-chat-enter-selection"));
     applyNameExclude();
     updateCheckDisplay();
     updateStatusBar();
@@ -1446,11 +2075,21 @@
     if (_statusBarEl) return _statusBarEl;
     _statusBarEl = document.createElement("div");
     _statusBarEl.className = "tt-multi-bar";
+    // 首次定位不要 left/top 过渡（否则会从 (0,0) 滑进来）；下一帧恢复 CSS 默认
+    _statusBarEl.style.transition = "opacity 0.25s ease, box-shadow 0.25s ease";
     document.body.appendChild(_statusBarEl);
+    requestAnimationFrame(function () {
+      if (_statusBarEl) _statusBarEl.style.transition = "";
+    });
     return _statusBarEl;
   }
 
   function getChatInputEl() {
+    // 优先直查 DOM：游戏把 ChatBox 封在闭包内，getCB() 常退回 DOM 适配器，
+    // 而适配器依赖 window.jQuery（新版游戏不再挂全局）→ chatInput 为空，
+    // 工具栏会退到 (8,8) 压住聊天框左上角（用户实测：按钮跑到屏幕左上/被文字盖住）
+    var el = document.querySelector("#chat .content form textarea") || document.querySelector("#chat textarea");
+    if (el) return el;
     try {
       var CB = getCB();
       if (CB && CB.chatInput && CB.chatInput[0]) return CB.chatInput[0];
@@ -1468,8 +2107,15 @@
       // -10 抵消 .tt-multi-bar 的 padding-left：让内容（计数文字）与输入框/消息文本左缘对齐，
       // 绿框（box-shadow 画在 padding 外缘）自然落在文本左侧留出呼吸感
       left = r.left - 10;
-      top = r.top - bar.offsetHeight - 6;
-      if (top < 4) top = r.bottom + 6;
+      if (_chatLayout && _chatLayout.above) {
+        // 列表位于输入框上方，工具栏优先贴输入框下边。
+        top = r.bottom + 6;
+        if (top + bar.offsetHeight > window.innerHeight - 4) top = r.top - bar.offsetHeight - 6;
+      } else {
+        // 列表位于输入框下方，工具栏优先贴输入框上边。
+        top = r.top - bar.offsetHeight - 6;
+        if (top < 4) top = r.bottom + 6;
+      }
     }
     var barW = bar.offsetWidth || 160;
     if (left + barW > window.innerWidth - 4) left = window.innerWidth - barW - 4;
@@ -1486,8 +2132,10 @@
 
   function updateStatusBar() {
     var bar = getOrCreateStatusBar();
-    var n = _checkedSet.length;
-    if (n === 0) { bar.classList.remove("show"); return; }
+    var n = getSelectedRows().length;
+    // 常驻工具栏：0 条勾选时也显示（按钮置灰），否则保持"有勾选才出现"
+    if (n === 0 && !settings.barAlways) { bar.classList.remove("show"); return; }
+    bar.classList.toggle("tt-empty", n === 0);
     var selText = _statusOverride
       ? _statusOverride
       : escapeHTML((_L("selected") || "Selected: {0}")).replace("{0}", "<b>" + n + "</b>");
@@ -1495,9 +2143,10 @@
       '<span class="tt-mcount">' + selText + '</span>' +
       '<div class="tt-mbtnrow">' +
       '<span class="tt-mbtn tt-mbtn-copy" data-act="copy" data-tip="' + escapeHTML(_L("copySelText")) + '">\uD83D\uDCC4</span>' +
+      '<span class="tt-mbtn tt-mbtn-copyrev" data-act="copyrev" data-tip="' + escapeHTML(_L("copyRevText")) + '">\u21F5</span>' +
       '<span class="tt-mbtn tt-mbtn-export" data-act="export" data-tip="' + escapeHTML(_L("exportText")) + '">\u2B07</span>' +
       '<span class="tt-mbtn tt-mbtn-name ' + (_withNames ? "on" : "") + '" data-act="name" data-tip="' + escapeHTML(_L("nameToggle")) + '">\uD83D\uDC64</span>' +
-      '<span class="tt-mbtn tt-mbtn-batch ' + (_batchMode ? "on" : "") + '" data-act="batch" data-tip="' + escapeHTML(_batchMode ? _L("batchOn") : _L("batchOff")) + '">\u21C5</span>' +
+      '<span class="tt-mbtn tt-mbtn-batch ' + (_batchMode ? "on" : "") + '" data-act="batch" data-tip="' + escapeHTML(_batchMode ? _L("batchOn") : _L("batchOff")) + '">\u2611</span>' +
       '<span class="tt-mbtn tt-mbtn-clear" data-act="clear" data-tip="' + escapeHTML(_L("clear")) + '">\u2715</span>' +
       '</div>';
     positionMultiBar();
@@ -1513,45 +2162,15 @@
     if (!btn) return;
     var act = btn.getAttribute("data-act");
     if (act === "copy") copySelected();
+    else if (act === "copyrev") copySelected(true);
     else if (act === "name") { _withNames = !_withNames; updateStatusBar(); applyNameExclude(); }
-    else if (act === "batch") { _batchMode = !_batchMode; clearPreview(); updateStatusBar(); scheduleHoverCheck(); }
+    else if (act === "batch") {
+      _batchMode = !_batchMode;
+      if (_batchMode) getChat()?.closest("#chat")?.dispatchEvent(new Event("tt-chat-enter-selection"));
+      clearPreview(); updateStatusBar(); scheduleHoverCheck();
+    }
     else if (act === "clear") clearAllChecks();
     else if (act === "export") exportSelected();
-  }, true);
-
-  // ---- @点击死锁保险丝 ----
-  // 游戏在用户名元素上挂的@点击绑定会先检查 chatInput.disabled，禁用时点击被无声吞掉
-  //（悬浮下划线/手型是 CSS 不受影响——表现为"悬浮正常但无法@"）。
-  // 游戏的禁用有两类：合法禁用（断线/未加入/未认证/发送中，会改 placeholder 或挂 send 锁标志）
-  // 与死锁（服务器回执丢失后无超时兜底，输入框永久锁死，直到重开消息栏）。
-  // 死锁特征 = placeholder 仍为正常文案 + disabled + 无 send 锁 —— 游戏合法路径不存在此状态组合。
-  // 此处在捕获阶段（先于游戏元素级 handler 执行）检测并解锁，让@点击立即恢复可用。
-  document.addEventListener("click", function (e) {
-    var t = e.target;
-    if (!t || !t.closest) return;
-    // 用户名元素：HTML 版 .username 或 SVG 版 <playerId>-messageUsername（两种渲染形态都兼容）
-    var nameEl = t.closest(".username");
-    if (!nameEl && t.getAttribute) {
-      var cls = t.getAttribute("class") || "";
-      if (cls.indexOf("messageUsername") !== -1) nameEl = t;
-    }
-    if (!nameEl) return;
-    var CB = getCB();
-    if (!CB || !CB.chatInput || !CB.chatInput[0]) return;
-    var input = CB.chatInput[0];
-    if (!input.disabled) return;
-    var ph = input.placeholder || "";
-    // 合法禁用的 placeholder 文案（游戏源码中的四种）——这些状态下不解锁
-    var legit = ph === "Signal lost" || ph === "Join to transmit" ||
-                ph === "Please wait" || ph === "Sign up to transmit";
-    if (legit) return;
-    // 发送中（send 锁标志仍挂着）：等服务器回执，不解锁
-    if (CB.chat && CB.chat[0] && CB.chat[0].classList.contains("send")) return;
-    // 死锁：解锁，随后执行的游戏@handler 即可正常触发
-    try {
-      CB.chatInput.prop("disabled", false);
-      console.log("[TT] unlocked stuck chat input (@click fuse)");
-    } catch (err) {}
   }, true);
 
   // ---- 按钮悬浮黑色解释气泡（出现/消失/文本切换全动画） ----
@@ -1889,11 +2508,24 @@
     return s.trim();
   }
 
-  // 拼接选中消息文本（复制/导出共用）：_withNames=true 含发消息者名字；false 只保留正文
-  function buildSelectedText() {
+  // Read selected rows in the same order as the visible conversation.
+  function getSelectedRows() {
+    var rows = getAllMessageRows();
+    var highlighted = rows.filter(function (row) {
+      return row.classList.contains("tt-row-checked");
+    });
+    return highlighted.length ? highlighted : rows.filter(isChecked);
+  }
+
+  // 拼接选中消息文本（复制/导出共用）：_withNames=true 含发消息者名字；false 只保留正文。
+  // reverse=true 时按当前聊天记录顺序逆序拼接（工具栏 ⇅ 按钮 / 导出不受影响）。
+  // settings.cdir 开启时，在最上方加一行阅读方向标识（从下往上 / 从上往下）。
+  function buildSelectedText(reverse) {
+    var rows = getSelectedRows();
+    if (reverse) rows = rows.slice().reverse();
     var parts = [];
-    for (var i = 0; i < _checkedSet.length; i++) {
-      var row = _checkedSet[i];
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
       var clone = row.cloneNode(true);
       stripStrokeLayers(clone);
       if (!_withNames) {
@@ -1906,22 +2538,27 @@
       if (!_withNames) line = line.replace(/^[\s:：]+/, "");   // 清掉名字残留的前导冒号
       parts.push(line);
     }
-    return parts.join("\n");
+    var body = parts.join("\n");
+    if (settings.cdir && body) {
+      body = _L(reverse ? "dirBottom" : "dirTop") + "\n" + body;
+    }
+    return body;
   }
 
-  // 复制选中消息
-  function copySelected() {
-    if (_checkedSet.length === 0) return;
-    var txt = buildSelectedText();
+  // 复制选中消息（reverse=true：逆着当前聊天记录顺序）
+  function copySelected(reverse) {
+    if (getSelectedRows().length === 0) return;
+    var txt = buildSelectedText(!!reverse);
     if (!txt) return;
     copySafe(txt, function () { flashStatusBar(false); }, function () { flashStatusBar(true); });
   }
 
   // 导出选中为 TXT 文件：走 Blob 下载，完全绕开剪贴板容量限制，聊天记录绝不截断
   function exportSelected() {
-    if (_checkedSet.length === 0) return;
-    var txt = buildSelectedText();
-    var n = _checkedSet.length;
+    var sel = getSelectedRows();
+    if (sel.length === 0) return;
+    var txt = buildSelectedText(false);
+    var n = sel.length;
     if (!txt) return;
     function p2(x) { return (x < 10 ? "0" : "") + x; }
     // 下载与 UI 反馈解耦：即使下载环节异常，也不会跳过导出信息/动画（保证可自查条数）
@@ -1995,7 +2632,7 @@
       if (_menuEl) return _menuEl;
       _menuEl = document.createElement("div");
       _menuEl.className = "tt-copy-menu";
-      _menuEl.style.cssText = "position:fixed;z-index:99999;opacity:0;pointer-events:none;border-radius:6px;background:rgba(255,255,255,0.96);border:1px solid rgba(0,0,0,0.1);box-shadow:0 4px 16px rgba(0,0,0,0.14);padding:4px 0;min-width:140px;font-size:12px;color:#333;";
+      _menuEl.style.cssText = "position:fixed;z-index:2147483003;opacity:0;pointer-events:none;border-radius:6px;background:rgba(255,255,255,0.96);border:1px solid rgba(0,0,0,0.1);box-shadow:0 4px 16px rgba(0,0,0,0.14);padding:4px 0;min-width:140px;font-size:12px;color:#333;";
       document.body.appendChild(_menuEl);
       return _menuEl;
     }
@@ -2074,7 +2711,7 @@
     if (_currentRow && !chatVisible()) _savedHoverRow = _currentRow;
     hideHover();
     // 工具栏在有勾选时保持常驻，只在无勾选时由 updateStatusBar 隐藏
-    if (_statusBarEl && _checkedSet.length === 0) { _statusBarEl.classList.remove("show"); }
+    if (_statusBarEl && _checkedSet.length === 0 && !settings.barAlways) { _statusBarEl.classList.remove("show"); }
   }
 
   function closeMenu() {
@@ -2098,12 +2735,9 @@
   // 消息区域命中：鼠标坐标是否落在某消息行的范围内（向左扩展 padLeft 覆盖按钮组虚拟区域）
   function getRowAtPoint(x, y, padLeft) {
     padLeft = padLeft || 0;
-    var chat = getChat();
-    if (!chat) return null;
-    var children = chat.children;
-    for (var i = 0; i < children.length; i++) {
-      var r = children[i];
-      if (!r || r.nodeType !== 1 || r === chat) continue;
+    var rows = getAllMessageRows();
+    for (var i = 0; i < rows.length; i++) {
+      var r = rows[i];
       var rect = r.getBoundingClientRect();
       if (rect.width <= 0 || rect.height <= 0) continue;
       if (x >= rect.left - padLeft && x <= rect.right && y >= rect.top && y <= rect.bottom) {
@@ -2180,7 +2814,10 @@
     var x = _lastMouseX, y = _lastMouseY;
     var hit = null;
     try { hit = document.elementFromPoint(x, y); } catch (ex) {}
-    var row = getRowAtPoint(x, y, 52);
+    var direct = hit?.closest(".chatMessage");
+    var toolRow = isIconOrMenu(hit) ? (_checkedEls.find(entry => entry.el === hit)?.row || _currentRow) : null;
+    var row = toolRow && rowInScrollView(toolRow) ? toolRow :
+      direct && rowInScrollView(direct) ? direct : getRowAtPoint(x, y, 52);
     if (!row && hit) {
       for (var i = 0; i < _checkedEls.length; i++) {
         if (hit === _checkedEls[i].el) { row = _checkedEls[i].row; break; }
@@ -2408,6 +3045,7 @@
   // 前缀要被游戏的 _parseChat 解析出收件人与全局标志，被编码会破坏识别。
   function buildOutgoingText(raw) {
     var s = String(raw).replace(/^\s+/, "");
+    if (/^\/[iu](?:\s|$)/.test(s)) return raw;
     var prefix = "";
     if (s.charAt(0) === "#") {
       prefix = "#"; s = s.slice(1);
@@ -2428,10 +3066,9 @@
     return prefix + s;
   }
 
-  // 切换编码开关时刷新已渲染的消息（供 DOM 适配器的 _refreshChat 调用）。
-  // 消息由 SVG 渲染、原始编码文本不在 DOM 中，无法就地还原；但游戏的 _refreshChat()
-  // 会从消息数组**重新渲染全部消息**，而重渲染必然经过 early-hook 劫持的 SVG text()，
-  // 于是会按当前开关状态重新解码 / 原样渲染。本函数负责触发那次重绘。
+  // 切换编码开关/语言时刷新已渲染的消息（供 DOM 适配器的 _refreshChat 调用）。
+  // 无论游戏当前用 SVG 还是 HTML 渲染，主动触发游戏自身的 _refreshChat() 都会让它
+  // 按当前状态重建全部消息行（反向顺序与缓存行由本扩展的 observer 随后补回）。
   function refreshDecodedMessages() {
     // 首选：走 resize 手柄的 resizable 回调——游戏源码里该回调正是 `this._refreshChat(!0)`
     try {
@@ -2465,7 +3102,7 @@
     console.log("[TT] hooked V" + VERSION);
 
     // ---- 标记聊天框DOM（优先使用chatBody，fallback到chat） ----
-    var chatEl = (CB.chatBody && CB.chatBody[0]) || (CB.chat && CB.chat[0]);
+    var chatEl = (CB.chatBody && CB.chatBody[0]) || document.querySelector("#chat .content > .body");
     if (chatEl) {
       chatEl.setAttribute("data-tt-chat-body", "1");
       console.log("[TT] marked chat body:", chatEl.tagName, chatEl.className || "(no class)");
@@ -2508,7 +3145,7 @@
         borderBottom:"5px solid transparent",borderRight:"6px solid " + bgColor
       });
       var bubble = $("<span class='tt-err-bubble'>").text(msg).css({
-        position:"fixed",zIndex:"1000000",left:(r.right+8)+"px",top:(r.top+r.height/2)+"px",
+        position:"fixed",zIndex:"2147483002",left:(r.right+8)+"px",top:(r.top+r.height/2)+"px",
         transform:"translateY(-50%)",color:textColor || "#fff",background:bgColor,
         padding:"4px 10px",borderRadius:"4px",fontSize:"12px",fontWeight:"bold",
         whiteSpace:"nowrap",boxShadow:"0 2px 6px rgba(0,0,0,.3)"
@@ -2550,7 +3187,7 @@
       $(".tt-sending-indicator").each(function () { if (this._fol) removeFollower(this._fol); });
       $(".tt-sending-indicator").remove();
       var indicator = $("<span class='tt-sending-indicator'>").css({
-        position:"fixed",zIndex:"1000000",left:"-9999px",top:"-9999px",
+        position:"fixed",zIndex:"2147483002",left:"-9999px",top:"-9999px",
         width:"18px",height:"18px",display:"block",cursor:"pointer",opacity:"0"
       }).html(
         '<svg class="tt-spin-svg" width="18" height="18" viewBox="0 0 18 18">' +
@@ -2614,7 +3251,7 @@
       for (var i = 0; i < _sendQueue.length; i++) items.push((i + 1) + ". " + _sendQueue[i]);
       if (items.length === 0) return;
       var q = $("<div class='tt-queue-bubble'>").css({
-        position:"fixed",zIndex:"1000000",background:"rgba(0,0,0,0.78)",color:"#fff",
+        position:"fixed",zIndex:"2147483002",background:"rgba(0,0,0,0.78)",color:"#fff",
         padding:"6px 10px",borderRadius:"4px",fontSize:"11px",maxWidth:"260px",
         boxShadow:"0 2px 8px rgba(0,0,0,0.35)",wordBreak:"break-all",opacity:"0"
       }).html(items.join("<br>"));
@@ -2644,6 +3281,7 @@
     CB.sendChat = function () {
       var val = this.chatInput.val();
       if (!val) return origSendChat.apply(this, arguments);
+      if (/^\s*\/[iu](?:\s|$)/.test(val)) return origSendChat.apply(this, arguments);
       var parsed = this._parseChat();
       // 不在此清空：等消息成功入队后再清空（拦截/私聊失败时保留用户输入）
 
@@ -2797,7 +3435,7 @@
         var isOldFormat = result.isOld;
         var isMixed = result.isMixed;
 
-        if (settings.enc && decoded) {
+        if (settings.dec && decoded) {
           var lang = settings.lang || "en";
           var label = "";
           if (isMixed) {
@@ -2808,9 +3446,7 @@
           arguments[idx] = label + decoded;
         }
         var prevLen = CB.messages.length;
-        _suppressGuard = true;   // 游戏渲染新消息：抑制翻译守卫误报
         var result = orig.apply(this, arguments);
-        setTimeout(function () { _suppressGuard = false; }, 200);
         if (decoded) {
           if (prevLen < CB.messages.length) {
             storeRaw(raw);
@@ -2834,7 +3470,7 @@
       var isOldFormat = result.isOld;
       var isMixed = result.isMixed;
 
-      if (settings.enc && decoded) {
+      if (settings.dec && decoded) {
         var lang = settings.lang || "en";
         var label = "";
         if (isMixed) {
@@ -2845,9 +3481,7 @@
         m = label + decoded;
       }
       var prevLen = CB.messages.length;
-      _suppressGuard = true;   // 游戏渲染系统消息：抑制翻译守卫误报
       var result = origSys.call(this, p, m, u);
-      setTimeout(function () { _suppressGuard = false; }, 200);
       if (decoded) {
         if (prevLen < CB.messages.length) {
           storeRaw(raw);

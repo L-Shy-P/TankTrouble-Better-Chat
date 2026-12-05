@@ -104,7 +104,7 @@
       return ret;
     };
 
-    try { console.log("[TT] jQuery SVG hook armed @document_start (v3.1.0)"); } catch (e) {}
+    try { console.log("[TT] jQuery SVG hook armed @document_start (v4.0.0)"); } catch (e) {}
   }
 
   // jQuery 与 svg 插件由页面脚本加载 → 轮询等待就绪（最多约 60 秒）
