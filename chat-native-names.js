@@ -5,8 +5,106 @@ const TTNativeChatNames = (() => {
   const legacy = ".username[data-tt-history-visible-name]";
   const missing = ".username[data-tt-history-missing-name]";
   const selector = ".username[data-tt-whisper-id], " + legacy;
+  const LABELS = {
+    en: {
+      offlineDraft: "Draft (cannot send yet)",
+      missingHistoryName: "The username for this cached message is unavailable and cannot be mentioned yet.",
+      missingUserId: "Cached user ID is missing; cannot mention."
+    },
+    zh: {
+      offlineDraft: "草稿（暂不可发送）",
+      missingHistoryName: "这条历史记录的用户名不可用，暂时无法提及。",
+      missingUserId: "用户 ID 缓存丢失，无法提及。"
+    },
+    ja: {
+      offlineDraft: "下書き（まだ送信できません）",
+      missingHistoryName: "この履歴のユーザー名は利用できないため、今はメンションできません。",
+      missingUserId: "ユーザーIDのキャッシュが失われたため、メンションできません。"
+    },
+    ko: {
+      offlineDraft: "임시 저장 (아직 보낼 수 없음)",
+      missingHistoryName: "이 기록의 사용자 이름을 사용할 수 없어 지금은 멘션할 수 없습니다.",
+      missingUserId: "사용자 ID 캐시가 없어 멘션할 수 없습니다."
+    },
+    ru: {
+      offlineDraft: "Черновик (пока нельзя отправить)",
+      missingHistoryName: "Имя пользователя для этого сообщения из истории недоступно, упомянуть пока нельзя.",
+      missingUserId: "Кэш ID пользователя потерян, упоминание невозможно."
+    },
+    ar: {
+      offlineDraft: "مسودة (لا يمكن الإرسال بعد)",
+      missingHistoryName: "اسم المستخدم لهذه الرسالة المحفوظة غير متاح ولا يمكن الإشارة إليه حاليًا.",
+      missingUserId: "معرّف المستخدم المخزن مفقود، لا يمكن الإشارة إليه."
+    },
+    fr: {
+      offlineDraft: "Brouillon (envoi indisponible)",
+      missingHistoryName: "Le nom d'utilisateur de cet historique est indisponible et ne peut pas être mentionné pour le moment.",
+      missingUserId: "ID utilisateur manquant dans le cache, mention impossible."
+    },
+    es: {
+      offlineDraft: "Borrador (aún no se puede enviar)",
+      missingHistoryName: "El nombre de usuario de este historial no está disponible y aún no se puede mencionar.",
+      missingUserId: "Falta el ID de usuario en caché; no se puede mencionar."
+    },
+    de: {
+      offlineDraft: "Entwurf (noch nicht sendbar)",
+      missingHistoryName: "Der Benutzername dieses Verlaufseintrags ist nicht verfügbar und kann derzeit nicht erwähnt werden.",
+      missingUserId: "Zwischengespeicherte Benutzer-ID fehlt; Erwähnung nicht möglich."
+    },
+    pt: {
+      offlineDraft: "Rascunho (ainda não pode enviar)",
+      missingHistoryName: "O nome de usuário deste histórico não está disponível e ainda não pode ser mencionado.",
+      missingUserId: "ID de usuário ausente no cache; não é possível mencionar."
+    },
+    vi: {
+      offlineDraft: "Bản nháp (chưa thể gửi)",
+      missingHistoryName: "Tên người dùng của tin nhắn lịch sử này không khả dụng nên tạm thời chưa thể nhắc tới.",
+      missingUserId: "Thiếu bộ nhớ đệm ID người dùng, không thể nhắc tới."
+    },
+    bn: {
+      offlineDraft: "খসড়া (এখনও পাঠানো যাবে না)",
+      missingHistoryName: "এই ইতিহাস বার্তার ব্যবহারকারীর নাম উপলব্ধ নয়, তাই এখনই উল্লেখ করা যাবে না।",
+      missingUserId: "ক্যাশ করা ব্যবহারকারীর ID নেই, তাই উল্লেখ করা যাবে না।"
+    }
+  };
+  let lang = "en";
+  try {
+    const savedLang = localStorage.getItem("tt-lang");
+    if (savedLang && Object.hasOwn(LABELS, savedLang)) lang = savedLang;
+  } catch {}
   let notice, noticeTimer, noticeAnchor, noticeObserver, noticeFade;
   let draftState, savedDraft = "", editedDraft = false;
+
+  function label(key) {
+    return (LABELS[lang] || LABELS.en)[key];
+  }
+
+  function applyDraftPlaceholder(el) {
+    if (!el) return;
+    const text = label("offlineDraft");
+    if (el.placeholder !== text) el.placeholder = text;
+    if (el.getAttribute("aria-label") !== text) el.setAttribute("aria-label", text);
+  }
+
+  function setLanguage(next) {
+    if (typeof next !== "string" || !next) return;
+    const normalized = Object.hasOwn(LABELS, next) ? next : "en";
+    if (normalized === lang) return;
+    lang = normalized;
+    applyDraftPlaceholder(draftState?.local);
+    if (noticeAnchor && notice && !notice.hidden) {
+      notice.textContent = label(noticeAnchor.dataset.ttWhisperId ? "missingHistoryName" : "missingUserId");
+      positionMissingName();
+    }
+  }
+
+  window.addEventListener("message", event => {
+    if (event.source !== window || event.origin !== location.origin ||
+        event.data?.source !== "tt-bridge" || !event.data.data) return;
+    const data = event.data.data;
+    if (data.type === "init" && data.lang) setLanguage(data.lang);
+    else if (data.type === "lang" && data.value) setLanguage(data.value);
+  });
 
   function rememberDraft(value) {
     if (editedDraft && savedDraft === value) return;
@@ -199,8 +297,7 @@ const TTNativeChatNames = (() => {
         local.dataset.ttOfflineDraft = "";
         local.rows = 1;
         if (stock.maxLength >= 0) local.maxLength = stock.maxLength;
-        local.placeholder = "草稿（暂不可发送）";
-        local.setAttribute("aria-label", local.placeholder);
+        applyDraftPlaceholder(local);
         local.spellcheck = stock.spellcheck;
         local.value = savedDraft || stock.value;
         local.addEventListener("focus", () => { state.focused = true; });
@@ -212,6 +309,7 @@ const TTNativeChatNames = (() => {
         stock.after(local);
       }
       if (local.hidden || !stock.hasAttribute("data-tt-draft-source")) {
+        applyDraftPlaceholder(local);
         local.value = savedDraft || stock.value;
         local.hidden = false;
         stock.dataset.ttDraftSource = "";
@@ -334,9 +432,7 @@ const TTNativeChatNames = (() => {
       }, { root:body });
       noticeObserver.observe(el);
     }
-    notice.textContent = el.dataset.ttWhisperId
-      ? "这条历史记录的用户名不可用，暂时无法提及。"
-      : "用户 ID 缓存丢失，无法提及。";
+    notice.textContent = label(el.dataset.ttWhisperId ? "missingHistoryName" : "missingUserId");
     noticeAnchor = el;
     notice.hidden = false;
     positionMissingName();
