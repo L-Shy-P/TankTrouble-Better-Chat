@@ -9,6 +9,7 @@
   const labels = {
     en: { title: "Chat settings", system: "Hide system messages", stream: "Stream new messages", players: "Muted players",
       temporaryOnly: "Temporary messages only", temporaryHint: "Use timed messages with no height limit. Turn this off to restore the saved history height.",
+      hideInput: "Hide input box when idle", hideInputHint: "Hide the text box and controls when not typing. Press Enter or click the chat bubble to type.",
       streamOptions: "Stream display settings", minSeconds: "Shortest display (sec)", maxSeconds: "Longest display (sec)",
       limit: "Most messages at once", streamDefaults: "Restore defaults",
       resetRange: "Reset message area size", appearance: "Appearance", messageSize: "Message font size (px)", inputSize: "Input font size (px)",
@@ -19,6 +20,7 @@
       native: "Local filter. The game's /i and /u commands work separately." },
     zh: { title: "聊天设置", system: "隐藏系统消息", stream: "流式消息", players: "屏蔽玩家",
       temporaryOnly: "仅临时显示新消息", temporaryHint: "只按条数和时长显示，不设高度。关闭后恢复原来的常显高度。",
+      hideInput: "空闲时隐藏输入框", hideInputHint: "不打字时隐藏输入框和设置；按回车或点击聊天气泡可重新输入。",
       streamOptions: "流式显示设置", minSeconds: "最短停留（秒）", maxSeconds: "最长停留（秒）",
       limit: "最多显示条数", streamDefaults: "恢复默认",
       resetRange: "重置消息区大小", appearance: "外观设置", messageSize: "消息字号（像素）", inputSize: "输入字号（像素）", lineSpacing: "消息行高（%）",
@@ -29,7 +31,7 @@
   };
   const canonical = name => (record.mentionName(name) || name).normalize("NFKC").trim().toLowerCase();
   let language = "en", preferences = {
-    system: false, stream: false, temporaryOnly: false, players: [], streamOptions: TT_STREAM_DEFAULTS, appearance: normalizeAppearance()
+    system: false, stream: false, temporaryOnly: false, hideInput: false, players: [], streamOptions: TT_STREAM_DEFAULTS, appearance: normalizeAppearance()
   }, state, savedListOpen;
 
   function normalizeAppearance(value) {
@@ -242,6 +244,9 @@
     ctx.temporary.firstChild.textContent = t.temporaryOnly;
     ctx.temporary.setAttribute("aria-checked", preferences.temporaryOnly);
     ctx.temporaryHint.textContent = t.temporaryHint;
+    ctx.hideInput.firstChild.textContent = t.hideInput;
+    ctx.hideInput.setAttribute("aria-checked", preferences.hideInput);
+    ctx.hideInputHint.textContent = t.hideInputHint;
     ctx.appearanceOptions.firstChild.textContent = t.appearance;
     ctx.resetRange.firstChild.textContent = t.resetRange;
     ctx.players.firstChild.textContent = t.players;
@@ -262,7 +267,8 @@
     applyAppearance(ctx.chat);
     renderPlayers(ctx);
     applyFilters(ctx, true);
-    ctx.feed.configure(preferences.stream, preferences.streamOptions, preferences.temporaryOnly);
+    ctx.feed.configure(preferences.stream, preferences.streamOptions, preferences.temporaryOnly, preferences.hideInput);
+    layout(ctx);
   }
 
   function saveNumberField(field) {
@@ -281,8 +287,17 @@
     }
   }
 
+  function scheduleLayout(ctx) {
+    if (ctx.layoutFrame) return;
+    ctx.layoutFrame = requestAnimationFrame(() => {
+      ctx.layoutFrame = 0;
+      if (state === ctx && ctx.chat.isConnected) layout(ctx);
+    });
+  }
+
   function layout(ctx, opening = false) {
-    if (!isOpen(ctx) || !ctx.chat.isConnected) {
+    if (!isOpen(ctx) || !ctx.chat.isConnected ||
+        (preferences.stream && preferences.hideInput && !ctx.editing && !ctx.open && !ctx.pinned && !ctx.keyboard)) {
       clearTimeout(ctx.hoverTimer);
       ctx.hover = ctx.pinned = ctx.keyboard = false;
       syncOpen(ctx);
@@ -422,10 +437,36 @@
     }));
   }
 
+  function activeInput(ctx) {
+    return ctx.form.querySelector("textarea[data-tt-offline-draft]:not([hidden]), textarea:not([data-tt-draft-source]):not([data-tt-offline-draft])") || ctx.input;
+  }
+
   function handleKey(ctx, event) {
     ctx.pointer = false;
     if (event.isComposing || event.altKey || event.ctrlKey || event.metaKey) return;
     const target = event.target, key = event.key;
+    if (event.isTrusted && preferences.stream && preferences.hideInput && isOpen(ctx)) {
+      if (!ctx.editing && key === "Enter" &&
+          !target?.closest?.("input, textarea, select, button, a, [role=button], [contenteditable]:not([contenteditable=false]), [role=textbox], .tt-lobby-tools") &&
+          !ctx.contents.contains(target)) {
+        event.preventDefault();
+        event.stopPropagation();
+        ctx.editing = true;
+        ctx.feed.refresh();
+        layout(ctx);
+        activeInput(ctx)?.focus({ preventScroll: true });
+        return;
+      }
+      if (ctx.editing && key === "Escape" && ctx.form.contains(target) && target.matches("textarea")) {
+        event.preventDefault();
+        event.stopPropagation();
+        ctx.editing = false;
+        target.blur();
+        ctx.feed.refresh();
+        layout(ctx);
+        return;
+      }
+    }
     if (event.isTrusted && !event.defaultPrevented && preferences.stream && ctx.editing && isOpen(ctx) &&
         !ctx.composing && !event.getModifierState("AltGraph") &&
         !target?.closest?.("input, textarea, select, [contenteditable]:not([contenteditable=false]), [role=textbox]") &&
@@ -434,6 +475,7 @@
         !(key === " " && target?.closest?.("button, a, [role=button], .tt-check, .tt-mbtn"))) {
       ctx.editing = false;
       ctx.feed.refresh();
+      layout(ctx);
       // Do not preventDefault or stop propagation: the stock game needs this key.
     }
     const stop = () => { event.preventDefault(); event.stopPropagation(); };
@@ -516,6 +558,7 @@
       clearTimeout(state.hoverTimer);
       clearTimeout(state.leaveTimer);
       clearTimeout(state.resetMotionEnd);
+      cancelAnimationFrame(state.layoutFrame);
       state.dock.remove();
       state.send.remove();
       state.form.classList.remove("tt-chat-compose");
@@ -583,6 +626,12 @@
     const temporaryHint = make("p", "tt-filter-temporary-hint");
     temporaryHint.id = "tt-chat-temporary-description";
     temporary.setAttribute("aria-describedby", temporaryHint.id);
+    const hideInputBtn = button("tt-filter-option tt-filter-hide-input");
+    hideInputBtn.setAttribute("role", "switch");
+    hideInputBtn.append(make("span"), make("span", "tt-filter-switch"));
+    const hideInputHint = make("p", "tt-filter-temporary-hint");
+    hideInputHint.id = "tt-chat-hide-input-description";
+    hideInputBtn.setAttribute("aria-describedby", hideInputHint.id);
     const numberPanels = {};
     for (const [group, index, defaults] of [
       ["streamOptions", 2, TT_STREAM_DEFAULTS], ["appearance", 3, normalizeAppearance()]
@@ -592,7 +641,7 @@
       const fields = {};
       const page = views[index];
       page.append(back);
-      if (group === "streamOptions") page.append(temporary, temporaryHint);
+      if (group === "streamOptions") page.append(temporary, temporaryHint, hideInputBtn, hideInputHint);
       for (const name of Object.keys(defaults)) {
         const label = make("label", "tt-filter-stream-field");
         const caption = make("span");
@@ -619,8 +668,8 @@
     document.body.append(dock);
 
     const ctx = { body, chat, form, input, send, dock, menu, gear, contents, heading,
-      views, cursors, system, stream, streamOptions, temporary, temporaryHint, appearanceOptions, numberPanels, resetRange,
-      players, count, back, search, add, list, native, view: 0,
+      views, cursors, system, stream, streamOptions, temporary, temporaryHint, hideInput: hideInputBtn, hideInputHint, appearanceOptions, numberPanels, resetRange,
+      players, count, back, search, add, list, native, view: 0, layoutFrame: 0,
       open: false, editing: form.contains(document.activeElement) && document.activeElement.matches("textarea"), muted: new Set(), own: new Set(), recent: new Map(),
       events: new AbortController(), rowAnimations: new WeakMap() };
     state = ctx;
@@ -669,6 +718,7 @@
     listen(stream, "click", () => save({ ...preferences, stream: !preferences.stream }));
     listen(streamOptions, "click", () => showView(ctx, 2, ctx.keyboard));
     listen(temporary, "click", () => save({ ...preferences, temporaryOnly: !preferences.temporaryOnly }));
+    listen(hideInputBtn, "click", () => save({ ...preferences, hideInput: !preferences.hideInput }));
     listen(appearanceOptions, "click", () => showView(ctx, 3, ctx.keyboard));
     listen(resetRange, "click", () => {
       const menuWasOpen = ctx.open;
@@ -736,8 +786,30 @@
       if (source) source.dispatchEvent(new Event("tt-chat-check-original", { bubbles: true }));
       else openForSelection();
     });
+    let bubbleDown = null;
+    listen(chat, "pointerdown", event => {
+      if (event.isTrusted && event.isPrimary && event.button === 0 && event.target.closest(".status.button")) {
+        bubbleDown = [event.clientX, event.clientY];
+      } else bubbleDown = null;
+    }, true);
     listen(chat, "click", event => {
-      if (event.isTrusted && event.target.closest(".status.button")) trackChatToggle(ctx);
+      const start = bubbleDown;
+      bubbleDown = null;
+      if (!event.isTrusted) return;
+      const bubble = event.target.closest(".status.button");
+      if (!bubble) return;
+      if (preferences.stream && preferences.hideInput && isOpen(ctx) &&
+          (!start || Math.hypot(event.clientX - start[0], event.clientY - start[1]) < 4)) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        ctx.editing = !ctx.editing;
+        ctx.feed.refresh();
+        layout(ctx);
+        if (ctx.editing) activeInput(ctx)?.focus({ preventScroll: true });
+        else if (form.contains(document.activeElement)) document.activeElement.blur();
+        return;
+      }
+      trackChatToggle(ctx);
     }, true);
     const chatInteraction = [
       ".chatMessage", ".tt-copy-icon", ".tt-copy-menu", ".tt-check", ".tt-multi-bar",
@@ -815,11 +887,13 @@
       const focused = document.activeElement;
       if (form.contains(focused) && focused.matches("textarea")) focused.blur();
       ctx.feed.refresh();
+      layout(ctx);
     }, true);
     listen(document, "focusin", event => {
       if (!form.contains(event.target) || !event.target.matches("textarea")) return;
       ctx.editing = true;
       ctx.feed.refresh();
+      layout(ctx);
     }, true);
     listen(window, "resize", () => layout(ctx));
     if (window.visualViewport) {
@@ -852,14 +926,16 @@
       if (ctx.open && ctx.view === 1) renderPlayers(ctx);
     });
     ctx.observer.observe(body, { childList: true, subtree: true, characterData: true });
-    ctx.positions = new MutationObserver(() => {
+    ctx.positions = new MutationObserver(changes => {
       if (!isOpen(ctx) && ctx.editing) {
         ctx.editing = false;
         ctx.feed.refresh();
       }
       saveChatToggle(ctx);
       restoreChatToggle(ctx);
-      layout(ctx);
+      const classChanged = changes.some(change => change.attributeName !== "style");
+      if (classChanged) layout(ctx);
+      else if (isOpen(ctx) || ctx.dock.classList.contains("tt-dock-active")) scheduleLayout(ctx);
     });
     ctx.positions.observe(chat, { attributes: true, attributeFilter: ["class", "style", "data-tt-chat-layout-ready"] });
     ctx.positions.observe(form, { attributes: true, attributeFilter: ["class", "style"] });
@@ -873,8 +949,12 @@
 
   function readSettings(data) {
     language = data.lang === "zh" ? "zh" : "en";
+    if (data.uiTheme === "light" || data.uiTheme === "dark") {
+      document.documentElement.dataset.ttTheme = data.uiTheme;
+    }
     const value = data[key];
     preferences = { system: value?.system === true, stream: value?.stream === true, temporaryOnly: value?.temporaryOnly === true,
+      hideInput: value?.hideInput === true,
       streamOptions: normalizeChatStreamOptions(value?.streamOptions),
       appearance: normalizeAppearance(value?.appearance),
       players: Array.isArray(value?.players) ? value.players.filter(player => typeof player === "string" && player.trim()).slice(0, 500) : [] };
@@ -887,9 +967,12 @@
       streamIdleHeight = Number.isFinite(changes.chatStreamIdleHeight.newValue) ? changes.chatStreamIdleHeight.newValue : null;
       state?.feed.setIdleHeight(streamIdleHeight);
     }
-    if (area === "local" && (changes.lang || changes[key])) chrome.storage.local.get(["lang", key]).then(readSettings);
+    if (area === "local" && changes.uiTheme) {
+      document.documentElement.dataset.ttTheme = changes.uiTheme.newValue === "light" ? "light" : "dark";
+    }
+    if (area === "local" && (changes.lang || changes[key])) chrome.storage.local.get(["lang", key, "uiTheme"]).then(readSettings);
   });
-  chrome.storage.local.get(["lang", key, "chatListOpen", "chatStreamIdleHeight"]).then(data => {
+  chrome.storage.local.get(["lang", key, "chatListOpen", "chatStreamIdleHeight", "uiTheme"]).then(data => {
     streamIdleHeight = Number.isFinite(data.chatStreamIdleHeight) ? data.chatStreamIdleHeight : null;
     state?.feed.setIdleHeight(streamIdleHeight);
     savedListOpen = data.chatListOpen;

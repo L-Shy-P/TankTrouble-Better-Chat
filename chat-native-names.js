@@ -7,71 +7,76 @@ const TTNativeChatNames = (() => {
   const selector = ".username[data-tt-whisper-id], " + legacy;
   const LABELS = {
     en: {
-      offlineDraft: "Draft (cannot send yet)",
+      offlineDraft: "Draft · Can't send yet",
       missingHistoryName: "The username for this cached message is unavailable and cannot be mentioned yet.",
       missingUserId: "Cached user ID is missing; cannot mention."
     },
     zh: {
-      offlineDraft: "草稿（暂不可发送）",
+      offlineDraft: "草稿 · 暂不可发送",
       missingHistoryName: "这条历史记录的用户名不可用，暂时无法提及。",
       missingUserId: "用户 ID 缓存丢失，无法提及。"
     },
     ja: {
-      offlineDraft: "下書き（まだ送信できません）",
+      offlineDraft: "下書き · 送信待機中",
       missingHistoryName: "この履歴のユーザー名は利用できないため、今はメンションできません。",
       missingUserId: "ユーザーIDのキャッシュが失われたため、メンションできません。"
     },
     ko: {
-      offlineDraft: "임시 저장 (아직 보낼 수 없음)",
+      offlineDraft: "임시 저장 · 전송 대기",
       missingHistoryName: "이 기록의 사용자 이름을 사용할 수 없어 지금은 멘션할 수 없습니다.",
       missingUserId: "사용자 ID 캐시가 없어 멘션할 수 없습니다."
     },
     ru: {
-      offlineDraft: "Черновик (пока нельзя отправить)",
+      offlineDraft: "Черновик · Ожидание",
       missingHistoryName: "Имя пользователя для этого сообщения из истории недоступно, упомянуть пока нельзя.",
       missingUserId: "Кэш ID пользователя потерян, упоминание невозможно."
     },
     ar: {
-      offlineDraft: "مسودة (لا يمكن الإرسال بعد)",
+      offlineDraft: "مسودة · تعذر الإرسال",
       missingHistoryName: "اسم المستخدم لهذه الرسالة المحفوظة غير متاح ولا يمكن الإشارة إليه حاليًا.",
       missingUserId: "معرّف المستخدم المخزن مفقود، لا يمكن الإشارة إليه."
     },
     fr: {
-      offlineDraft: "Brouillon (envoi indisponible)",
+      offlineDraft: "Brouillon · En attente",
       missingHistoryName: "Le nom d'utilisateur de cet historique est indisponible et ne peut pas être mentionné pour le moment.",
       missingUserId: "ID utilisateur manquant dans le cache, mention impossible."
     },
     es: {
-      offlineDraft: "Borrador (aún no se puede enviar)",
+      offlineDraft: "Borrador · Sin envío",
       missingHistoryName: "El nombre de usuario de este historial no está disponible y aún no se puede mencionar.",
       missingUserId: "Falta el ID de usuario en caché; no se puede mencionar."
     },
     de: {
-      offlineDraft: "Entwurf (noch nicht sendbar)",
+      offlineDraft: "Entwurf · Nicht sendbar",
       missingHistoryName: "Der Benutzername dieses Verlaufseintrags ist nicht verfügbar und kann derzeit nicht erwähnt werden.",
       missingUserId: "Zwischengespeicherte Benutzer-ID fehlt; Erwähnung nicht möglich."
     },
     pt: {
-      offlineDraft: "Rascunho (ainda não pode enviar)",
-      missingHistoryName: "O nome de usuário deste histórico não está disponível e ainda não pode ser mencionado.",
+      offlineDraft: "Rascunho · Sem envio",
+      missingHistoryName: "O nome d'usuário deste histórico não está disponível e ainda não pode ser mencionado.",
       missingUserId: "ID de usuário ausente no cache; não é possível mencionar."
     },
     vi: {
-      offlineDraft: "Bản nháp (chưa thể gửi)",
+      offlineDraft: "Bản nháp · Chờ kết nối",
       missingHistoryName: "Tên người dùng của tin nhắn lịch sử này không khả dụng nên tạm thời chưa thể nhắc tới.",
       missingUserId: "Thiếu bộ nhớ đệm ID người dùng, không thể nhắc tới."
     },
     bn: {
-      offlineDraft: "খসড়া (এখনও পাঠানো যাবে না)",
+      offlineDraft: "খসড়া · পাঠানো যাবে না",
       missingHistoryName: "এই ইতিহাস বার্তার ব্যবহারকারীর নাম উপলব্ধ নয়, তাই এখনই উল্লেখ করা যাবে না।",
       missingUserId: "ক্যাশ করা ব্যবহারকারীর ID নেই, তাই উল্লেখ করা যাবে না।"
     }
   };
+  function normalizeLang(next) {
+    if (typeof next !== "string") return "en";
+    const code = next.trim().toLowerCase();
+    if (!code) return "en";
+    if (Object.hasOwn(LABELS, code)) return code;
+    const base = code.split("-")[0];
+    return Object.hasOwn(LABELS, base) ? base : "en";
+  }
   let lang = "en";
-  try {
-    const savedLang = localStorage.getItem("tt-lang");
-    if (savedLang && Object.hasOwn(LABELS, savedLang)) lang = savedLang;
-  } catch {}
+  try { lang = normalizeLang(localStorage.getItem("tt-lang")); } catch {}
   let notice, noticeTimer, noticeAnchor, noticeObserver, noticeFade;
   let draftState, savedDraft = "", editedDraft = false;
 
@@ -84,16 +89,21 @@ const TTNativeChatNames = (() => {
     const text = label("offlineDraft");
     if (el.placeholder !== text) el.placeholder = text;
     if (el.getAttribute("aria-label") !== text) el.setAttribute("aria-label", text);
+    if (el.dir !== "auto") el.dir = "auto";
+    if (draftState?.local === el) {
+      draftState.draftWidth = undefined;
+      updateDraftLayout(draftState);
+    }
   }
 
   function setLanguage(next) {
-    if (typeof next !== "string" || !next) return;
-    const normalized = Object.hasOwn(LABELS, next) ? next : "en";
+    const normalized = normalizeLang(next);
     if (normalized === lang) return;
     lang = normalized;
     applyDraftPlaceholder(draftState?.local);
     if (noticeAnchor && notice && !notice.hidden) {
       notice.textContent = label(noticeAnchor.dataset.ttWhisperId ? "missingHistoryName" : "missingUserId");
+      notice.dir = lang === "ar" ? "rtl" : "ltr";
       positionMissingName();
     }
   }
@@ -102,8 +112,14 @@ const TTNativeChatNames = (() => {
     if (event.source !== window || event.origin !== location.origin ||
         event.data?.source !== "tt-bridge" || !event.data.data) return;
     const data = event.data.data;
-    if (data.type === "init" && data.lang) setLanguage(data.lang);
-    else if (data.type === "lang" && data.value) setLanguage(data.value);
+    if (data.type === "init") { setLanguage(data.lang); if (data.theme) document.documentElement.dataset.ttTheme = data.theme === "light" ? "light" : "dark"; }
+    else if (data.type === "lang") setLanguage(data.value);
+    else if (data.type === "theme") document.documentElement.dataset.ttTheme = data.value === "light" ? "light" : "dark";
+    else if (data.type === "reset") setLanguage("en");
+  });
+  window.addEventListener("storage", event => {
+    if (event.key === "tt-lang") setLanguage(event.newValue);
+    else if (event.key === "tt-theme") document.documentElement.dataset.ttTheme = event.newValue === "light" ? "light" : "dark";
   });
 
   function rememberDraft(value) {
@@ -189,7 +205,7 @@ const TTNativeChatNames = (() => {
   const nativeInput = "textarea:not([data-tt-offline-draft])";
   const projected = ".tt-cached-rows, .tt-chat-feed";
   const official = ".chatMessage:not([data-tt-cached]) .username.foreign[data-player-id]";
-  let chat, observer, pending, targets = new Map(), siteChat, siteUsers;
+  let chat, observer, pending, targets = new Map(), siteChat, siteUsers, lastCacheSyncKey = "";
   const fallback = new WeakMap();
   const resolvedNames = new Map();
   let nameRequests = 0;
@@ -290,8 +306,10 @@ const TTNativeChatNames = (() => {
       state.layoutObserver.observe(form, { box: "border-box" });
     }
     const state = draftState;
+    const offline = blocked && !chat.classList.contains("send");
+    form.toggleAttribute("data-tt-offline", offline);
     let local = state.local;
-    if (blocked && !chat.classList.contains("send")) {
+    if (offline) {
       if (!local) {
         local = state.local = document.createElement("textarea");
         local.dataset.ttOfflineDraft = "";
@@ -313,6 +331,9 @@ const TTNativeChatNames = (() => {
         local.value = savedDraft || stock.value;
         local.hidden = false;
         stock.dataset.ttDraftSource = "";
+        local.classList.remove("tt-draft-handoff");
+        void local.offsetWidth;
+        local.classList.add("tt-draft-handoff");
       }
     } else if (local && !local.hidden) {
       // The original composer remains disabled and untouched while offline.
@@ -328,6 +349,9 @@ const TTNativeChatNames = (() => {
           stock.setSelectionRange(start, end);
         }
         local.value = "";
+        stock.classList.remove("tt-draft-handoff");
+        void stock.offsetWidth;
+        stock.classList.add("tt-draft-handoff");
         if (transferFocus && chat.matches(".open, .opening")) stock.focus({ preventScroll: true });
       }
     } else if (!blocked && newStock && !stock.value && savedDraft) {
@@ -433,6 +457,7 @@ const TTNativeChatNames = (() => {
       noticeObserver.observe(el);
     }
     notice.textContent = label(el.dataset.ttWhisperId ? "missingHistoryName" : "missingUserId");
+    notice.dir = lang === "ar" ? "rtl" : "ltr";
     noticeAnchor = el;
     notice.hidden = false;
     positionMissingName();
@@ -456,16 +481,31 @@ const TTNativeChatNames = (() => {
       if (enabled && hasAction(el)) map.set(el.dataset.playerId, el);
     }
     targets = map;
-    for (const el of chat?.querySelectorAll(selector + ", " + missing) || []) {
-      if (!el.closest(projected)) continue;
-      const ready = enabled && !el.closest("[inert]") &&
-        (offline ? !!visibleUsername(el) :
-          map.has(el.dataset.ttWhisperId) || !!historicalTarget(el) || el.matches(legacy) && !!visibleUsername(el));
-      el.toggleAttribute("data-tt-whisper-ready", ready);
-      // Apply the exact official username hover rule even when the action
-      // can only explain an unresolved historical username.
-      const hasNotice = el.matches(missing) && !!el.closest(".tt-cached-rows") && !el.closest("[inert]");
-      el.classList.toggle("foreign", ready || hasNotice);
+    const cachedRoot = chat?.querySelector(".tt-cached-rows");
+    const feedRoot = chat?.querySelector(".tt-chat-feed");
+    const cachedInert = !!cachedRoot?.closest("[inert]");
+    const nextCacheSyncKey = [
+      enabled ? 1 : 0, offline ? 1 : 0, cachedInert ? 1 : 0,
+      siteChat?.chat?.[0] === chat && !!siteUsers ? 1 : 0,
+      cachedRoot ? cachedRoot.childElementCount : -1,
+      map.size
+    ].join("|");
+    const syncCached = nextCacheSyncKey !== lastCacheSyncKey;
+    lastCacheSyncKey = nextCacheSyncKey;
+    const scopes = [];
+    if (feedRoot) scopes.push(feedRoot);
+    if (syncCached && cachedRoot) scopes.push(cachedRoot);
+    for (const scope of scopes) {
+      for (const el of scope.querySelectorAll(selector + ", " + missing)) {
+        const ready = enabled && !el.closest("[inert]") &&
+          (offline ? !!visibleUsername(el) :
+            map.has(el.dataset.ttWhisperId) || !!historicalTarget(el) || el.matches(legacy) && !!visibleUsername(el));
+        el.toggleAttribute("data-tt-whisper-ready", ready);
+        // Apply the exact official username hover rule even when the action
+        // can only explain an unresolved historical username.
+        const hasNotice = el.matches(missing) && scope === cachedRoot && !el.closest("[inert]");
+        el.classList.toggle("foreign", ready || hasNotice);
+      }
     }
   }
 
@@ -479,6 +519,7 @@ const TTNativeChatNames = (() => {
     observer?.disconnect();
     draftState?.layoutObserver.disconnect();
     draftState = null;
+    lastCacheSyncKey = "";
     chat = next;
     if (!chat) return;
     observer = new MutationObserver(schedule);

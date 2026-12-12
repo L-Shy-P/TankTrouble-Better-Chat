@@ -29,7 +29,8 @@ globalThis.TTChatFeed = (chat, body, isEditing, shouldHide) => {
   stack.className = "tt-chat-feed-stack";
   layer.append(stack);
 
-  let enabled = false, idle = false, idleHeight = null, temporaryOnly = false, leaveTimer;
+  const fillLayer = el => el.getAttribute("fill") !== "none" && !el.getAttribute("class")?.includes("Stroke");
+  let enabled = false, idle = false, idleHeight = null, temporaryOnly = false, hideInput = false, leaveTimer;
   let options = TT_STREAM_DEFAULTS, notification;
   let previous = new Map();
   let entries = [];
@@ -37,15 +38,28 @@ globalThis.TTChatFeed = (chat, body, isEditing, shouldHide) => {
   // A system notification has no sender. Its player names are inline
   // tokens, not a chat prefix (e.g. "Alpha and Beta have left").
   function systemParts(row) {
-    return [...row.childNodes].flatMap(node => {
-      if (node.nodeType === Node.TEXT_NODE) return [{ kind: "text", text: node.textContent }];
-      if (node.nodeType !== Node.ELEMENT_NODE || node.matches(".tt-row-highlight, .tt-row-lower")) return [];
-      if (node.matches("br")) return [{ kind: "break" }];
-      if (node.matches(records.username)) {
-        return [{ kind: "name", text: node.textContent, source: node, id: node.dataset.playerId }];
+    const parts = [];
+    function walk(node, inheritedSource) {
+      for (const child of node.childNodes) {
+        if (child.nodeType === Node.TEXT_NODE) {
+          if (child.textContent) parts.push({ kind: "text", text: child.textContent, source: inheritedSource });
+        } else if (child.nodeType !== Node.ELEMENT_NODE || child.matches(".tt-row-highlight, .tt-row-lower") || !fillLayer(child)) {
+          continue;
+        } else if (child.matches("br")) {
+          parts.push({ kind: "break" });
+        } else if (child.matches(records.username)) {
+          parts.push({ kind: "name", text: child.textContent, source: child, id: child.dataset.playerId || child.dataset.ttDisplayId || "" });
+        } else if (child.childNodes.length && child.namespaceURI !== "http://www.w3.org/2000/svg") {
+          const nextSource = child.matches(".systemText, .messageText, [class*='systemText' i], [class*='messageText' i]") || child.style?.color
+            ? child : inheritedSource;
+          walk(child, nextSource);
+        } else {
+          parts.push({ kind: "text", text: child.textContent, source: child });
+        }
       }
-      return [{ kind: "text", text: node.textContent, source: node }];
-    });
+    }
+    walk(row, undefined);
+    return parts;
   }
   const keyOf = row => {
     const message = records.fromRow(row);
@@ -99,7 +113,9 @@ globalThis.TTChatFeed = (chat, body, isEditing, shouldHide) => {
     // itself also fades its list out, so unmasking it during that fade flashes history.
     const next = enabled && !isEditing();
     const transient = next && (idleHeight === 0 || temporaryOnly);
+    const hideComposer = next && hideInput;
     const wasTransient = chat.classList.contains("tt-chat-stream-transient");
+    const wasHideComposer = chat.classList.contains("tt-chat-stream-hide-input");
     if (transient && visibility()) {
       clearTimeout(leaveTimer);
       leaveTimer = null;
@@ -117,8 +133,11 @@ globalThis.TTChatFeed = (chat, body, isEditing, shouldHide) => {
     }
     chat.classList.toggle("tt-chat-stream-legacy-only", next && temporaryOnly);
     chat.classList.toggle("tt-chat-stream-transient", transient);
+    chat.classList.toggle("tt-chat-stream-hide-input", hideComposer);
+    const form = chat.querySelector(":scope > .content > form");
+    if (form) form.inert = hideComposer;
     stack.inert = !transient || !visibility();
-    if (next === idle && transient === wasTransient) return;
+    if (next === idle && transient === wasTransient && hideComposer === wasHideComposer) return;
     idle = next;
     chat.classList.toggle("tt-chat-stream-idle", idle);
     body.dispatchEvent(new CustomEvent("tt-chat-filter-change", { bubbles: true }));
@@ -206,11 +225,30 @@ globalThis.TTChatFeed = (chat, body, isEditing, shouldHide) => {
     reposition(before);
   }
 
-  function copyVisualColor(source, target) {
-    const style = getComputedStyle(source);
-    target.style.color = source.namespaceURI === "http://www.w3.org/2000/svg" && CSS.supports("color", style.fill)
-      ? style.fill : style.color;
-    const stroke = style.getPropertyValue("--stroke-colour").trim();
+  function visualElement(source) {
+    if (!source || source.nodeType !== 1) return source;
+    if (source.namespaceURI === "http://www.w3.org/2000/svg" && !/^(?:text|tspan)$/i.test(source.localName)) {
+      const child = [...source.querySelectorAll("text, tspan")].find(fillLayer);
+      if (child) return child;
+    }
+    return source;
+  }
+
+  function copyVisualColor(source, target, row) {
+    const visual = visualElement(source);
+    if (!visual) return;
+    const isSvg = visual.namespaceURI === "http://www.w3.org/2000/svg";
+    const style = getComputedStyle(visual);
+    const rawColor = isSvg
+      ? (CSS.supports("color", style.fill) ? style.fill : (visual.style?.fill || visual.getAttribute("fill") || ""))
+      : (CSS.supports("color", style.color) ? style.color : (visual.style?.color || ""));
+    if (CSS.supports("color", rawColor)) target.style.color = rawColor;
+    let stroke = (visual.style?.getPropertyValue("--stroke-colour") || style.getPropertyValue("--stroke-colour") || "").trim();
+    if (!stroke && isSvg && row) {
+      const strokeNode = [...row.querySelectorAll('text[fill="none"], [class*="Stroke"]')]
+        .find(el => el.textContent === visual.textContent && (el.getAttribute("stroke") || el.style?.stroke));
+      if (strokeNode) stroke = (strokeNode.style?.stroke || strokeNode.getAttribute("stroke") || getComputedStyle(strokeNode).stroke || "").trim();
+    }
     if (CSS.supports("color", stroke)) target.style.setProperty("--stroke-colour", stroke);
     else target.style.removeProperty("--stroke-colour");
   }
@@ -221,7 +259,7 @@ globalThis.TTChatFeed = (chat, body, isEditing, shouldHide) => {
     span.textContent = text;
     source ||= [...row.querySelectorAll(selector)].find(el =>
       el.getAttribute("fill") !== "none" && !el.getAttribute("class")?.includes("Stroke"));
-    if (source) copyVisualColor(source, span);
+    if (source) copyVisualColor(source, span, row);
     return span;
   }
 
@@ -254,6 +292,7 @@ globalThis.TTChatFeed = (chat, body, isEditing, shouldHide) => {
     const content = document.createElement("span");
     content.className = "messageContent";
     const linkedNames = [];
+    const linkedVisuals = [];
     if (message.system) {
       for (const part of systemParts(row)) {
         if (part.kind === "break") {
@@ -266,13 +305,18 @@ globalThis.TTChatFeed = (chat, body, isEditing, shouldHide) => {
             name.dataset.ttDisplayId = part.id;
             linkedNames.push([part.source, name]);
           }
+          if (part.source) linkedVisuals.push([part.source, name]);
           content.append(name);
         } else if (part.text) {
-          content.append(messageSpan(row, "systemText", part.text, ".systemText", part.source));
+          const span = messageSpan(row, "systemText", part.text, ".systemText", part.source);
+          const colorSource = part.source || row.querySelector(".systemText");
+          if (colorSource) linkedVisuals.push([colorSource, span]);
+          content.append(span);
         }
       }
     } else if (message.sender) {
-      const names = [...row.querySelectorAll(".username[data-player-id]")];
+      const names = [...row.querySelectorAll(records.username)].filter(el =>
+        fillLayer(el) && !el.parentElement?.closest(records.username));
       if (!names.length) {
         const name = messageSpan(row, "username", message.sender + ":", records.username);
         name.setAttribute("translate", "no");
@@ -280,37 +324,50 @@ globalThis.TTChatFeed = (chat, body, isEditing, shouldHide) => {
       } else for (const original of names) {
         const name = messageSpan(row, "username", original.textContent, records.username, original);
         name.setAttribute("translate", "no");
-        if (original.dataset.playerId) {
-          name.dataset.ttWhisperId = original.dataset.playerId;
-          name.dataset.ttDisplayId = original.dataset.playerId;
+        const id = original.dataset.playerId || original.dataset.ttDisplayId;
+        if (id) {
+          name.dataset.ttWhisperId = id;
+          name.dataset.ttDisplayId = id;
           linkedNames.push([original, name]);
         }
+        linkedVisuals.push([original, name]);
         content.append(name, " ");
       }
     }
     if (!message.system) {
-      const parts = [...row.querySelectorAll(".messageContent > .messageText")];
+      const parts = [...row.querySelectorAll('.messageText, [class*="messageText" i]')].filter(el =>
+        fillLayer(el) && !el.parentElement?.closest('.messageText, [class*="messageText" i]'));
       if (parts.length) {
-        for (const source of parts) content.append(messageSpan(row, "messageText", source.textContent, ".messageText", source));
+        for (const source of parts) {
+          const span = messageSpan(row, "messageText", source.textContent, ".messageText", source);
+          linkedVisuals.push([source, span]);
+          content.append(span);
+        }
       } else content.append(messageSpan(row, "messageText", message.text, '.messageText, [class*="messageText" i]'));
     }
     element.append(content);
     stack.prepend(element);
     const entry = { element, row, started: performance.now(), length: Array.from(message.text).length };
-    if (linkedNames.length) {
-      // The stock name may be completed after the line arrived. Mirror only
-      // its visible label; keep the original position, lifetime and id.
+    if (linkedVisuals.length) {
+      // The stock name or color may be completed after the line arrived. Mirror only
+      // its visible label/colors; keep the original position, lifetime and id.
       entry.namesObserver = new MutationObserver(() => {
         for (const [source, name] of linkedNames) {
-          if (source.dataset.playerId === name.dataset.ttWhisperId && source.textContent !== name.textContent) {
+          const sourceId = source.dataset.playerId || source.dataset.ttDisplayId;
+          if (sourceId === name.dataset.ttWhisperId && source.textContent !== name.textContent) {
             name.textContent = source.textContent;
           }
-          copyVisualColor(source, name);
         }
+        for (const [source, target] of linkedVisuals) copyVisualColor(source, target, row);
       });
-      for (const [source] of linkedNames) entry.namesObserver.observe(source, {
-        childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["style", "class"]
-      });
+      const observed = new Set();
+      for (const [source] of linkedVisuals) {
+        if (observed.has(source)) continue;
+        observed.add(source);
+        entry.namesObserver.observe(source, {
+          childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ["style", "class", "fill", "stroke"]
+        });
+      }
     }
     entries.unshift(entry);
     fitFeed();
@@ -379,12 +436,13 @@ globalThis.TTChatFeed = (chat, body, isEditing, shouldHide) => {
       else chat.style.setProperty("--tt-stream-configured-height", height + "px");
       refresh();
     },
-    configure(on, nextOptions, onlyTemporary = false) {
+    configure(on, nextOptions, onlyTemporary = false, hideInputWhenIdle = false) {
       const next = normalizeChatStreamOptions(nextOptions);
       const timingChanged = options.minSeconds !== next.minSeconds || options.maxSeconds !== next.maxSeconds;
       options = next;
       enabled = on;
       temporaryOnly = onlyTemporary;
+      hideInput = !!hideInputWhenIdle;
       refresh();
       while (entries.length > options.limit) remove(entries.at(-1), false);
       for (const entry of [...entries]) if (shouldHide(entry.row)) remove(entry);
@@ -397,7 +455,9 @@ globalThis.TTChatFeed = (chat, body, isEditing, shouldHide) => {
       stackSize.disconnect();
       cancelAnimationFrame(sideFrame);
       clear();
-      chat.classList.remove("tt-chat-stream-idle", "tt-chat-stream-transient", "tt-chat-stream-legacy-only");
+      const form = chat.querySelector(":scope > .content > form");
+      if (form) form.inert = false;
+      chat.classList.remove("tt-chat-stream-idle", "tt-chat-stream-transient", "tt-chat-stream-legacy-only", "tt-chat-stream-hide-input");
       chat.style.removeProperty("--tt-stream-configured-height");
       layer.remove();
     }

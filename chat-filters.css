@@ -1,26 +1,143 @@
+:root,
+:root[data-tt-theme="dark"] {
+  --tt-ui-surface: #0f1623;
+  --tt-ui-surface-alt: #151e2e;
+  --tt-ui-surface-hover: #1c283d;
+  --tt-ui-input-bg: #0b1019;
+  --tt-ui-border: rgba(148, 163, 184, 0.19);
+  --tt-ui-border-strong: rgba(56, 189, 248, 0.48);
+  --tt-ui-accent-ring: rgba(56, 189, 248, 0.32);
+  --tt-ui-text: #e6edf7;
+  --tt-ui-text-muted: #8d9fb8;
+  --tt-ui-accent: #38bdf8;
+  --tt-ui-accent-text: #7dd3fc;
+  --tt-ui-accent-soft: rgba(56, 189, 248, 0.12);
+  --tt-ui-switch-off: #273449;
+  --tt-ui-switch-on: linear-gradient(135deg, #0ea5e9, #38bdf8);
+  --tt-ui-btn-pri-bg: linear-gradient(180deg, rgba(56, 189, 248, 0.17) 0%, rgba(14, 165, 233, 0.10) 100%);
+  --tt-ui-btn-pri-hover: linear-gradient(180deg, rgba(56, 189, 248, 0.26) 0%, rgba(14, 165, 233, 0.16) 100%);
+  --tt-ui-btn-pri-border: rgba(56, 189, 248, 0.36);
+  --tt-ui-btn-pri-hover-border: rgba(56, 189, 248, 0.64);
+  --tt-ui-btn-pri-text: #bae6fd;
+  --tt-ui-btn-pri-hover-text: #f0f9ff;
+  --tt-ui-btn-pri-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.12), 0 1px 3px rgba(0, 0, 0, 0.24);
+  --tt-ui-btn-sec-bg: linear-gradient(180deg, #1b2434 0%, #151d2b 100%);
+  --tt-ui-btn-sec-hover: linear-gradient(180deg, #222e42 0%, #1a2436 100%);
+  --tt-ui-btn-sec-border: rgba(148, 163, 184, 0.22);
+  --tt-ui-btn-sec-text: #dce6f4;
+  --tt-ui-shadow: 0 12px 30px rgba(0, 0, 0, 0.50);
+  --tt-ui-compose-bg: #0f1623;
+  --tt-ui-compose-text: #e6edf7;
+  --tt-ui-compose-ph: #7f94b0;
+  --tt-ui-compose-ring: rgba(56, 189, 248, 0.30);
+  --tt-ui-compose-offline-bg: #121a28;
+  --tt-ui-compose-offline-ring: rgba(148, 163, 184, 0.22);
+  --tt-ui-notice-bg: #151e2e;
+  --tt-ui-notice-border: rgba(56, 189, 248, 0.36);
+  --tt-ui-notice-text: #e6edf7;
+}
+
+:root[data-tt-theme="light"] {
+  --tt-ui-surface: #ffffff;
+  --tt-ui-surface-alt: #f6f8fc;
+  --tt-ui-surface-hover: #edf2fa;
+  --tt-ui-input-bg: #ffffff;
+  --tt-ui-border: rgba(15, 23, 42, 0.12);
+  --tt-ui-border-strong: rgba(37, 99, 235, 0.42);
+  --tt-ui-accent-ring: rgba(37, 99, 235, 0.26);
+  --tt-ui-text: #0f172a;
+  --tt-ui-text-muted: #52647d;
+  --tt-ui-accent: #2563eb;
+  --tt-ui-accent-text: #1d4ed8;
+  --tt-ui-accent-soft: rgba(37, 99, 235, 0.08);
+  --tt-ui-switch-off: #cbd5e1;
+  --tt-ui-switch-on: linear-gradient(135deg, #3b82f6, #2563eb);
+  --tt-ui-btn-pri-bg: linear-gradient(180deg, #eff6ff 0%, #e4efff 100%);
+  --tt-ui-btn-pri-hover: linear-gradient(180deg, #e5f0ff 0%, #d6e7ff 100%);
+  --tt-ui-btn-pri-border: rgba(37, 99, 235, 0.30);
+  --tt-ui-btn-pri-hover-border: rgba(37, 99, 235, 0.52);
+  --tt-ui-btn-pri-text: #1d4ed8;
+  --tt-ui-btn-pri-hover-text: #1e40af;
+  --tt-ui-btn-pri-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 2px rgba(37, 99, 235, 0.08);
+  --tt-ui-btn-sec-bg: linear-gradient(180deg, #ffffff 0%, #f5f8fc 100%);
+  --tt-ui-btn-sec-hover: linear-gradient(180deg, #ffffff 0%, #edf3fb 100%);
+  --tt-ui-btn-sec-border: rgba(15, 23, 42, 0.14);
+  --tt-ui-btn-sec-text: #1e293b;
+  --tt-ui-shadow: 0 10px 26px rgba(15, 23, 42, 0.15);
+  --tt-ui-compose-bg: #ffffff;
+  --tt-ui-compose-text: #0f172a;
+  --tt-ui-compose-ph: #64748b;
+  --tt-ui-compose-ring: rgba(37, 99, 235, 0.24);
+  --tt-ui-compose-offline-bg: #f8fafc;
+  --tt-ui-compose-offline-ring: rgba(100, 116, 139, 0.24);
+  --tt-ui-notice-bg: #ffffff;
+  --tt-ui-notice-border: rgba(15, 23, 42, 0.14);
+  --tt-ui-notice-text: #0f172a;
+}
+
 #chat.tt-chat-viewport {
   --tt-send-size: clamp(25px, calc(var(--tt-chat-panel-width) - 55px), 48px);
 }
 
 #chat.tt-chat-viewport .content > form.tt-chat-compose {
   --tt-compose-start: 0px;
+  box-sizing: border-box;
   display: grid;
   width: 4px;
   grid-template-columns: minmax(0, 1fr) minmax(0, var(--tt-send-size));
   align-items: center;
   /* Native and skin padding is sized for a form without a send column. */
-  padding: 0 2px 0 var(--tt-compose-start) !important;
-  transition: width .3s .2s, padding .3s .2s;
+  padding: 2px 3px 2px var(--tt-compose-start) !important;
+  border-radius: 6px;
+  transition: width .3s .2s, padding .3s .2s, background-color .18s ease, box-shadow .18s ease;
 }
 
 #chat.tt-chat-viewport:is(.open, .opening) .content > form.tt-chat-compose {
   --tt-compose-start: 25px;
   width: var(--tt-chat-panel-width);
-  /* A hidden draft textarea can still match :placeholder-shown.
-     Size the form from the visible grid row, not the stock placeholder rule. */
-  height: auto;
-  min-height: 18px;
-  transition: width .3s, padding .3s;
+  /* Match offline draft & active composer box heights cleanly (override stock 18px :has rule). */
+  height: auto !important;
+  min-height: 24px;
+  transition: width .3s, padding .3s, opacity .18s, background-color .18s ease, box-shadow .18s ease;
+}
+
+#chat.tt-chat-viewport:is(.open, .opening):not(.global, .user) .content > form.tt-chat-compose {
+  background: var(--tt-ui-compose-bg);
+  box-shadow: inset 0 0 0 1px var(--tt-ui-compose-ring), 0 2px 8px rgba(0, 0, 0, 0.16);
+}
+#chat.tt-chat-viewport:is(.open, .opening):not(.global, .user) .content > form.tt-chat-compose[data-tt-offline] {
+  background: var(--tt-ui-compose-offline-bg);
+  box-shadow: inset 0 0 0 1px var(--tt-ui-compose-offline-ring), 0 1px 4px rgba(0, 0, 0, 0.12);
+}
+#chat.tt-chat-viewport:is(.open, .opening):not(.global, .user) .content > form.tt-chat-compose > textarea {
+  color: var(--tt-ui-compose-text);
+  caret-color: var(--tt-ui-accent);
+}
+#chat.tt-chat-viewport:is(.open, .opening):not(.global, .user) .content > form.tt-chat-compose > textarea::placeholder {
+  color: var(--tt-ui-compose-ph);
+  opacity: .78;
+}
+#chat.tt-chat-viewport:is(.open, .opening):not(.global, .user) .content > form.tt-chat-compose[data-tt-offline] > textarea::placeholder {
+  opacity: .68;
+}
+
+#chat.tt-chat-viewport.tt-chat-stream-hide-input .content > form.tt-chat-compose {
+  --tt-compose-start: 0px;
+  width: 4px !important;
+  height: 0 !important;
+  min-height: 0 !important;
+  padding: 0 !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+  transition: width .22s, padding .22s, opacity .14s, visibility 0s .22s;
+}
+
+#chat.tt-chat-viewport.tt-chat-stream-hide-input .tt-chat-send {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
 }
 
 #chat.tt-chat-viewport .content > form.tt-chat-compose > textarea {
@@ -30,7 +147,24 @@
   width: 100%;
   max-width: 100%;
   left: auto;
-  padding-right: 4px;
+  padding: 2px 5px;
+  line-height: 1.3;
+  min-height: max(20px, calc(1.3em + 4px)) !important;
+}
+#chat.tt-chat-viewport:is(.open, .opening) .content > form.tt-chat-compose > textarea:not([data-tt-offline-draft]):placeholder-shown {
+  height: max(20px, calc(1.3em + 4px)) !important;
+}
+#chat.tt-chat-viewport .content > form.tt-chat-compose > textarea::placeholder {
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: color .18s ease, opacity .18s ease;
+}
+@keyframes tt-draft-handoff {
+  from { opacity: .28; }
+  to { opacity: 1; }
+}
+#chat.tt-chat-viewport:is(.open, .opening) .content > form.tt-chat-compose > textarea.tt-draft-handoff {
+  animation: tt-draft-handoff .18s ease;
 }
 
 #chat.tt-chat-viewport .tt-chat-compose > .autocompleteMirror {
@@ -39,28 +173,33 @@
   left: 0;
   right: 0;
   width: auto;
-  padding-right: 4px;
+  padding: 0 5px;
+  line-height: 1.3;
 }
 
 #chat .tt-chat-send {
   grid-area: 1 / 2;
   box-sizing: border-box;
   width: 100%;
-  height: 16px;
+  height: 18px;
   margin: 0;
-  padding: 0;
+  padding: 0 4px;
   overflow: hidden;
   white-space: nowrap;
-  border: 1px solid #adbfda;
-  border-radius: 4px;
-  background: #edf3fd;
-  color: #244b87;
-  font: 600 11px/1 "Segoe UI", Arial, sans-serif;
+  border: 1px solid var(--tt-ui-btn-pri-border);
+  border-radius: 5px;
+  background: var(--tt-ui-btn-pri-bg);
+  color: var(--tt-ui-btn-pri-text);
+  text-shadow: none;
+  box-shadow: var(--tt-ui-btn-pri-shadow);
+  font: 600 11px/1 system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
   opacity: 0;
   visibility: hidden;
-  transition: background-color .18s, border-color .18s, color .18s, transform .2s,
-    box-shadow .18s, opacity .18s, visibility 0s .18s;
+  transition: background .14s ease, border-color .14s ease, color .14s ease, transform .12s ease,
+    box-shadow .14s ease, opacity .18s, visibility 0s .18s;
 }
 
 #chat:is(.opening, .open) .tt-chat-send {
@@ -71,30 +210,37 @@
 
 #chat .tt-chat-send:is(:hover, :focus-visible) {
   outline: 0;
-  background: #dce9ff;
-  border-color: #688ccc;
-  box-shadow: 0 2px 5px #36588838;
+  background: var(--tt-ui-btn-pri-hover);
+  border-color: var(--tt-ui-btn-pri-hover-border);
+  color: var(--tt-ui-btn-pri-hover-text);
 }
 
-#chat .tt-chat-send:enabled:active { transform: scale(.94); }
+#chat .tt-chat-send:focus-visible {
+  box-shadow: 0 0 0 2px var(--tt-ui-accent-ring);
+}
+
+#chat .tt-chat-send:enabled:active { transform: translateY(0.5px) scale(.97); }
 #chat .tt-chat-send:disabled {
-  background:#ededee; border-color:#d6d6d8; color:#858588;
-  cursor:default; box-shadow:none;
+  background: var(--tt-ui-surface-alt);
+  border-color: var(--tt-ui-border);
+  color: var(--tt-ui-text-muted);
+  text-shadow: none;
+  opacity: .68;
+  cursor: default;
+  box-shadow: none;
 }
 #chat .content > form > :is(textarea[data-tt-draft-source], textarea[data-tt-offline-draft][hidden]) {
   display:none !important;
 }
-/* Use a full line box for CJK instead of pinning the placeholder to 16px. */
+/* Align single-line offline draft identically to stock textarea so Online/Offline swaps never jump. */
 #chat.tt-chat-viewport:is(.open, .opening) .content > form.tt-chat-compose > textarea[data-tt-offline-draft] {
-  --tt-draft-line: max(19px, calc(1.25em + 3px));
+  --tt-draft-line: max(20px, calc(1.3em + 4px));
   height: var(--tt-draft-line);
   min-height: var(--tt-draft-line) !important;
-  max-height: min(calc(5em + 3px), max(var(--tt-draft-line), calc(var(--tt-chat-view-height, 100vh) - 12px)));
-  line-height: 1.25;
-  padding-top: 0;
-  padding-bottom: 3px;
+  max-height: min(calc(5.2em + 4px), max(var(--tt-draft-line), calc(var(--tt-chat-view-height, 100vh) - 12px)));
+  line-height: 1.3;
+  padding: 2px 5px;
   overflow-y: auto;
-  /* Preserve the native fade, but never animate a stale height. */
   transition-property: opacity;
 }
 #chat.tt-chat-viewport:is(.open, .opening) .content > form.tt-chat-compose[data-tt-draft-width-ready] > textarea[data-tt-offline-draft] {
@@ -105,7 +251,7 @@
   text-overflow: ellipsis;
 }
 #chat .status.button:focus-visible {
-  outline: 2px solid #426bc1;
+  outline: 2px solid var(--tt-ui-accent);
   outline-offset: -3px;
   border-radius: 13px;
   filter: brightness(1.08);
@@ -160,13 +306,13 @@
   box-sizing: border-box;
   width: 28px;
   height: 26px;
-  border: 1px solid #a7bce0;
+  border: 1px solid var(--tt-ui-btn-sec-border);
   border-radius: 7px;
-  background: #f7faff;
-  color: #243552;
-  box-shadow: 0 1px 4px #334f7b2b;
+  background: var(--tt-ui-surface);
+  color: var(--tt-ui-text);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
   pointer-events: auto;
-  font: 13px/1.35 "Segoe UI", Arial, sans-serif;
+  font: 13px/1.35 system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
   text-align: left;
   transition: width var(--tt-width-time) var(--tt-filter-ease) var(--tt-width-delay),
     height var(--tt-shell-duration) var(--tt-filter-ease),
@@ -199,10 +345,10 @@
   --tt-shell-offset: var(--tt-shell-clearance);
   width: var(--tt-shell-width);
   height: min(var(--tt-shell-room), calc(35px + var(--tt-view-height, 112px) + var(--tt-gear-reserve)));
-  border-radius: 12px;
-  border-color: #8ea9d4;
-  background: #fff;
-  box-shadow: 0 8px 26px #294b7a30;
+  border-radius: 10px;
+  border-color: var(--tt-ui-border-strong);
+  background: var(--tt-ui-surface);
+  box-shadow: var(--tt-ui-shadow);
 }
 
 .tt-chat-filter-gear {
@@ -216,20 +362,22 @@
   padding: 0;
   border: 0;
   border-radius: 6px;
-  background: #edf3fe;
-  color: #305789;
+  background: var(--tt-ui-btn-sec-bg);
+  color: var(--tt-ui-accent-text);
   font: 17px/1 Arial, sans-serif;
   cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
   transition: right var(--tt-width-time) var(--tt-filter-ease) var(--tt-width-delay),
-    color .18s, background-color .18s, box-shadow .18s;
+    color .18s, background .18s, box-shadow .18s;
 }
 
 .tt-filter-up .tt-chat-filter-gear { top: auto; bottom: 0; }
 .tt-chat-filter-gear span { transition: transform .32s var(--tt-filter-ease); }
 .tt-chat-filter-gear:is(:hover, :focus-visible, [aria-pressed="true"]) {
   outline: none;
-  background: #dce9fc;
-  box-shadow: inset 0 0 0 1px #8daada;
+  background: var(--tt-ui-btn-sec-hover);
+  box-shadow: inset 0 0 0 1px var(--tt-ui-border-strong);
 }
 .tt-filter-visible .tt-chat-filter-gear span { transform: rotate(45deg); }
 .tt-chat-filter-gear:active span { transform: rotate(45deg) scale(.83); }
@@ -266,12 +414,14 @@
   height: 32px;
   box-sizing: border-box;
   padding: 8px var(--tt-heading-right, 12px) 5px var(--tt-heading-left, 36px);
-  color: #274e88;
+  color: var(--tt-ui-accent-text);
   font-size: 13px;
   font-weight: 650;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .tt-filter-aperture { height: var(--tt-view-height, 112px); overflow: clip; }
@@ -298,7 +448,7 @@
   overscroll-behavior: contain;
   scrollbar-width: thin;
   scrollbar-gutter: stable;
-  scrollbar-color: #a3badf transparent;
+  scrollbar-color: var(--tt-ui-border) transparent;
   padding: 3px 7px 8px;
 }
 
@@ -310,8 +460,8 @@
   top: 0;
   opacity: 0;
   border-radius: 7px;
-  background: #dfebff;
-  box-shadow: inset 2px 0 #577fca, inset 0 0 0 1px #bacff3;
+  background: var(--tt-ui-accent-soft);
+  box-shadow: inset 2px 0 var(--tt-ui-accent), inset 0 0 0 1px var(--tt-ui-border-strong);
   transition: transform .22s var(--tt-filter-ease), opacity .18s, height .22s var(--tt-filter-ease);
 }
 
@@ -324,7 +474,13 @@
   transition: background-color .18s, color .18s, transform .19s var(--tt-filter-ease), box-shadow .18s;
 }
 
-.tt-filter-contents button { cursor: pointer; border: 0; border-radius: 7px; }
+.tt-filter-contents button {
+  cursor: pointer;
+  border: 0;
+  border-radius: 7px;
+  user-select: none;
+  -webkit-user-select: none;
+}
 .tt-filter-option {
   width: 100%;
   min-height: 31px;
@@ -337,11 +493,11 @@
 }
 
 .tt-filter-option > span:first-child { margin-right: auto; overflow-wrap: anywhere; }
-.tt-filter-contents button:focus-visible { outline: none; box-shadow: inset 0 0 0 1px #759bd3; }
-.tt-filter-option:hover { background: #e7effd; }
-.tt-filter-contents button:active { transform: scale(.97); }
+.tt-filter-contents button:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--tt-ui-accent-ring); }
+.tt-filter-option:hover { background: var(--tt-ui-surface-hover); }
+.tt-filter-contents button:active { transform: translateY(0.5px) scale(.985); }
 .tt-filter-count, .tt-filter-arrow, .tt-filter-player-action, .tt-filter-empty, .tt-filter-native, .tt-filter-group-title {
-  color: #526788;
+  color: var(--tt-ui-text-muted);
   font-size: 11px;
 }
 
@@ -351,11 +507,11 @@
 .tt-filter-player-group {
   margin-top: 5px;
   padding: 3px;
-  border: 1px solid #dce6f4;
+  border: 1px solid var(--tt-ui-border);
   border-radius: 8px;
-  background: #f5f8fe;
+  background: var(--tt-ui-surface-alt);
 }
-.tt-filter-player-group-muted { border-color: #e3d9d5; background: #fcf7f4; }
+.tt-filter-player-group-muted { border-color: rgba(248, 113, 113, 0.35); background: rgba(239, 68, 68, 0.08); }
 .tt-filter-group-title {
   display: flex;
   align-items: center;
@@ -363,16 +519,17 @@
   margin: 4px 6px;
   font-weight: 650;
 }
-.tt-filter-player-group-muted .tt-filter-group-title { color: #795344; }
+.tt-filter-player-group-muted .tt-filter-group-title { color: #f87171; }
 .tt-filter-group-count {
   min-width: 18px;
   padding: 1px 4px;
   border-radius: 9px;
-  background: #e6edf9;
+  background: var(--tt-ui-accent-soft);
+  color: var(--tt-ui-accent-text);
   text-align: center;
   font-variant-numeric: tabular-nums;
 }
-.tt-filter-player-group-muted .tt-filter-group-count { background: #f0e4dd; }
+.tt-filter-player-group-muted .tt-filter-group-count { background: rgba(239, 68, 68, 0.16); color: #fca5a5; }
 
 .tt-filter-switch {
   flex: none;
@@ -380,8 +537,8 @@
   width: 29px;
   height: 16px;
   border-radius: 10px;
-  background: #adb8ca;
-  transition: background-color .22s;
+  background: var(--tt-ui-switch-off);
+  transition: background .22s;
 }
 
 .tt-filter-switch::after {
@@ -391,29 +548,41 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: white;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.25);
   transition: transform .24s var(--tt-filter-ease);
 }
 
-[aria-checked="true"] > .tt-filter-switch { background: #447ac9; }
+[aria-checked="true"] > .tt-filter-switch { background: var(--tt-ui-switch-on); }
 [aria-checked="true"] > .tt-filter-switch::after { transform: translateX(13px); }
 
 .tt-filter-entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; }
 .tt-filter-entry input, .tt-filter-stream-field input {
   min-width: 0;
   height: 30px;
-  border: 1px solid #aebcce;
+  border: 1px solid var(--tt-ui-border);
   border-radius: 6px;
   outline: 0;
-  background: #f7f9fd;
+  background: var(--tt-ui-input-bg);
+  color: var(--tt-ui-text);
   padding: 5px 7px;
 }
-.tt-filter-entry input::placeholder { color: #63748f; }
-.tt-filter-contents input:focus { box-shadow: inset 0 0 0 1px #618ac8; }
-.tt-filter-add { background: #e3edfc; padding: 0 9px; }
-.tt-filter-add:hover { background: #cadcfa; }
+.tt-filter-entry input::placeholder { color: var(--tt-ui-text-muted); }
+.tt-filter-contents input:focus { border-color: var(--tt-ui-border-strong); box-shadow: 0 0 0 2px var(--tt-ui-accent-ring); }
+.tt-filter-add {
+  background: var(--tt-ui-btn-pri-bg);
+  color: var(--tt-ui-btn-pri-text) !important;
+  border: 1px solid var(--tt-ui-btn-pri-border) !important;
+  box-shadow: var(--tt-ui-btn-pri-shadow);
+  padding: 0 10px;
+}
+.tt-filter-add:hover {
+  background: var(--tt-ui-btn-pri-hover);
+  border-color: var(--tt-ui-btn-pri-hover-border) !important;
+  color: var(--tt-ui-btn-pri-hover-text) !important;
+}
 .tt-filter-empty, .tt-filter-native { margin: 5px 8px; }
-.tt-filter-native { border-top: 1px solid #e3e9f2; padding-top: 6px; }
+.tt-filter-native { border-top: 1px solid var(--tt-ui-border); padding-top: 6px; }
 
 .tt-filter-stream-field {
   display: flex;
@@ -426,12 +595,12 @@
 }
 .tt-filter-stream-field span { position: relative; }
 .tt-filter-stream-field input { width: 46px; height: 26px; text-align: center; font-variant-numeric: tabular-nums; }
-.tt-filter-stream-defaults { color: #315d96; }
-.tt-filter-temporary-hint { color: #63748f; margin: 0 8px 5px; font-size: 11px; line-height: 1.35; }
+.tt-filter-stream-defaults { color: var(--tt-ui-accent-text); }
+.tt-filter-temporary-hint { color: var(--tt-ui-text-muted); margin: 0 8px 5px; font-size: 11px; line-height: 1.35; }
 .tt-chat-filter-dock[data-tt-reset-motion] {
   transition: opacity .18s ease, visibility 0s, left .24s var(--tt-filter-ease), top .24s var(--tt-filter-ease);
 }
-.tt-filter-reset-range { color: #315d96; transition: color .2s, transform .18s; }
+.tt-filter-reset-range { color: var(--tt-ui-accent-text); transition: color .2s, transform .18s; }
 .tt-filter-reset-range:active { transform: scale(.98); }
 .tt-filter-reset-range-icon { margin-inline-start: auto; opacity: .66; }
 .tt-filter-reset-range[data-resetting] .tt-filter-reset-range-icon {
@@ -638,13 +807,13 @@
 
 /* The missing-name affordance itself uses the site's .username.foreign CSS. */
 .tt-history-mention-notice {
-  --tt-notice-bg:#fff;
-  --tt-notice-line:#dedee2;
+  --tt-notice-bg: var(--tt-ui-notice-bg);
+  --tt-notice-line: var(--tt-ui-notice-border);
   position:fixed; z-index:2147483647;
   width:max-content; max-width:min(280px,calc(100vw - 16px)); margin:0; box-sizing:border-box;
   padding:7px 10px; border:1px solid var(--tt-notice-line); border-radius:8px;
-  color:#37373b; background:var(--tt-notice-bg); font:500 12px/1.45 system-ui,sans-serif;
-  box-shadow:0 3px 12px rgba(29,29,34,.14); pointer-events:none;
+  color:var(--tt-ui-notice-text); background:var(--tt-notice-bg); font:500 12px/1.45 system-ui,sans-serif;
+  box-shadow:var(--tt-ui-shadow); pointer-events:none;
 }
 .tt-history-mention-notice::after {
   content:""; position:absolute; left:var(--tt-notice-arrow,50%); bottom:-4px;

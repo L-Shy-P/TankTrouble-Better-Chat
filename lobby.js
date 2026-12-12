@@ -7,6 +7,17 @@
 
   const compareSource = /^\(?([\w$]+),([\w$]+)\)?=>[\w$]+\._compareGameStates\(\1,\2\)$/;
   const roomReader = /^\(?([\w$]+)\)?=>\1\.getPlayerStates\(\)\.map\(\(?([\w$]+)\)?=>\2\.getPlayerId\(\)\)$/;
+  try {
+    const savedTheme = localStorage.getItem("tt-theme");
+    if (!document.documentElement.dataset.ttTheme) {
+      document.documentElement.dataset.ttTheme = savedTheme === "light" ? "light" : "dark";
+    }
+  } catch {}
+  window.addEventListener("storage", event => {
+    if (event.key === "tt-theme") {
+      document.documentElement.dataset.ttTheme = event.newValue === "light" ? "light" : "dark";
+    }
+  });
   const listChanged = "game list changed";
   const isRoom = room => typeof room?.getId === "function" && typeof room?.getPlayerStates === "function";
   const prepared = new WeakSet();
@@ -247,24 +258,33 @@
           place(next, inset(rect.left + (last.x + last.width / 2) * scaleX + 19), centerY);
         }
       }
-      const margin = 8, refreshSpace = 34, minButtonWidth = 72;
+      const margin = 8, refreshSpace = 36, minButtonWidth = 72;
       const rail = sidebar?.getBoundingClientRect();
       const hasRightSidebar = rail?.width && rail.height && rail.left >= rect.left + rect.width / 2 &&
         rail.top < rect.bottom && rail.bottom > rect.top;
       const viewportRight = innerWidth - margin;
-      const railLeft = Math.max(margin, rail?.left ?? 0);
-      const railRight = Math.min(viewportRight, rail?.right ?? 0);
+      let railLeft = Math.max(margin, rail?.left ?? 0);
+      let railRight = Math.min(viewportRight, rail?.right ?? 0);
       let railBottom = rail?.top ?? 0;
       if (hasRightSidebar) {
+        let childLeft = Infinity, childRight = -Infinity;
         for (const item of sidebar.children) {
           const box = item.getBoundingClientRect();
-          if (box.width && box.height) railBottom = Math.max(railBottom, box.bottom);
+          if (box.width && box.height) {
+            railBottom = Math.max(railBottom, box.bottom);
+            childLeft = Math.min(childLeft, box.left);
+            childRight = Math.max(childRight, box.right);
+          }
+        }
+        if (Number.isFinite(childLeft) && childRight - childLeft >= 112) {
+          railLeft = Math.max(margin, childLeft);
+          railRight = Math.min(viewportRight, childRight);
         }
       }
-      const underSidebar = hasRightSidebar && railRight - railLeft >= 112 && railBottom + 128 <= innerHeight;
+      const underSidebar = hasRightSidebar && railRight - railLeft >= 112;
       let buttonWidth, right, toolbarTop;
       if (underSidebar) {
-        buttonWidth = Math.min(136, railRight - railLeft - refreshSpace);
+        buttonWidth = Math.max(minButtonWidth, Math.min(200, railRight - railLeft - refreshSpace));
         right = railRight;
         toolbarTop = railBottom + margin;
       } else {
@@ -272,7 +292,7 @@
         const minimumRight = margin + refreshSpace + minButtonWidth;
         const safeRight = sidebarSafeRight < minimumRight ? viewportRight : sidebarSafeRight;
         if (safeRight < minimumRight) { bounds = null; controls(); return; }
-        buttonWidth = Math.min(136, safeRight - refreshSpace - margin);
+        buttonWidth = Math.min(148, safeRight - refreshSpace - margin);
         const besideRight = rect.right + margin + refreshSpace + buttonWidth;
         const beside = besideRight <= safeRight;
         right = beside ? besideRight : Math.min(safeRight, Math.max(margin + refreshSpace + buttonWidth, rect.right - margin));
@@ -287,11 +307,16 @@
       }
       const toolbarX = right - buttonWidth;
       const panelWidth = Math.min(360, right - margin);
-      const toolbarY = Math.max(margin, Math.min(innerHeight - 36, toolbarTop));
+      const toolbarY = underSidebar ? toolbarTop : Math.max(margin, Math.min(innerHeight - 36, toolbarTop));
+      const spaceBelow = Math.max(0, innerHeight - toolbarY - margin);
+      const spaceAbove = Math.max(0, toolbarY + 30 - margin);
+      const openUp = spaceBelow < 220 && spaceAbove > spaceBelow;
+      shell.classList.toggle("tt-filter-up", openUp);
+      toolbar.hidden = underSidebar && (toolbarY >= innerHeight + 4 || toolbarY + 32 <= -4);
       place(toolbar, toolbarX, toolbarY);
       toolbar.style.setProperty("--tt-room-button-width", buttonWidth + "px");
       toolbar.style.setProperty("--tt-shell-width", panelWidth + "px");
-      toolbar.style.setProperty("--tt-shell-room", Math.max(28, innerHeight - toolbarY - margin) + "px");
+      toolbar.style.setProperty("--tt-shell-room", Math.max(30, openUp ? spaceAbove : spaceBelow) + "px");
       offset = clamp(offset);
       controls();
     }
@@ -302,7 +327,7 @@
       orderTweens.delete(sprite);
       if (sprite.x === x) return;
       if (!animate || !Number.isFinite(sprite.x)) { sprite.x = x; return; }
-      const motion = lobby.game.add.tween(sprite).to({ x }, 165, Phaser.Easing.Quadratic.Out, true);
+      const motion = lobby.game.add.tween(sprite).to({ x }, 105, Phaser.Easing.Quadratic.Out, true);
       orderTweens.set(sprite, motion);
       motion.onComplete.addOnce(() => { if (orderTweens.get(sprite) === motion) orderTweens.delete(sprite); });
     }
@@ -350,7 +375,7 @@
       // A server reply replaces the array. Repainting the native strip sorts the same array again.
       if (source !== roomListSource && refreshing) {
         clearTimeout(refreshing);
-        refreshing = setTimeout(() => { refreshing = 0; controls(); }, Math.max(0, 800 - (performance.now() - lastRefresh)));
+        refreshing = setTimeout(() => { refreshing = 0; controls(); }, Math.max(0, 240 - (performance.now() - lastRefresh)));
       }
       roomListSource = source;
     }
@@ -437,7 +462,7 @@
 
     function move(step) {
       const target = clamp(offset + step);
-      if (screen !== "lobby" || !online() || target === offset || redraw || joining() || performance.now() - lastPage < 225) return false;
+      if (screen !== "lobby" || !online() || target === offset || redraw || joining() || performance.now() - lastPage < 110) return false;
       lastPage = performance.now();
       offset = target;
       renderPage();
@@ -452,7 +477,7 @@
       if (delta && move(Math.sign(delta))) event.preventDefault();
     }, { passive: false });
     function requestRefresh() {
-      if (!activeScreen() || refreshing || joining() || performance.now() - lastRefresh < 800) return;
+      if (!activeScreen() || refreshing || joining() || performance.now() - lastRefresh < 300) return;
       lastRefresh = performance.now();
       refreshing = setTimeout(() => { refreshing = 0; controls(); }, 3000);
       lobby._refreshGameList();
@@ -516,6 +541,22 @@
         pendingAction = { id, mode, playerId, fromGame: true, startedLeave: !leave.wantToLeave };
         actionMessage.textContent = labels.leaving;
         if (!leave.wantToLeave) leave._leaveGame();
+        controls();
+        return;
+      }
+      const onPage = page().some(room => room.getId() === id);
+      const buttons = onPage ? lobby.gameIcons?.[id]?.button : null;
+      if (buttons && (!playerId || findRoom(playerId)?.id === id)) {
+        if (mode === "watch") {
+          if (buttons.spectateGame?.inputEnabled && typeof lobby._spectateGame === "function") lobby._spectateGame(id);
+          else { actionMessage.textContent = labels.watchUnavailable; controls(); }
+          return;
+        }
+        if (buttons.joinGame?.isEnabled && buttons.joinGame.isInputEnabled) {
+          lobby._joinGame(id);
+          return;
+        }
+        actionMessage.textContent = labels.full;
         controls();
         return;
       }

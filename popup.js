@@ -1,4 +1,4 @@
-// TankTrouble Better Chat — Popup (V4.0.0)
+// TankTrouble Better Chat — Popup (V4.1.0)
 
 var BASE = "https://github.com/L-Shy-P/TankTrouble-Chat-Unblock/tree/master";
 
@@ -8,7 +8,7 @@ var T = {
   sig:   { en:"Signature", zh:"扩展签名", ja:"署名", ko:"서명", ru:"Подпись", ar:"توقيع", fr:"Signature", es:"Firma", de:"Signatur", pt:"Assinatura", vi:"Chữ ký", bn:"স্বাক্ষর" },
   sigD:  { en:"Append [Chat Unblocker] tag for non-users", zh:"为未安装扩展的玩家显示签名", ja:"未インストールのプレイヤーに署名を表示", ko:"확장을 설치하지 않은 플레이어에게 서명 표시", ru:"Показать подпись для игроков без расширения", ar:"إظهار توقيع للاعبين بدون الملحق", fr:"Afficher la signature pour les joueurs sans extension", es:"Mostrar firma para jugadores sin extensión", de:"Signatur für Spieler ohne Erweiterung anzeigen", pt:"Mostrar assinatura para jogadores sem extensão", vi:"Thêm thẻ [Chat Unblocker] cho người chưa cài tiện ích", bn:"অন্য ব্যবহারকারীদের জন্য [Chat Unblocker] ট্যাগ যোগ করুন" },
   ver:   { en:"Version Tag", zh:"版本号", ja:"バージョンタグ", ko:"버전 태그", ru:"Тег версии", ar:"علامة الإصدار", fr:"Tag de version", es:"Etiqueta de versión", de:"Versionstag", pt:"Tag de versão", vi:"Thẻ phiên bản", bn:"সংস্করণ ট্যাগ" },
-  verD:  { en:"Show \" | v4.0.0\" etc. version tags in decoded messages", zh:"在解码消息中显示\" | v4.0.0\"等版本号标识", ja:"デコードされたメッセージに\" | v4.0.0\"などのバージョンタグを表示", ko:"디코딩된 메시지에\" | v4.0.0\" 등의 버전 태그 표시", ru:"Показывать \" | v4.0.0\" и другие теги версий в декодированных сообщениях", ar:"إظهار \" | v4.0.0\" وغيرها من علامات الإصدار في الرسائل المفككة", fr:"Afficher \" | v4.0.0\" etc. dans les messages décodés", es:"Mostrar \" | v4.0.0\" etc. etiquetas de versión en mensajes decodificados", de:"\" | v4.0.0\" usw. Versionstags in dekodierten Nachrichten anzeigen", pt:"Mostrar \" | v4.0.0\" etc. tags de versão em mensagens decodificadas", vi:"Hiện thẻ phiên bản như \" | v4.0.0\" trong tin nhắn đã giải mã", bn:"ডিকোড করা বার্তায় \" | v4.0.0\" ইত্যাদি সংস্করণ ট্যাগ দেখান" },
+  verD:  { en:"Show \" | v4.1.0\" etc. version tags in decoded messages", zh:"在解码消息中显示\" | v4.1.0\"等版本号标识", ja:"デコードされたメッセージに\" | v4.1.0\"などのバージョンタグを表示", ko:"디코딩된 메시지에\" | v4.1.0\" 등의 버전 태그 표시", ru:"Показывать \" | v4.1.0\" и другие теги версий в декодированных сообщениях", ar:"إظهار \" | v4.1.0\" وغيرها من علامات الإصدار في الرسائل المفككة", fr:"Afficher \" | v4.1.0\" etc. dans les messages décodés", es:"Mostrar \" | v4.1.0\" etc. etiquetas de versión en mensajes decodificados", de:"\" | v4.1.0\" usw. Versionstags in dekodierten Nachrichten anzeigen", pt:"Mostrar \" | v4.1.0\" etc. tags de versão em mensagens decodificadas", vi:"Hiện thẻ phiên bản như \" | v4.1.0\" trong tin nhắn đã giải mã", bn:"ডিকোড করা বার্তায় \" | v4.1.0\" ইত্যাদি সংস্করণ ট্যাগ দেখান" },
   sigLock:{ en:"Signature is required in V1.2 mode", zh:"V1.2模式下签名必须开启", ja:"V1.2モードでは署名が必要です", ko:"V1.2 모드에서는 서명이 필요합니다", ru:"Подпись обязательна в режиме V1.2", ar:"التوقيع مطلوب في وضع V1.2", fr:"La signature est requise en mode V1.2", es:"La firma es requerida en modo V1.2", de:"Signatur ist im V1.2-Modus erforderlich", pt:"Assinatura é obrigatória no modo V1.2", vi:"Bắt buộc bật chữ ký ở chế độ V1.2", bn:"V1.2 মোডে স্বাক্ষর আবশ্যক" },
   sigV1Warn:{ en:"Warning: If you turn off the signature, V1.2 users will not be able to see your message content.", zh:"警告：关闭签名后，V1.2用户将无法看到你的消息内容。", ja:"警告：署名をオフにすると、V1.2ユーザーはメッセージ内容を表示できません。", ko:"경고: 서명을 끄면 V1.2 사용자는 메시지 내용을 볼 수 없습니다.", ru:"Внимание: Если вы отключите подпись, пользователи V1.2 не смогут видеть ваши сообщения.", ar:"تحذير: إذا قمت بإيقاف التوقيع، لن يتمكن مستخدمو V1.2 من رؤية محتوى رسالتك.", fr:"Avertissement : Si vous désactivez la signature, les utilisateurs V1.2 ne pourront pas voir votre message.", es:"Advertencia: Si desactivas la firma, los usuarios V1.2 no podrán ver tu mensaje.", de:"Warnung: Wenn du die Signatur ausschaltest, können V1.2-Nutzer deine Nachricht nicht sehen.", pt:"Aviso: Se você desativar a assinatura, os usuários V1.2 não poderão ver sua mensagem.", vi:"Cảnh báo: Nếu tắt chữ ký, người dùng V1.2 sẽ không thấy nội dung tin nhắn của bạn.", bn:"সতর্কতা: স্বাক্ষর বন্ধ করলে V1.2 ব্যবহারকারীরা আপনার বার্তার বিষয়বস্তু দেখতে পাবে না।" },
   fmt:   { en:"Message Format", zh:"消息格式", ja:"メッセージ形式", ko:"메시지 형식", ru:"Формат сообщения", ar:"تنسيق الرسالة", fr:"Format du message", es:"Formato del mensaje", de:"Nachrichtenformat", pt:"Formato da mensagem", vi:"Định dạng tin nhắn", bn:"বার্তার ফরম্যাট" },
@@ -71,14 +71,22 @@ var T = {
   // 缓存页上那两个按钮（备份为 TXT / 打开下载目录）已删除：
   // 扩展没有任何 API 能打开 chrome.storage 的实际存储目录，"打开缓存文件夹"技术上不成立；
   // 用户也明确表示 TXT 备份意义不明、且不该放在缓存设置里。
-  backupTitle:{ en:"Config Backup", zh:"配置备份", ja:"設定バックアップ", ko:"설정 백업", ru:"Резервная копия настроек", ar:"نسخ الإعدادات", fr:"Sauvegarde des réglages", es:"Copia de ajustes", de:"Einstellungen sichern", pt:"Backup das configurações", vi:"Sao lưu cấu hình", bn:"কনফিগ ব্যাকআপ" },
-  backupD:{ en:"Export or import extension settings (not chat history)", zh:"导出/导入插件设置（不含聊天记录）", ja:"拡張機能の設定を書き出し・読み込み（チャット履歴は含みません）", ko:"확장 프로그램 설정 내보내기/가져오기 (채팅 기록 제외)", ru:"Экспорт и импорт настроек расширения (без истории чата)", ar:"تصدير واستيراد إعدادات الإضافة (بدون سجل الدردشة)", fr:"Exporter ou importer les réglages de l'extension (sans l'historique)", es:"Exportar o importar ajustes de la extensión (sin el historial)", de:"Einstellungen exportieren/importieren (ohne Chatverlauf)", pt:"Exportar ou importar configurações da extensão (sem histórico)", vi:"Xuất/nhập cài đặt tiện ích (không gồm lịch sử chat)", bn:"এক্সটেনশন সেটিংস রপ্তানি/আমদানি (চ্যাট ইতিহাস ছাড়া)" },
-  backupHint:{ en:"The JSON file holds only this extension's settings — language, switches, cache limits. Chat messages are NOT included. Import replaces the current settings and takes effect after reloading the game page.", zh:"JSON 只包含本插件的设置（语言、各开关、缓存上限等），不含聊天内容。导入会覆盖当前设置，刷新游戏页面后生效。", ja:"JSON には本拡張の設定（言語・各スイッチ・キャッシュ上限など）のみが入り、チャット内容は含まれません。読み込むと現在の設定が上書きされ、ゲームページの再読み込み後に反映されます。", ko:"JSON에는 이 확장 프로그램의 설정(언어, 각 스위치, 캐시 한도 등)만 포함되며 채팅 내용은 없습니다. 가져오면 현재 설정을 덮어쓰고, 게임 페이지를 새로고침한 뒤 적용됩니다.", ru:"JSON содержит только настройки расширения (язык, переключатели, лимиты кэша), без сообщений чата. Импорт заменит текущие настройки и применится после перезагрузки страницы игры.", ar:"يحتوي ملف JSON على إعدادات الإضافة فقط (اللغة والمفاتيح وحدود الذاكرة) دون رسائل الدردشة. الاستيراد يستبدل الإعدادات الحالية ويُطبَّق بعد تحديث صفحة اللعبة.", fr:"Le fichier JSON ne contient que les réglages de l'extension (langue, interrupteurs, limites de cache), pas les messages. L'import remplace les réglages actuels et s'applique après rechargement de la page du jeu.", es:"El JSON solo contiene los ajustes de la extensión (idioma, interruptores, límites de caché), no los mensajes. Importar reemplaza los ajustes actuales y se aplica al recargar la página del juego.", de:"Die JSON-Datei enthält nur die Einstellungen dieser Erweiterung (Sprache, Schalter, Cache-Limits), keine Chatnachrichten. Der Import ersetzt die aktuellen Einstellungen und greift nach dem Neuladen der Spielseite.", pt:"O JSON contém apenas as configurações da extensão (idioma, interruptores, limites de cache), sem as mensagens. Importar substitui as configurações atuais e vale após recarregar a página do jogo.", vi:"Tệp JSON chỉ chứa cài đặt của tiện ích (ngôn ngữ, các công tắc, giới hạn bộ nhớ đệm), không gồm tin nhắn. Nhập sẽ ghi đè cài đặt hiện tại và có hiệu lực sau khi tải lại trang game.", bn:"JSON ফাইলে শুধু এই এক্সটেনশনের সেটিংস (ভাষা, সুইচ, ক্যাশ সীমা) থাকে, চ্যাট বার্তা নয়। আমদানি করলে বর্তমান সেটিংস প্রতিস্থাপিত হয় এবং গেম পেজ রিফ্রেশের পর কার্যকর হয়।" },
+  backupTitle:{ en:"Data & Config Backup", zh:"数据与配置备份", ja:"設定・データバックアップ", ko:"설정 및 데이터 백업", ru:"Резервная копия", ar:"نسخ البيانات والإعدادات", fr:"Sauvegarde", es:"Copia de seguridad", de:"Datensicherung", pt:"Backup", vi:"Sao lưu dữ liệu", bn:"ডেটা ও কনফিগ ব্যাকআপ" },
+  backupD:{ en:"Export or import settings and chat history", zh:"导出/导入扩展设置与聊天记录", ja:"設定やチャット履歴を書き出し・読み込み", ko:"설정 및 채팅 기록 내보내기/가져오기", ru:"Экспорт и импорт настроек и истории чата", ar:"تصدير واستيراد الإعدادات وسجل الدردشة", fr:"Exporter ou importer les réglages et l'historique", es:"Exportar o importar ajustes e historial", de:"Einstellungen und Chatverlauf sichern", pt:"Exportar ou importar configurações e histórico", vi:"Xuất/nhập cài đặt và lịch sử chat", bn:"সেটিংস ও চ্যাট ইতিহাস রপ্তানি/আমদানি" },
+  backupHint:{ en:"Config backup saves settings only; Full backup saves settings + chat history + drafts. Tip: renaming an unpacked extension folder creates a new browser ID — export a Full backup before moving or removing the folder.", zh:"「配置备份」仅含设置；「完整备份」含设置 + 全部聊天记录与草稿。提示：更改解压文件夹名称并重新导入会生成新扩展 ID 导致原数据无法读取，改名或移除前请先导出完整备份。", ja:"設定バックアップは設定のみ、完全バックアップは設定＋履歴・下書きを保存します。未パッケージ拡張のフォルダ名変更前に完全バックアップを保存してください。", ko:"설정 백업은 설정만, 전체 백업은 설정+채팅 기록+초안을 저장합니다. 압축 해제 폴더 이름을 바꾸기 전에 전체 백업을 내보내세요.", ru:"Копия настроек сохраняет только параметры; полная копия включает историю и черновики. Экспортируйте полную копию перед переименованием папки расширения.", ar:"نسخة الإعدادات تحفظ الإعدادات فقط؛ النسخة الكاملة تشمل الإعدادات وسجل الدردشة. صدّر نسخة كاملة قبل إعادة تسمية مجلد الإضافة.", fr:"La sauvegarde complète inclut réglages, historique et brouillons. Exportez une sauvegarde complète avant de renommer le dossier de l'extension.", es:"La copia completa incluye ajustes, historial y borradores. Exporta una copia completa antes de renombrar la carpeta de la extensión.", de:"Das Voll-Backup enthält Einstellungen, Chatverlauf und Entwürfe. Vor dem Umbenennen des Erweiterungsordners bitte sichern.", pt:"O backup completo inclui configurações, histórico e rascunhos. Exporte um backup completo antes de renomear a pasta da extensão.", vi:"Sao lưu đầy đủ gồm cài đặt, lịch sử chat và bản nháp. Hãy sao lưu đầy đủ trước khi đổi tên thư mục tiện ích.", bn:"সম্পূর্ণ ব্যাকআপে সেটিংস, চ্যাট ইতিহাস ও খসড়া থাকে। এক্সটেনশন ফোল্ডারের নাম বদলানোর আগে সম্পূর্ণ ব্যাকআপ নিন।" },
   cfgExport:{ en:"Export Config", zh:"导出配置", ja:"設定を書き出す", ko:"설정 내보내기", ru:"Экспорт настроек", ar:"تصدير الإعدادات", fr:"Exporter les réglages", es:"Exportar ajustes", de:"Einstellungen exportieren", pt:"Exportar configurações", vi:"Xuất cấu hình", bn:"কনফিগ রপ্তানি" },
   cfgImport:{ en:"Import Config", zh:"导入配置", ja:"設定を読み込む", ko:"설정 가져오기", ru:"Импорт настроек", ar:"استيراد الإعدادات", fr:"Importer les réglages", es:"Importar ajustes", de:"Einstellungen importieren", pt:"Importar configurações", vi:"Nhập cấu hình", bn:"কনফিগ আমদানি" },
+  fullExport:{ en:"Full Export", zh:"导出完整备份", ja:"完全エクスポート", ko:"전체 내보내기", ru:"Полный экспорт", ar:"تصدير الكل", fr:"Export complet", es:"Exportar todo", de:"Voll-Export", pt:"Exportar tudo", vi:"Xuất đầy đủ", bn:"পূর্ণ রপ্তানি" },
+  fullImport:{ en:"Full Import", zh:"导入完整备份", ja:"完全インポート", ko:"전체 가져오기", ru:"Полный импорт", ar:"استيراد الكل", fr:"Import complet", es:"Importar todo", de:"Voll-Import", pt:"Importar tudo", vi:"Nhập đầy đủ", bn:"পূর্ণ আমদানি" },
+  uiTheme:{ en:"UI Style", zh:"界面风格", ja:"UIスタイル", ko:"UI 스타일", ru:"Стиль интерфейса", ar:"نمط الواجهة", fr:"Style d'interface", es:"Estilo de interfaz", de:"UI-Stil", pt:"Estilo da interface", vi:"Kiểu giao diện", bn:"UI স্টাইল" },
+  uiThemeD:{ en:"Unify popup & in-page buttons", zh:"统一弹窗与页面内按钮视觉风格", ja:"ポップアップと画面内ボタンを統一", ko:"팝업과 페이지 내 버튼 스타일 통일", ru:"Единый стиль окна и кнопок", ar:"توحيد مظهر النافذة وأزرار الصفحة", fr:"Unifier popup et boutons en jeu", es:"Unificar panel y botones en página", de:"Popup & Seiten-Buttons angleichen", pt:"Unificar painel e botões na página", vi:"Đồng bộ popup và nút trên trang", bn:"পপআপ ও পেজ বাটন একীভূত করুন" },
+  themeDark:{ en:"Dark Tech", zh:"深色科技", ja:"ダークテック", ko:"다크 테크", ru:"Тёмная", ar:"تقني داكن", fr:"Sombre Tech", es:"Oscuro Tech", de:"Dunkel Tech", pt:"Escuro Tech", vi:"Tối Công nghệ", bn:"ডার্ক টেক" },
+  themeLight:{ en:"Light Clean", zh:"浅色简洁", ja:"ライトシンプル", ko:"라이트 심플", ru:"Светлая", ar:"فاتح بسيط", fr:"Clair Épuré", es:"Claro Simple", de:"Hell Schlicht", pt:"Claro Simples", vi:"Sáng Tối giản", bn:"লাইট সিম্পল" },
   cfgExported:{ en:"Config exported", zh:"配置已导出", ja:"設定を書き出しました", ko:"설정을 내보냈습니다", ru:"Настройки экспортированы", ar:"تم تصدير الإعدادات", fr:"Réglages exportés", es:"Ajustes exportados", de:"Einstellungen exportiert", pt:"Configurações exportadas", vi:"Đã xuất cấu hình", bn:"কনফিগ রপ্তানি হয়েছে" },
+  fullExported:{ en:"Full backup exported ({0} msgs)", zh:"完整备份已导出（{0} 条消息）", ja:"完全バックアップを書き出しました（{0}件）", ko:"전체 백업을 내보냈습니다 ({0}개 메시지)", ru:"Полная копия экспортирована ({0} сообщ.)", ar:"تم تصدير النسخة الكاملة ({0} رسالة)", fr:"Sauvegarde complète exportée ({0} msgs)", es:"Copia completa exportada ({0} msgs)", de:"Voll-Backup exportiert ({0} Nachr.)", pt:"Backup completo exportado ({0} msgs)", vi:"Đã xuất sao lưu đầy đủ ({0} tin)", bn:"সম্পূর্ণ ব্যাকআপ রপ্তানি হয়েছে ({0} বার্তা)" },
   cfgImportOk:{ en:"Config imported — reload the game page to apply", zh:"配置已导入，刷新游戏页面后生效", ja:"設定を読み込みました。ゲームページを再読み込みしてください", ko:"설정을 가져왔습니다. 게임 페이지를 새로고침하세요", ru:"Настройки импортированы — перезагрузите страницу игры", ar:"تم استيراد الإعدادات — حدّث صفحة اللعبة", fr:"Réglages importés — rechargez la page du jeu", es:"Ajustes importados: recarga la página del juego", de:"Einstellungen importiert — Spielseite neu laden", pt:"Configurações importadas — recarregue a página do jogo", vi:"Đã nhập cấu hình — tải lại trang game để áp dụng", bn:"কনফিগ আমদানি হয়েছে — গেম পেজ রিফ্রেশ করুন" },
-  cfgImportBad:{ en:"Not a valid config file", zh:"不是有效的配置文件", ja:"有効な設定ファイルではありません", ko:"유효한 설정 파일이 아닙니다", ru:"Недопустимый файл настроек", ar:"ملف إعدادات غير صالح", fr:"Fichier de réglages invalide", es:"Archivo de ajustes no válido", de:"Ungültige Einstellungsdatei", pt:"Arquivo de configurações inválido", vi:"Tệp cấu hình không hợp lệ", bn:"বৈধ কনফিগ ফাইল নয়" },
+  fullImportOk:{ en:"Full backup restored — reload the game page to apply", zh:"完整备份已恢复，刷新游戏页面后生效", ja:"完全バックアップを復元しました。ゲームページを再読み込みしてください", ko:"전체 백업이 복원되었습니다. 게임 페이지를 새로고침하세요", ru:"Полная копия восстановлена — перезагрузите страницу игры", ar:"تمت استعادة النسخة الكاملة — حدّث صفحة اللعبة", fr:"Sauvegarde complète restaurée — rechargez la page", es:"Copia completa restaurada: recarga la página", de:"Voll-Backup wiederhergestellt — Spielseite neu laden", pt:"Backup completo restaurado — recarregue a página", vi:"Đã khôi phục sao lưu đầy đủ — tải lại trang game để áp dụng", bn:"সম্পূর্ণ ব্যাকআপ পুনরুদ্ধার হয়েছে — গেম পেজ রিফ্রেশ করুন" },
+  cfgImportBad:{ en:"Not a valid backup file", zh:"不是有效的备份文件", ja:"有効なバックアップファイルではありません", ko:"유효한 백업 파일이 아닙니다", ru:"Недопустимый файл резервной копии", ar:"ملف نسخ احتياطي غير صالح", fr:"Fichier de sauvegarde invalide", es:"Archivo de respaldo no válido", de:"Ungültige Sicherungsdatei", pt:"Arquivo de backup inválido", vi:"Tệp sao lưu không hợp lệ", bn:"বৈধ ব্যাকআপ ফাইল নয়" },
   cacheWarn:{ en:"Cache is OFF: chat history will not be restored after refresh. Existing cached data is kept and can be managed in Cache Settings.", zh:"已关闭缓存：刷新页面后聊天记录将不再恢复。已缓存的数据仍会保留，可在「缓存设置」中管理。", ja:"キャッシュOFF：更新後にチャット履歴は復元されません。既存のキャッシュは保持され、キャッシュ設定で管理できます。", ko:"캐시 꺼짐: 새로고침 후 채팅 기록이 복원되지 않습니다. 기존 캐시는 유지되며 캐시 설정에서 관리할 수 있습니다.", ru:"Кэш выключен: история чата не восстановится после обновления. Существующие данные сохраняются и доступны в настройках кэша.", ar:"الذاكرة المؤقتة مغلقة: لن يُستعاد سجل الدردشة بعد التحديث. تبقى البيانات المخزنة ويمكن إدارتها في إعدادات الذاكرة.", fr:"Cache désactivé : l'historique ne sera pas restauré après actualisation. Les données existantes sont conservées et gérables dans les paramètres du cache.", es:"Caché desactivada: el historial no se restaurará al recargar. Los datos existentes se conservan y se gestionan en Ajustes de caché.", de:"Cache AUS: Der Chatverlauf wird nach dem Neuladen nicht wiederhergestellt. Vorhandene Daten bleiben erhalten und sind in den Cache-Einstellungen verwaltbar.", pt:"Cache desativado: o histórico não será restaurado após atualizar. Os dados existentes são mantidos e gerenciáveis nas configurações do cache.", vi:"Bộ nhớ đệm TẮT: lịch sử chat sẽ không được khôi phục sau khi tải lại. Dữ liệu đã lưu vẫn được giữ và có thể quản lý trong Cài đặt bộ nhớ đệm.", bn:"ক্যাশ বন্ধ: রিফ্রেশের পর চ্যাট ইতিহাস পুনরুদ্ধার হবে না। বিদ্যমান ক্যাশ সংরক্ষিত থাকবে এবং ক্যাশ সেটিংসে ব্যবস্থাপনা করা যাবে।" },
   storage:{ en:"Storage used", zh:"已用空间", ja:"使用容量", ko:"사용 용량", ru:"Занято", ar:"المساحة المستخدمة", fr:"Espace utilisé", es:"Espacio usado", de:"Belegter Speicher", pt:"Espaço usado", vi:"Dung lượng đã dùng", bn:"ব্যবহৃত স্টোরেজ" },
   statLine:{ en:"{0} · {1} msgs · {2}d", zh:"{0} · {1} 条消息 · {2} 天", ja:"{0} · {1}件 · {2}日", ko:"{0} · {1}개 · {2}일", ru:"{0} · {1} сообщ. · {2} дн.", ar:"{0} · {1} رسالة · {2} يوم", fr:"{0} · {1} msgs · {2} j", es:"{0} · {1} msgs · {2} d", de:"{0} · {1} Nachr. · {2} T", pt:"{0} · {1} msgs · {2} d", vi:"{0} · {1} tin · {2} ngày", bn:"{0} · {1} বার্তা · {2} দিন" },
@@ -137,6 +145,9 @@ var backupHint = document.getElementById("backupHint");
 var cfgExportBtn = document.getElementById("cfgExportBtn");
 var cfgImportBtn = document.getElementById("cfgImportBtn");
 var cfgFile = document.getElementById("cfgFile");
+var fullExportBtn = document.getElementById("fullExportBtn");
+var fullImportBtn = document.getElementById("fullImportBtn");
+var fullFile = document.getElementById("fullFile");
 var warnCacheBox = document.getElementById("warnCacheBox");
 var warnCacheText = document.getElementById("warnCacheText");
 var cacheAckBtn = document.getElementById("cacheAckBtn");
@@ -173,10 +184,21 @@ var mirRow = document.getElementById("mirRow");
 // 会中断整个脚本（轮盘初始化/按钮监听全部失效）
 var verDot   = document.getElementById("verDot");
 var verLabel = document.getElementById("verLabel");
-var LOCAL_VER = chrome.runtime?.getManifest?.().version || "4.0.0";
+var themePills = document.getElementById("themePills");
+var themeDarkBtn = document.getElementById("themeDarkBtn");
+var themeLightBtn = document.getElementById("themeLightBtn");
+var LOCAL_VER = chrome.runtime?.getManifest?.().version || "4.1.0";
 var MANIFEST_URL = "https://raw.githubusercontent.com/L-Shy-P/TankTrouble-Chat-Unblock/master/manifest.json";
 
 var lang = "en";
+var uiThemeVal = "dark";
+
+function applyUiTheme(val) {
+  uiThemeVal = val === "light" ? "light" : "dark";
+  document.documentElement.dataset.ttTheme = uiThemeVal;
+  if (themeDarkBtn) themeDarkBtn.classList.toggle("active", uiThemeVal === "dark");
+  if (themeLightBtn) themeLightBtn.classList.toggle("active", uiThemeVal === "light");
+}
 
 function getURL() { return BASE; }
 
@@ -218,8 +240,22 @@ function localize(l) {
   cacheTrashBtn.textContent = t("trash", l);
   if (backupTitle) backupTitle.textContent = t("backupTitle", l);
   if (backupHint) backupHint.textContent = t("backupHint", l);
-  if (cfgExportBtn) cfgExportBtn.textContent = t("cfgExport", l);
-  if (cfgImportBtn) cfgImportBtn.textContent = t("cfgImport", l);
+  function setBtnLabel(btn, text) {
+    if (!btn) return;
+    var span = btn.querySelector(".btn-label");
+    if (span) span.textContent = text;
+    else btn.textContent = text;
+  }
+  setBtnLabel(cfgExportBtn, t("cfgExport", l));
+  setBtnLabel(cfgImportBtn, t("cfgImport", l));
+  setBtnLabel(fullExportBtn, t("fullExport", l));
+  setBtnLabel(fullImportBtn, t("fullImport", l));
+  var lblTheme = document.getElementById("lblTheme");
+  var dTheme = document.getElementById("dTheme");
+  if (lblTheme) lblTheme.textContent = t("uiTheme", l);
+  if (dTheme) dTheme.textContent = t("uiThemeD", l);
+  if (themeDarkBtn) themeDarkBtn.textContent = t("themeDark", l);
+  if (themeLightBtn) themeLightBtn.textContent = t("themeLight", l);
   cacheClearAllBtn.textContent = _cacheClearArmed ? t("confirmClear", l) : t("clearAll", l);
   cacheDayTrashBtn.textContent = t("moveTrash", l);
   cacheDayExportBtn.textContent = t("exportDay", l);
@@ -277,7 +313,6 @@ function showSigV1Warn() {
   if (old) old.remove();
   var el = document.createElement("div");
   el.className = "tt-sig-v1-warn";
-  el.style.cssText = "background:#3a0a00;border:1px solid #f44;border-radius:4px;padding:0 10px;margin:0;font-size:11px;color:#f88;line-height:1.4;max-height:0;opacity:0;overflow:hidden;transition:max-height .3s ease, opacity .3s ease, padding .3s ease, margin .3s ease;";
   el.textContent = t("sigV1Warn", lang);
   var setting = tglSig.closest(".setting");
   setting.parentNode.insertBefore(el, setting.nextSibling);
@@ -330,8 +365,9 @@ function showSaveFail() {
 try {
   var initLocks = document.querySelectorAll(".toggle");
   for (var li = 0; li < initLocks.length; li++) { initLocks[li].classList.add("init-lock"); }
-  chrome.storage.local.get(["encodeEnabled", "decodeEnabled", "signatureEnabled", "format", "lang", "versionEnabled", "mirrorEnabled", "_mirPendingFrom", "reverseChat", "copyDirLabel", "barAlways", "cacheEnabled", "cacheChunk", "cacheKeep"], function (d) {
+  chrome.storage.local.get(["encodeEnabled", "decodeEnabled", "signatureEnabled", "format", "lang", "versionEnabled", "mirrorEnabled", "_mirPendingFrom", "reverseChat", "copyDirLabel", "barAlways", "cacheEnabled", "cacheChunk", "cacheKeep", "uiTheme"], function (d) {
     d = d || {};
+    applyUiTheme(d.uiTheme);
     // 编码默认关闭：官网已原生支持多语言聊天，编码只在需要兼容旧版用户时手动开启
     var ena = d.encodeEnabled !== undefined ? d.encodeEnabled : false;
     var dec = d.decodeEnabled !== undefined ? d.decodeEnabled : true;
@@ -363,6 +399,7 @@ try {
     setFmtText(fmt);
     lang = d.lang || "en";
     langVal = lang;
+    applyUiTheme(d.uiTheme);
     setLangText(lang);
     localize(lang);
     // 语言已从 storage 加载：轮盘若已按默认 en 初始化，立即重排 transform 对齐当前语言
@@ -1194,8 +1231,8 @@ function renderCacheSummary() {
     fillTpl(t("statLine", lang), [fmtBytes(s.bytes), s.msgs, s.days]);
   if (s.tDays) html += "<br>" + t("trash", lang) + ": " +
     fillTpl(t("statLine", lang), [fmtBytes(s.tBytes), s.tMsgs, s.tDays]);
-  if (!s.days) html += "<br><span style='color:#666'>" + t("noData", lang) + "</span>";
-  else html += "<br><span style='color:#5f7a8a'>" + t("saveHint", lang) + "</span>";
+  if (!s.days) html += "<br><span style='color:var(--tt-text-faint)'>" + t("noData", lang) + "</span>";
+  else html += "<br><span style='color:var(--tt-text-muted)'>" + t("saveHint", lang) + "</span>";
   cacheSummary.innerHTML = html;
 }
 
@@ -1385,6 +1422,10 @@ function renderTrash() {
 
 // ---- 移动 / 恢复 / 彻底删除 ----
 function changeHistory(action, date, cb) {
+  if (!chrome.runtime || typeof chrome.runtime.sendMessage !== "function") {
+    if (cb) cb();
+    return;
+  }
   chrome.runtime.sendMessage({ channel: "tt-history", action: action, date: date }).then(function (reply) {
     if (!reply || !reply.ok) throw new Error(reply && reply.error || "Chat history request failed");
     if (cb) cb();
@@ -1453,7 +1494,7 @@ function exportOneDay() {
 var BACKUP_KEYS = [
   "encodeEnabled", "decodeEnabled", "signatureEnabled", "format", "lang",
   "versionEnabled", "mirrorEnabled", "reverseChat", "copyDirLabel",
-  "barAlways", "cacheEnabled", "cacheChunk", "cacheKeep", "chatFilters", "chatBubblePosition", "chatListOpen", "chatPanelSize"
+  "barAlways", "cacheEnabled", "cacheChunk", "cacheKeep", "chatFilters", "chatBubblePosition", "chatListOpen", "chatPanelSize", "chatStreamIdleHeight", "uiTheme"
 ];
 
 function numericConfig(value, ranges) {
@@ -1471,6 +1512,8 @@ function importedChatSettings(value) {
   var result = {};
   if (typeof value.system === "boolean") result.system = value.system;
   if (typeof value.stream === "boolean") result.stream = value.stream;
+  if (typeof value.temporaryOnly === "boolean") result.temporaryOnly = value.temporaryOnly;
+  if (typeof value.hideInput === "boolean") result.hideInput = value.hideInput;
   if (Array.isArray(value.players)) result.players = value.players
     .filter(function (name) { return typeof name === "string" && name.trim() && name.length <= 64; }).slice(0, 500);
   var stream = numericConfig(value.streamOptions, { minSeconds: [1, 60], maxSeconds: [1, 60], limit: [1, 12] });
@@ -1478,6 +1521,36 @@ function importedChatSettings(value) {
   if (Object.keys(stream).length) result.streamOptions = stream;
   if (Object.keys(appearance).length) result.appearance = appearance;
   return Object.keys(result).length ? result : null;
+}
+
+function sanitizeBackupConfig(raw) {
+  var out = {}, n = 0;
+  if (!raw || typeof raw !== "object") return { out: out, count: 0 };
+  BACKUP_KEYS.forEach(function (k) {
+    if (!Object.prototype.hasOwnProperty.call(raw, k)) return;
+    var v = raw[k], ok = false;
+    if (k === "chatFilters") {
+      v = importedChatSettings(v);
+      ok = v !== null;
+    } else if (k === "chatBubblePosition") {
+      ok = !!v && Number.isFinite(v.x) && Number.isFinite(v.y) && v.x >= 0 && v.x <= 1 && v.y >= 0 && v.y <= 1;
+      if (ok) v = { x: v.x, y: v.y };
+    } else if (k === "chatPanelSize") {
+      ok = !!v && Number.isFinite(v.width) && v.width > 0 && v.width <= 32768 &&
+        Number.isFinite(v.height) && v.height > 0 && v.height <= 500;
+      if (ok) v = { width: v.width, height: v.height };
+    } else if (k === "chatStreamIdleHeight") {
+      ok = v === null || (Number.isInteger(v) && v >= 0 && v <= 32768);
+    } else if (k === "chatListOpen") {
+      ok = typeof v === "boolean";
+    } else if (k === "uiTheme") {
+      ok = v === "dark" || v === "light";
+    } else if (typeof v === "boolean") ok = true;
+    else if (typeof v === "number" && isFinite(v)) ok = true;
+    else if (typeof v === "string") ok = true;
+    if (ok) { out[k] = v; n++; }
+  });
+  return { out: out, count: n };
 }
 
 function exportConfig() {
@@ -1497,6 +1570,41 @@ function exportConfig() {
     if (backupHint) backupHint.textContent = t("cfgExported", lang);
   });
 }
+
+function exportFullBackup() {
+  chrome.storage.local.get(null, function (d) {
+    if (chrome.runtime.lastError) { console.warn("[popup] 导出完整备份失败:", chrome.runtime.lastError.message); return; }
+    d = d || {};
+    var cfg = {};
+    BACKUP_KEYS.forEach(function (k) { if (d[k] !== undefined) cfg[k] = d[k]; });
+    var live = {}, trash = {}, palettes = {}, drafts = {}, totalMsgs = 0;
+    Object.keys(d).forEach(function (k) {
+      if (k.indexOf(CACHE_DAY_PREFIX) === 0 && d[k] && Array.isArray(d[k].msgs)) {
+        var day = k.slice(CACHE_DAY_PREFIX.length);
+        live[day] = d[k];
+        totalMsgs += d[k].msgs.length;
+      } else if (k.indexOf(TRASH_DAY_PREFIX) === 0 && d[k] && Array.isArray(d[k].msgs)) {
+        trash[k.slice(TRASH_DAY_PREFIX.length)] = d[k];
+      } else if (k.indexOf("ttc:player-colors:") === 0) {
+        palettes[k] = d[k];
+      } else if (k.indexOf("ttChatDraft:") === 0 && typeof d[k] === "string") {
+        drafts[k] = d[k];
+      }
+    });
+    var payload = {
+      app: "TankTrouble Better Chat",
+      kind: "full-backup",
+      schema: 1,
+      exportedAt: new Date().toISOString(),
+      config: cfg,
+      history: { live: live, trash: trash, palettes: palettes, drafts: drafts }
+    };
+    var stamp = new Date().toISOString().slice(0, 10);
+    downloadText("tt-better-chat-full-backup-" + stamp + ".json", JSON.stringify(payload));
+    if (backupHint) backupHint.textContent = t("fullExported", lang).replace("{0}", String(totalMsgs));
+  });
+}
+
 function importConfigFile(file) {
   if (!file) return;
   var reader = new FileReader();
@@ -1504,30 +1612,29 @@ function importConfigFile(file) {
     var bad = function () { if (backupHint) backupHint.textContent = t("cfgImportBad", lang); };
     var data;
     try { data = JSON.parse(String(reader.result || "")); } catch (e) { bad(); return; }
-    if (!data || data.kind !== "config" || !data.config || typeof data.config !== "object") { bad(); return; }
-    var out = {}, n = 0;
-    BACKUP_KEYS.forEach(function (k) {
-      if (!Object.prototype.hasOwnProperty.call(data.config, k)) return;
-      var v = data.config[k], ok = false;
-      if (k === "chatFilters") {
-        v = importedChatSettings(v);
-        ok = v !== null;
-      } else if (k === "chatBubblePosition") {
-        ok = !!v && Number.isFinite(v.x) && Number.isFinite(v.y) && v.x >= 0 && v.x <= 1 && v.y >= 0 && v.y <= 1;
-        if (ok) v = { x: v.x, y: v.y };
-      } else if (k === "chatPanelSize") {
-        ok = !!v && Number.isFinite(v.width) && v.width > 0 && v.width <= 32768 &&
-          Number.isFinite(v.height) && v.height > 0 && v.height <= 500;
-        if (ok) v = { width: v.width, height: v.height };
-      } else if (k === "chatListOpen") {
-        ok = typeof v === "boolean";
-      } else if (typeof v === "boolean") ok = true;
-      else if (typeof v === "number" && isFinite(v)) ok = true;
-      else if (typeof v === "string") ok = true;
-      if (ok) { out[k] = v; n++; }
-    });
-    if (!n) { bad(); return; }
-    chrome.storage.local.set(out, function () {
+    if (!data || typeof data !== "object") { bad(); return; }
+    if (data.kind === "full-backup" && data.history && typeof data.history === "object") {
+      var parsedFull = sanitizeBackupConfig(data.config || {});
+      var applyHistory = function () {
+        chrome.runtime.sendMessage({ channel: "tt-history", action: "importBackup", backup: data.history }).then(function (reply) {
+          if (!reply || !reply.ok) throw new Error("Import failed");
+          if (backupHint) backupHint.textContent = t("fullImportOk", lang);
+          try { refreshFromStorage(); } catch (e) {}
+          loadCacheIndex();
+        }).catch(function () { bad(); });
+      };
+      if (parsedFull.count) {
+        chrome.storage.local.set(parsedFull.out, function () {
+          if (chrome.runtime.lastError) { bad(); return; }
+          applyHistory();
+        });
+      } else applyHistory();
+      return;
+    }
+    if (data.kind !== "config" || !data.config || typeof data.config !== "object") { bad(); return; }
+    var parsed = sanitizeBackupConfig(data.config);
+    if (!parsed.count) { bad(); return; }
+    chrome.storage.local.set(parsed.out, function () {
       if (chrome.runtime.lastError) { console.warn("[popup] 导入配置失败:", chrome.runtime.lastError.message); bad(); return; }
       if (backupHint) backupHint.textContent = t("cfgImportOk", lang);
       // 用新设置重刷界面（不重开 popup）
@@ -1558,6 +1665,7 @@ function refreshFromStorage() {
     setFmtText(fmt);
     lang = d.lang || "en";
     langVal = lang;
+    applyUiTheme(d.uiTheme);
     setLangText(lang);
     localize(lang);
     try { layoutLang(); } catch (e) {}
@@ -1633,6 +1741,15 @@ cacheMgrBtn.addEventListener("click", function () {
 cacheTrashBtn.addEventListener("click", function () {
   loadCacheIndex(function () { renderTrash(); goPage("pageTrash"); });
 });
+if (themePills) themePills.addEventListener("click", function (e) {
+  var btn = e.target && e.target.closest ? e.target.closest("[data-theme]") : null;
+  if (!btn) return;
+  var next = btn.getAttribute("data-theme") === "light" ? "light" : "dark";
+  if (next === uiThemeVal) return;
+  applyUiTheme(next);
+  save("uiTheme", next);
+});
+
 // 配置备份页
 if (cfgExportBtn) cfgExportBtn.addEventListener("click", exportConfig);
 if (cfgImportBtn) cfgImportBtn.addEventListener("click", function () { if (cfgFile) cfgFile.click(); });
@@ -1640,6 +1757,13 @@ if (cfgFile) cfgFile.addEventListener("change", function () {
   var f = this.files && this.files[0];
   importConfigFile(f);
   this.value = "";   // 允许连续导入同一个文件
+});
+if (fullExportBtn) fullExportBtn.addEventListener("click", exportFullBackup);
+if (fullImportBtn) fullImportBtn.addEventListener("click", function () { if (fullFile) fullFile.click(); });
+if (fullFile) fullFile.addEventListener("change", function () {
+  var f = this.files && this.files[0];
+  importConfigFile(f);
+  this.value = "";
 });
 trashClearBtn.addEventListener("click", function () {
   emptyTrash(function () { loadCacheIndex(function () { renderTrash(); }); });

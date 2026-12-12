@@ -4,16 +4,24 @@
   "use strict";
 
   var initKeys = ["signatureEnabled", "encodeEnabled", "decodeEnabled", "format", "lang",
-    "versionEnabled", "mirrorEnabled", "reverseChat", "copyDirLabel", "barAlways", "chatBubblePosition", "chatPanelSize"];
+    "versionEnabled", "mirrorEnabled", "reverseChat", "copyDirLabel", "barAlways", "chatBubblePosition", "chatPanelSize", "uiTheme"];
 
   function send(msg) {
     window.postMessage({ source: "tt-bridge", data: msg }, "*");
+  }
+
+  function applyTheme(value) {
+    var theme = value === "light" ? "light" : "dark";
+    try { localStorage.setItem("tt-theme", theme); } catch (e) {}
+    try { if (document.documentElement) document.documentElement.dataset.ttTheme = theme; } catch (e) {}
+    return theme;
   }
 
   // 同步默认值：防止 content.js 在异步回调前读取不到值
   var _mirWasNull = false;
   try { if (localStorage.getItem("tt-mir") === null) { localStorage.setItem("tt-mir", "1"); _mirWasNull = true; } } catch (e) {}
   try { if (localStorage.getItem("tt-lang") === null) localStorage.setItem("tt-lang", "en"); } catch (e) {}
+  try { applyTheme(localStorage.getItem("tt-theme")); } catch (e) {}
 
   // 初始加载 → 发送给 MAIN world
   function sendInit(d = {}) {
@@ -21,6 +29,7 @@
     try { localStorage.setItem("tt-mir", mir ? "1" : "0"); } catch (e) {}
     var lang = d.lang || "en";
     try { localStorage.setItem("tt-lang", lang); } catch (e) {}
+    var theme = applyTheme(d.uiTheme);
     // 刷新后清除待处理标记，popup 不再显示刷新提示
     if (location.hostname === "cdn.tanktrouble.com" || location.hostname === "beta.tanktrouble.com") chrome.storage.local.remove("_mirPendingFrom");
     // 首次访问镜像站且实际应关闭 → 刷新一次确保 content.js 读到正确值
@@ -37,6 +46,7 @@
       dec: d.decodeEnabled !== undefined ? d.decodeEnabled : true,
       fmt: d.format || "v2",
       lang: lang,
+      theme: theme,
       ver: d.versionEnabled !== undefined ? d.versionEnabled : true,
       mir: mir,
       rev: d.reverseChat !== undefined ? d.reverseChat : false,
@@ -73,7 +83,8 @@
     if (c.encodeEnabled) send({ type: "enc", value: c.encodeEnabled.newValue });
     if (c.decodeEnabled) send({ type: "dec", value: c.decodeEnabled.newValue });
     if (c.format) send({ type: "fmt", value: c.format.newValue });
-    if (c.lang) { try { localStorage.setItem("tt-lang", c.lang.newValue); } catch (e) {} send({ type: "lang", value: c.lang.newValue }); }
+    if (c.lang) { var nextLang = c.lang.newValue || "en"; try { localStorage.setItem("tt-lang", nextLang); } catch (e) {} send({ type: "lang", value: nextLang }); }
+    if (c.uiTheme) { send({ type: "theme", value: applyTheme(c.uiTheme.newValue) }); }
     if (c.versionEnabled) send({ type: "ver", value: c.versionEnabled.newValue });
     if (c.mirrorEnabled) { try { localStorage.setItem("tt-mir", c.mirrorEnabled.newValue ? "1" : "0"); } catch (e) {} send({ type: "mir", value: c.mirrorEnabled.newValue }); }
     if (c.reverseChat) send({ type: "rev", value: c.reverseChat.newValue });

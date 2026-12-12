@@ -1,4 +1,4 @@
-// TankTrouble Better Chat — MAIN world (V4.0.0)
+// TankTrouble Better Chat — MAIN world (V4.1.0)
 (function () {
   "use strict";
 
@@ -12,7 +12,7 @@
     }
   }
 
-  var VERSION = "4.0.0";
+  var VERSION = "4.1.0";
   var V2_VER = " | v" + VERSION;
   var V2_SIG = V2_VER + " [Chat Unblocker]";
   var V1_SIG = " [Chat Unblocker]";
@@ -57,11 +57,19 @@
     return _domAdapter;
   }
 
-  var settings = { sig: true, enc: false, dec: true, fmt: "v2", lang: null, ver: true, mir: true, rev: false, cdir: true, barAlways: false };
+  var settings = { sig: true, enc: false, dec: true, fmt: "v2", lang: null, theme: "dark", ver: true, mir: true, rev: false, cdir: true, barAlways: false };
   var _gotInit = false;   // 是否收到过 bridge 的 init（bridge 存活判定）
-  // 同步读取语言，避免异步 init 消息延迟导致显示英文
+  // 同步读取语言与主题，避免异步 init 消息延迟导致界面闪烁
   try { settings.lang = localStorage.getItem("tt-lang"); } catch (e) {}
   if (!settings.lang) settings.lang = "en";
+  function applyUiTheme(value) {
+    var next = value === "light" ? "light" : "dark";
+    settings.theme = next;
+    try {
+      if (document.documentElement) document.documentElement.dataset.ttTheme = next;
+    } catch (e) {}
+  }
+  try { applyUiTheme(localStorage.getItem("tt-theme")); } catch (e) {}
   var _lastToggle = 0;
   var _lastSentText = "";
   var _isSending = false;
@@ -157,13 +165,14 @@
     }
     if (d.type === "chat-position") applySavedChatPosition(d.value, false);
     if (d.type === "chat-panel-size") applySavedChatSize(d.value, false);
-    if (d.type === "init")  { _gotInit = true; settings.sig = d.sig; settings.enc = d.enc; settings.dec = d.dec !== false; settings.fmt = d.fmt || "v2"; settings.lang = d.lang; settings.ver = d.ver !== false; settings.mir = d.mir !== false; settings.rev = !!d.rev; settings.cdir = d.cdir !== false; settings.barAlways = !!d.barAlways; console.log("[TT] init sig=" + settings.sig + " enc=" + settings.enc + " dec=" + settings.dec + " fmt=" + settings.fmt + " lang=" + settings.lang + " ver=" + settings.ver + " mir=" + settings.mir + " rev=" + settings.rev + " cdir=" + settings.cdir + " bar=" + settings.barAlways); applyReverseMode(settings.rev); updateStatusBar(); }
+    if (d.type === "init")  { _gotInit = true; settings.sig = d.sig; settings.enc = d.enc; settings.dec = d.dec !== false; settings.fmt = d.fmt || "v2"; settings.lang = d.lang; if (d.theme) applyUiTheme(d.theme); settings.ver = d.ver !== false; settings.mir = d.mir !== false; settings.rev = !!d.rev; settings.cdir = d.cdir !== false; settings.barAlways = !!d.barAlways; console.log("[TT] init sig=" + settings.sig + " enc=" + settings.enc + " dec=" + settings.dec + " fmt=" + settings.fmt + " lang=" + settings.lang + " theme=" + settings.theme + " ver=" + settings.ver + " mir=" + settings.mir + " rev=" + settings.rev + " cdir=" + settings.cdir + " bar=" + settings.barAlways); applyReverseMode(settings.rev); updateStatusBar(); }
     if (d.type === "init" && _chatLayout) _chatLayout.chat.setAttribute("data-tt-chat-layout-ready", "");
     if (d.type === "sig")   { settings.sig = d.value; console.log("[TT] sig→" + settings.sig); }
     if (d.type === "enc")   { settings.enc = d.value; console.log("[TT] enc→" + settings.enc); toggleMessages(); }
     if (d.type === "dec")   { settings.dec = d.value !== false; console.log("[TT] dec→" + settings.dec); toggleMessages(); }
     if (d.type === "fmt")   { settings.fmt = d.value; console.log("[TT] fmt→" + settings.fmt); }
     if (d.type === "lang")  { settings.lang = d.value; console.log("[TT] lang→" + settings.lang); toggleMessages(); updateCopyLabels(); }
+    if (d.type === "theme") { applyUiTheme(d.value); try { localStorage.setItem("tt-theme", settings.theme); } catch (e) {} console.log("[TT] theme→" + settings.theme); }
     if (d.type === "ver")   { settings.ver = d.value; console.log("[TT] ver→" + settings.ver); toggleMessages(); }
     if (d.type === "mir")   { settings.mir = d.value; console.log("[TT] mir→" + settings.mir); try { localStorage.setItem("tt-mir", d.value ? "1" : "0"); } catch (e) {} }
     if (d.type === "rev")   { settings.rev = !!d.value; console.log("[TT] rev→" + settings.rev); applyReverseMode(settings.rev); }
@@ -357,79 +366,59 @@
   // ---- 全局CSS：选中样式修复 + 文本换行修复 + 复制按钮样式 ----
   var style = document.createElement("style");
   style.textContent = [
+    ":root, :root[data-tt-theme='dark'] { --tt-c-sel-bg:#0ea5e9; --tt-c-sel-fg:#fff; --tt-c-accent:#38bdf8; --tt-c-accent-border:rgba(56,189,248,0.48); --tt-c-accent-glow:rgba(56,189,248,0.28); --tt-c-hl-bg:rgba(56,189,248,0.18); --tt-c-hl-prev:rgba(56,189,248,0.09); --tt-c-surf:#0f1623; --tt-c-surf-hover:#1c283d; --tt-c-btn-bg:linear-gradient(180deg,#1b2434 0%,#151d2b 100%); --tt-c-btn-hover:linear-gradient(180deg,#222e42 0%,#1a2436 100%); --tt-c-btn-pri:linear-gradient(180deg,rgba(56,189,248,0.22) 0%,rgba(14,165,233,0.12) 100%); --tt-c-btn-pri-hover:linear-gradient(180deg,rgba(56,189,248,0.30) 0%,rgba(14,165,233,0.18) 100%); --tt-c-btn-pri-fg:#bae6fd; --tt-c-border:rgba(148,163,184,0.22); --tt-c-text:#e6edf7; --tt-c-muted:#8d9fb8; --tt-c-tip-bg:rgba(15,22,35,0.96); --tt-c-tip-fg:#e6edf7; --tt-c-tip-border:rgba(56,189,248,0.32); --tt-c-menu-shadow:0 12px 28px rgba(0,0,0,0.48); }",
+    ":root[data-tt-theme='light'] { --tt-c-sel-bg:#2563eb; --tt-c-sel-fg:#fff; --tt-c-accent:#2563eb; --tt-c-accent-border:rgba(37,99,235,0.42); --tt-c-accent-glow:rgba(37,99,235,0.22); --tt-c-hl-bg:rgba(37,99,235,0.13); --tt-c-hl-prev:rgba(37,99,235,0.07); --tt-c-surf:#ffffff; --tt-c-surf-hover:#edf2fa; --tt-c-btn-bg:linear-gradient(180deg,#ffffff 0%,#f5f8fc 100%); --tt-c-btn-hover:linear-gradient(180deg,#ffffff 0%,#edf3fb 100%); --tt-c-btn-pri:linear-gradient(180deg,#eff6ff 0%,#e4efff 100%); --tt-c-btn-pri-hover:linear-gradient(180deg,#e5f0ff 0%,#d6e7ff 100%); --tt-c-btn-pri-fg:#1d4ed8; --tt-c-border:rgba(15,23,42,0.14); --tt-c-text:#0f172a; --tt-c-muted:#52647d; --tt-c-tip-bg:rgba(15,23,42,0.92); --tt-c-tip-fg:#ffffff; --tt-c-tip-border:rgba(255,255,255,0.14); --tt-c-menu-shadow:0 10px 24px rgba(15,23,42,0.15); }",
     "[data-tt-chat-body], :is([data-tt-chat-body],.tt-chat-feed-stack) * { user-select: text !important; -webkit-user-select: text !important; }",
     ":is([data-tt-chat-body],.tt-chat-feed-stack) :is(.username,[class*='messageUsername'],a), :is([data-tt-chat-body],.tt-chat-feed-stack) :is(.username,[class*='messageUsername'],a) * { -webkit-user-select: none !important; user-select: none !important; }",
     "[data-tt-chat-body] a { cursor: pointer !important; }",
     "[data-tt-chat-body] { overflow-x: hidden !important; word-wrap: break-word !important; overflow-wrap: break-word !important; }",
     "[data-tt-chat-body] > div, [data-tt-chat-body] > p, [data-tt-chat-body] > td, [data-tt-chat-body] div > div, [data-tt-chat-body] td > div, [data-tt-chat-body] td > p { word-wrap: break-word !important; overflow-wrap: break-word !important; word-break: break-word !important; white-space: normal !important; max-width: 100% !important; }",
-    ":is([data-tt-chat-body],.tt-chat-feed-stack) *::selection { background: #4f8 !important; color: #000 !important; text-shadow: none !important; -webkit-text-stroke: 0px !important; -webkit-text-fill-color: #000 !important; }",
-    "[data-tt-chat-body] *::-moz-selection { background: #4f8 !important; color: #000 !important; text-shadow: none !important; }",
-    ".tt-copy-icon { transition: left 0.2s cubic-bezier(0.1,0.9,0.2,1.0), top 0.2s cubic-bezier(0.1,0.9,0.2,1.0), opacity 0.25s cubic-bezier(0.16,1,0.3,1), transform 0.18s cubic-bezier(0.34,1.56,0.64,1), background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease; }",
+    ":is([data-tt-chat-body],.tt-chat-feed-stack) *::selection { background: var(--tt-c-sel-bg) !important; color: var(--tt-c-sel-fg) !important; text-shadow: none !important; -webkit-text-stroke: 0px !important; -webkit-text-fill-color: var(--tt-c-sel-fg) !important; }",
+    "[data-tt-chat-body] *::-moz-selection { background: var(--tt-c-sel-bg) !important; color: var(--tt-c-sel-fg) !important; text-shadow: none !important; }",
+    ".tt-copy-icon { position:fixed;z-index:2147483001;opacity:0;pointer-events:none;width:24px;height:24px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1;border-radius:6px;cursor:pointer;user-select:none;-webkit-user-select:none;background:var(--tt-c-btn-bg);color:var(--tt-c-text);border:1px solid var(--tt-c-border);box-shadow:0 2px 6px rgba(0,0,0,0.20);transition: left 0.2s cubic-bezier(0.1,0.9,0.2,1.0), top 0.2s cubic-bezier(0.1,0.9,0.2,1.0), opacity 0.25s cubic-bezier(0.16,1,0.3,1), transform 0.16s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease; }",
     ".tt-copy-icon::before { content:'';position:absolute;left:-8px;top:0;bottom:0;width:8px; }",
-    ".tt-copy-icon:hover { background:rgba(255,255,255,0.97) !important; box-shadow:0 2px 8px rgba(0,0,0,0.18) !important; }",
-    ".tt-copy-menu { transition: left 0.2s cubic-bezier(0.1,0.9,0.2,1.0), top 0.2s cubic-bezier(0.1,0.9,0.2,1.0), opacity 0.18s ease; }",
-    // 多选小圆圈：3种状态（未选/待选/已选）+ 常驻已选；内部半透明、边缘不透明
-    ".tt-check { position:fixed;z-index:2147483001;width:14px;height:14px;border-radius:50%;border:1.5px solid rgba(0,0,0,0.55);background:rgba(255,255,255,0.35);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;opacity:0;pointer-events:none;box-sizing:border-box;transform:scale(0.5);transition:opacity 0.25s cubic-bezier(0.16,1,0.3,1),background 0.2s ease,border-color 0.2s ease,transform 0.3s cubic-bezier(0.34,1.56,0.64,1),box-shadow 0.2s ease,left 0.2s cubic-bezier(0.1,0.9,0.2,1.0),top 0.2s cubic-bezier(0.1,0.9,0.2,1.0); }",
+    ".tt-copy-icon:hover { background:var(--tt-c-btn-hover) !important; border-color:var(--tt-c-accent-border) !important; box-shadow:0 3px 10px var(--tt-c-accent-glow) !important; }",
+    ".tt-copy-menu { position:fixed;z-index:2147483003;opacity:0;pointer-events:none;user-select:none;-webkit-user-select:none;border-radius:8px;background:var(--tt-c-surf);border:1px solid var(--tt-c-border);box-shadow:var(--tt-c-menu-shadow);padding:4px;min-width:144px;font-size:12px;color:var(--tt-c-text);font-family:system-ui,-apple-system,'Segoe UI',sans-serif;transition: left 0.2s cubic-bezier(0.1,0.9,0.2,1.0), top 0.2s cubic-bezier(0.1,0.9,0.2,1.0), opacity 0.18s ease; }",
+    ".tt-copy-item { padding:6px 10px;border-radius:5px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;transition:background 0.12s, color 0.12s; }",
+    ".tt-copy-item:hover { background:var(--tt-c-surf-hover); }",
+    // 多选小圆圈：统一使用主题强调色
+    ".tt-check { position:fixed;z-index:2147483001;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--tt-c-border);background:var(--tt-c-surf);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:9px;color:#fff;opacity:0;pointer-events:none;box-sizing:border-box;transform:scale(0.5);transition:opacity 0.25s cubic-bezier(0.16,1,0.3,1),background 0.2s ease,border-color 0.2s ease,transform 0.3s cubic-bezier(0.34,1.56,0.64,1),box-shadow 0.2s ease,left 0.2s cubic-bezier(0.1,0.9,0.2,1.0),top 0.2s cubic-bezier(0.1,0.9,0.2,1.0); }",
     ".tt-check.show { opacity:1; pointer-events:auto; transform:scale(1); }",
-    ".tt-check:hover { border-color:#2d8f4f;transform:scale(1.25);box-shadow:0 0 8px rgba(77,255,136,0.6); }",
-    ".tt-check.preview { background:rgba(77,255,136,0.6);border-color:#2d8f4f;box-shadow:0 0 8px rgba(77,255,136,0.6); }",
-    ".tt-check.checked { background:rgba(77,255,136,0.6);border-color:#2d8f4f;box-shadow:0 0 8px rgba(77,255,136,0.6);color:#000; }",
-    ".tt-check.persist { opacity:1;pointer-events:auto;transform:scale(1);transition:opacity 0.25s cubic-bezier(0.16,1,0.3,1),background 0.2s ease,border-color 0.2s ease,transform 0.3s cubic-bezier(0.34,1.56,0.64,1),box-shadow 0.2s ease,left 0s,top 0s; }",   // 常驻圆圈 left/top 零过渡：滚动时与消息完全同步（不走追赶）
+    ".tt-check:hover { border-color:var(--tt-c-accent);transform:scale(1.25);box-shadow:0 0 8px var(--tt-c-accent-glow); }",
+    ".tt-check.preview { background:var(--tt-c-accent);border-color:var(--tt-c-accent-border);box-shadow:0 0 8px var(--tt-c-accent-glow); }",
+    ".tt-check.checked { background:var(--tt-c-accent);border-color:var(--tt-c-accent-border);box-shadow:0 0 8px var(--tt-c-accent-glow);color:#fff; }",
+    ".tt-check.persist { opacity:1;pointer-events:auto;transform:scale(1);transition:opacity 0.25s cubic-bezier(0.16,1,0.3,1),background 0.2s ease,border-color 0.2s ease,transform 0.3s cubic-bezier(0.34,1.56,0.64,1),box-shadow 0.2s ease,left 0s,top 0s; }",
     ".tt-check.persist.anim { animation:tt-pop 0.35s cubic-bezier(0.34,1.56,0.64,1); }",
     "@keyframes tt-pop { 0% { transform:scale(0.3); opacity:0; } 60% { transform:scale(1.25); } 100% { transform:scale(1); opacity:1; } }",
     ".tt-fade { opacity:0 !important; pointer-events:none !important; transition:opacity 0.3s ease !important; }",
-    // 消息行状态（选中/预览背景明显，绿线在左侧外部避免重叠文字，背景过渡）
-    ".tt-row-checked { position:relative; isolation:isolate; box-shadow:-2px 0 0 rgba(77,255,136,0.85); transition:box-shadow 0.3s ease; }",
+    ".tt-row-checked { position:relative; isolation:isolate; box-shadow:-2px 0 0 var(--tt-c-accent); transition:box-shadow 0.3s ease; }",
     ".tt-row-preview { position:relative; isolation:isolate; }",
-    // 选中/待选高亮层：绿色只铺在名字区域之外（名字开关关闭时 left 右移到名字右边缘，名字+冒号露出原本背景，像没选中一样）
-    ".tt-row-highlight { position:absolute;top:0;bottom:0;right:0;left:0;background:rgba(77,255,136,0.25);pointer-events:none;z-index:-1;transition:left 0.3s cubic-bezier(0.16,1,0.3,1),opacity 0.3s ease,background 0.3s ease; }",
-    ".tt-row-highlight.hl-preview { background:rgba(77,255,136,0.12); }",
-    // 名字排除的补块：名字行以下（第二行起）从行首铺绿（名字排除只作用于第一行）。
-    // 宽度/上边由 JS 内联给（width = 名字右缘、top = 名字行底），与主块无缝拼接。
-    ".tt-row-lower { position:absolute;left:0;bottom:0;background:rgba(77,255,136,0.25);pointer-events:none;z-index:-1;opacity:0;transition:width 0.3s cubic-bezier(0.16,1,0.3,1),opacity 0.3s ease,background 0.3s ease; }",
-    // 多选工具栏（透明背景+浮空按钮，官网风格阴影；纵向排布：计数在上、按钮行在下）
-    // 工具栏：无底色（按钮本身有白底与投影，足够了）；计数行放在按钮行**下方**（column-reverse），
-    // 与上方输入框/下方消息区形成对称的"两行"
-    ".tt-multi-bar { position:fixed;z-index:2147483000;opacity:0;pointer-events:none;background:transparent;border-radius:7px;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:3px;padding:6px 10px 6px;box-shadow:0 0 0 0 rgba(77,255,136,0),0 0 14px rgba(77,255,136,0),0 0 36px rgba(77,255,136,0),0 0 60px rgba(77,255,136,0);transition:opacity 0.25s ease,box-shadow 0.25s ease,left 0.32s cubic-bezier(0.22,1,0.36,1),top 0.32s cubic-bezier(0.22,1,0.36,1); }",
+    ".tt-row-highlight { position:absolute;top:0;bottom:0;right:0;left:0;background:var(--tt-c-hl-bg);pointer-events:none;z-index:-1;transition:left 0.3s cubic-bezier(0.16,1,0.3,1),opacity 0.3s ease,background 0.3s ease; }",
+    ".tt-row-highlight.hl-preview { background:var(--tt-c-hl-prev); }",
+    ".tt-row-lower { position:absolute;left:0;bottom:0;background:var(--tt-c-hl-bg);pointer-events:none;z-index:-1;opacity:0;transition:width 0.3s cubic-bezier(0.16,1,0.3,1),opacity 0.3s ease,background 0.3s ease; }",
+    ".tt-multi-bar { position:fixed;z-index:2147483000;opacity:0;pointer-events:none;background:transparent;border-radius:8px;display:flex;flex-direction:column-reverse;align-items:flex-start;gap:4px;padding:6px 10px 6px;box-shadow:0 0 0 0 rgba(56,189,248,0),0 0 14px rgba(56,189,248,0),0 0 36px rgba(56,189,248,0);transition:opacity 0.25s ease,box-shadow 0.25s ease,left 0.32s cubic-bezier(0.22,1,0.36,1),top 0.32s cubic-bezier(0.22,1,0.36,1); }",
     ".tt-multi-bar.show { opacity:1;pointer-events:auto; }",
-    // 复制成功绿框 / 失败红框：box-shadow 多级衰减渐变发光（描边→紧贴光晕→中层→外层扩散，
-    // 从框边向外的"硬边"被逐层化开；box-shadow 不占布局 → 出现时工具栏零位移；
-    // spread 外扩 2px 画在按钮外围 → 按钮 hover 放大 8% 也盖不住框）
-    ".tt-multi-bar.tt-flash-ok { box-shadow:0 0 0 2px rgba(77,255,136,0.9),0 0 14px rgba(77,255,136,0.65),0 0 36px rgba(77,255,136,0.45),0 0 60px rgba(77,255,136,0.25); }",
-    ".tt-multi-bar.tt-flash-err { box-shadow:0 0 0 2px rgba(255,85,85,0.9),0 0 14px rgba(255,85,85,0.65),0 0 36px rgba(255,85,85,0.45),0 0 60px rgba(255,85,85,0.25); }",
-    // 计数行没有底色垫着 → 深灰字 + 白描边，深色/浅色背景上都读得出来（原来的中灰+白描边在浅色页面上几乎看不见）
-    ".tt-multi-bar .tt-mcount { padding:3px 4px 0;font-weight:700;font-size:12px;white-space:nowrap;color:#333;text-shadow:0 1px 3px rgba(0,0,0,0.45),0 0 6px rgba(0,0,0,0.25);-webkit-text-stroke:1.5px #fff;paint-order:stroke fill;transition:opacity 0.25s ease,transform 0.25s ease; }",
-    ".tt-multi-bar .tt-mcount b { color:#4f8;font-weight:800;text-shadow:0 2px 5px rgba(0,0,0,0.8),0 0 10px rgba(77,255,136,0.85);-webkit-text-stroke:1.5px #fff;paint-order:stroke fill; }",
+    ".tt-multi-bar.tt-flash-ok { box-shadow:0 0 0 2px var(--tt-c-accent),0 0 16px var(--tt-c-accent-glow),0 0 36px var(--tt-c-accent-glow); }",
+    ".tt-multi-bar.tt-flash-err { box-shadow:0 0 0 2px rgba(239,68,68,0.9),0 0 14px rgba(239,68,68,0.6),0 0 36px rgba(239,68,68,0.35); }",
+    ".tt-multi-bar .tt-mcount { padding:3px 4px 0;font-weight:700;font-size:12px;white-space:nowrap;user-select:none;-webkit-user-select:none;color:#1e293b;text-shadow:0 1px 3px rgba(0,0,0,0.45),0 0 6px rgba(0,0,0,0.25);-webkit-text-stroke:1.5px #fff;paint-order:stroke fill;transition:opacity 0.25s ease,transform 0.25s ease; }",
+    ".tt-multi-bar .tt-mcount b { color:var(--tt-c-accent);font-weight:800;text-shadow:0 2px 5px rgba(0,0,0,0.75);-webkit-text-stroke:1.5px #fff;paint-order:stroke fill; }",
     ".tt-multi-bar .tt-mcount.tt-fade { opacity:0;transform:translateY(-4px); }",
     ".tt-multi-bar .tt-mbtnrow { display:flex;align-items:center;gap:4px; }",
-    ".tt-multi-bar .tt-mbtn { width:24px;height:24px;padding:0;border-radius:5px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;color:#444;background:rgba(255,255,255,0.92);border:1px solid rgba(0,0,0,0.12);box-shadow:0 4px 12px rgba(0,0,0,0.55);transition:background 0.15s,transform 0.12s,box-shadow 0.15s,color 0.15s,border-color 0.15s; }",
-    ".tt-multi-bar .tt-mbtn:hover { background:#fff;transform:scale(1.08);box-shadow:0 5px 14px rgba(0,0,0,0.65); }",
-    ".tt-multi-bar .tt-mbtn:active { transform:scale(0.94); }",
-    ".tt-multi-bar .tt-mbtn-copy { color:#2d8f4f; }",
-    ".tt-multi-bar .tt-mbtn-export { color:#2d6f8f;margin-right:8px; }",
-    ".tt-multi-bar .tt-mbtn-name { color:#666; }",
-    ".tt-multi-bar .tt-mbtn-name.on { color:#2d8f4f;background:rgba(77,255,136,0.25);border-color:#2d8f4f; }",
-    ".tt-multi-bar .tt-mbtn-batch { color:#8a6d1a; }",
-    ".tt-multi-bar .tt-mbtn-batch.on { color:#2d8f4f;background:rgba(77,255,136,0.3);border-color:#2d8f4f; }",
-    // 清除按钮"危险但克制"：仅红描边+红图标，不整块填充红色（避免像危险警报那样刺眼）
-    ".tt-multi-bar .tt-mbtn-clear { color:#c0392b;border-color:rgba(220,70,60,0.6);margin-left:8px; }",
-    // 常驻工具栏 + 0 条勾选：选中类操作置灰不可点（批量/名字开关仍可切换）
-    ".tt-multi-bar.tt-empty .tt-mbtn-copy, .tt-multi-bar.tt-empty .tt-mbtn-copyrev, .tt-multi-bar.tt-empty .tt-mbtn-export, .tt-multi-bar.tt-empty .tt-mbtn-clear { opacity:0.5;pointer-events:none; }",
-    // 按钮悬浮黑色解释气泡。外框 .tt-mtip 只负责整体透明度与位置（fixed 锚点左上角，
-    // 用 translate 做居中偏移）；内部 .tt-mtip-txt 承载文字并做淡入淡出。
-    // 切换文本时保持 DOM 复用：改内部文字 → 外框 width/height 过渡到新尺寸、transform 过渡到新位置，
-    // 文字层先淡出→换字→淡入，实现"长宽、位置丝滑 + 文字淡入淡出"。
-    ".tt-mtip { position:fixed;z-index:2147483002;left:0;top:0;transform:translate(0px,0px) translate(-50%,-100%);padding:4px 8px;border-radius:5px;background:rgba(24,24,24,0.94);color:#fff;font-size:11px;font-weight:600;line-height:1.2;white-space:nowrap;pointer-events:none;opacity:0;box-shadow:0 3px 10px rgba(0,0,0,0.35);transition:opacity 0.18s ease,transform 0.18s ease,width 0.2s cubic-bezier(0.16,1,0.3,1),height 0.2s cubic-bezier(0.16,1,0.3,1); }",
+    ".tt-multi-bar .tt-mbtn { width:26px;height:26px;padding:0;border-radius:6px;cursor:pointer;user-select:none;-webkit-user-select:none;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--tt-c-text);background:var(--tt-c-btn-bg);border:1px solid var(--tt-c-border);box-shadow:0 2px 7px rgba(0,0,0,0.26);transition:background 0.14s ease,transform 0.12s ease,box-shadow 0.14s ease,color 0.14s ease,border-color 0.14s ease; }",
+    ".tt-multi-bar .tt-mbtn:hover { background:var(--tt-c-btn-hover);border-color:var(--tt-c-accent-border);transform:translateY(-0.5px);box-shadow:0 3px 10px rgba(0,0,0,0.34); }",
+    ".tt-multi-bar .tt-mbtn:active { transform:translateY(0.5px) scale(0.96); }",
+    ".tt-multi-bar .tt-mbtn-copy { color:var(--tt-c-accent); }",
+    ".tt-multi-bar .tt-mbtn-export { color:var(--tt-c-accent);margin-right:8px; }",
+    ".tt-multi-bar .tt-mbtn-name, .tt-multi-bar .tt-mbtn-batch { color:var(--tt-c-muted); }",
+    ".tt-multi-bar .tt-mbtn-name.on, .tt-multi-bar .tt-mbtn-batch.on { color:var(--tt-c-btn-pri-fg);background:var(--tt-c-btn-pri);border-color:var(--tt-c-accent-border); }",
+    ".tt-multi-bar .tt-mbtn-name.on:hover, .tt-multi-bar .tt-mbtn-batch.on:hover { background:var(--tt-c-btn-pri-hover); }",
+    ".tt-multi-bar .tt-mbtn-clear { color:#f87171;border-color:rgba(248,113,113,0.38);margin-left:8px; }",
+    ".tt-multi-bar.tt-empty .tt-mbtn-copy, .tt-multi-bar.tt-empty .tt-mbtn-copyrev, .tt-multi-bar.tt-empty .tt-mbtn-export, .tt-multi-bar.tt-empty .tt-mbtn-clear { opacity:0.48;pointer-events:none; }",
+    ".tt-mtip { position:fixed;z-index:2147483002;left:0;top:0;transform:translate(0px,0px) translate(-50%,-100%);padding:4px 8px;border-radius:6px;background:var(--tt-c-tip-bg);border:1px solid var(--tt-c-tip-border);color:var(--tt-c-tip-fg);font-size:11px;font-weight:600;line-height:1.2;white-space:nowrap;pointer-events:none;opacity:0;box-shadow:0 4px 14px rgba(0,0,0,0.35);transition:opacity 0.18s ease,transform 0.18s ease,width 0.2s cubic-bezier(0.16,1,0.3,1),height 0.2s cubic-bezier(0.16,1,0.3,1); }",
     ".tt-mtip.show { opacity:1; }",
-    // 文字双 span 交叉淡入淡出：绝对定位叠放在内容区左上角（气泡尺寸由 JS 显式控制，
-    // span 不参与布局）。切换时新文字立即加 .on 淡入、旧文字同时去 .on 淡出 →
-    // 重叠衔接、透明度守恒（无真空、无叠印）。注意：显示/隐藏必须纯用 .on 类，
-    // 绝不给 span 写 inline opacity——inline 优先级会压过类的淡出，导致旧文字不消失
     ".tt-mtip .tt-mtip-txt { position:absolute;left:8px;top:4px;opacity:0;transition:opacity 0.16s ease; }",
     ".tt-mtip .tt-mtip-txt.on { opacity:1; }",
-    // 覆盖游戏发送中斜条纹视觉（配合 removeClass 双保险；只影响发送中的输入框）
     ".chat.send input, .chat.send textarea { background-image:none !important; }",
-    // 发送中转圈：SVG 画弧动画（从一点逐渐画出，头部转动、尾巴拖出、变长到常态），速度稍快
     "@keyframes tt-rotate { to { transform: rotate(360deg); } }",
     "@keyframes tt-spin-dash { 0% { stroke-dasharray:0.1, 44; stroke-dashoffset:0; } 50% { stroke-dasharray:35, 44; stroke-dashoffset:-30; } 100% { stroke-dasharray:35, 44; stroke-dashoffset:-44; } }",
     ".tt-spin-svg { display:block; animation: tt-rotate 0.9s linear infinite; }",
@@ -877,6 +866,9 @@
     var listY = above ? edge - height : edge;
     var listOffset = listY - y;
 
+    var hideComposer = chat.classList.contains("tt-chat-stream-hide-input");
+    var feedAbove = hideComposer ? formY : formY - gap;
+    var feedBelow = hideComposer ? formY : formY + formHeight + gap;
     setChatPixels(chat, "--tt-chat-height-limit", height);
     setChatPixels(chat, "--tt-chat-available-height", Math.max(0, available));
     setChatPixels(chat, "--tt-chat-panel-x", panelOffset);
@@ -884,8 +876,8 @@
     setChatPixels(chat, "--tt-chat-list-y", listOffset);
     setChatPixels(chat, "--tt-chat-handle-y", above ? listOffset : listOffset + height);
     setChatPixels(chat, "--tt-chat-edge-y", edge - y);
-    setChatPixels(chat, "--tt-chat-feed-above", clampChatValue(formY - gap, view.top + 2, view.bottom - 2) - y);
-    setChatPixels(chat, "--tt-chat-feed-below", clampChatValue(formY + formHeight + gap, view.top + 2, view.bottom - 2) - y);
+    setChatPixels(chat, "--tt-chat-feed-above", clampChatValue(feedAbove, view.top + 2, view.bottom - 2) - y);
+    setChatPixels(chat, "--tt-chat-feed-below", clampChatValue(feedBelow, view.top + 2, view.bottom - 2) - y);
     setChatStyle(chat, "--tt-chat-side-offset", above ? "1" : "0");
     setChatStyle(chat, "--tt-chat-side-sign", above ? "-1" : "1");
     chat.classList.toggle("tt-chat-range-tiny", body.clientHeight < 24);
@@ -1045,7 +1037,7 @@
       syncChatScrollbar(state);
     }
     function scrollbarSoon() {
-      if (state.scrollFrame) return;
+      if (state.scrollFrame || readingFrame || revealFrame) return;
       state.scrollFrame = requestAnimationFrame(function () {
         state.scrollFrame = 0;
         if (!signal.aborted) syncChatScrollbar(state);
@@ -1097,6 +1089,8 @@
           stickChatBottom(600);
         } else if (!open) {
           stopStickChatBottom();
+          finishReveal();
+          stopReading();
         }
       }
       render();
@@ -1114,9 +1108,10 @@
     // In reversed layout the bottom edge is beside the composer, so retaining raw
     // scrollTop would show older rows as the window shrinks. Preserve distance
     // from that edge instead, including when the scrollport reaches zero height.
-    var reading = null, readingFrame = 0, readingUntil = 0, revealTimer, revealFrame;
+    var reading = null, readingFrame = 0, readingUntil = 0, revealTimer, revealFrame = 0;
     function followRevealScrollbar() {
-      syncChatScrollbar(state);
+      revealFrame = 0;
+      if (!readingFrame) syncChatScrollbar(state);
       if (chat.hasAttribute("data-tt-chat-reveal")) revealFrame = requestAnimationFrame(followRevealScrollbar);
     }
     function finishReveal() {
@@ -1124,10 +1119,15 @@
       cancelAnimationFrame(revealFrame);
       revealFrame = 0;
       if (!chat.hasAttribute("data-tt-chat-reveal")) return;
+      var shouldStick = reading && reading.pinBottom && _reverseMode && isChatOpen(chat);
       chat.removeAttribute("data-tt-chat-reveal");
       chat.style.removeProperty("--tt-chat-fixed-range");
       if (reading) syncReading();
       syncChatScrollbar(state);
+      if (shouldStick && performance.now() >= readingUntil) {
+        stopReading();
+        stickChatBottom(240);
+      }
     }
     body.addEventListener("tt-chat-range-reveal", function (event) {
       if (!isChatOpen(chat) || chat.hasAttribute("data-tt-range-drag") ||
@@ -1136,14 +1136,17 @@
       var expanded = parseFloat(chat.style.getPropertyValue("--tt-chat-height-limit")) || 0;
       var target = info.temporary ? 0 : info.idle ? Math.min(expanded, info.height ?? expanded / 2) : expanded;
       var current = parseFloat(getComputedStyle(chat).getPropertyValue("--tt-chat-range-track")) || 0;
-      if (Math.abs(current - target) < 1) return;
+      if (Math.abs(current - target) < 1) {
+        if (chat.hasAttribute("data-tt-chat-reveal")) finishReveal();
+        return;
+      }
       clearTimeout(revealTimer);
       // Lay out and anchor all rows once at the larger height. Only the
       // clip then moves, so text never tracks fractional scroll offsets.
       setChatPixels(chat, "--tt-chat-fixed-range", Math.round(Math.max(target, current, body.clientHeight)));
       chat.setAttribute("data-tt-chat-reveal", "");
       if (reading) syncReading();
-      if (!revealFrame) revealFrame = requestAnimationFrame(followRevealScrollbar);
+      if (!revealFrame && !readingFrame) revealFrame = requestAnimationFrame(followRevealScrollbar);
       revealTimer = setTimeout(finishReveal, 250);
     }, { signal });
     signal.addEventListener("abort", finishReveal, { once: true });
@@ -1159,21 +1162,40 @@
       if (Math.abs(body.scrollTop - target) > .5) body.scrollTop = target;
     }
     function keepReading(now) {
+      readingFrame = 0;
       if (!reading || !body.isConnected) { stopReading(); return; }
       syncReading();
-      if (now < readingUntil || chat.hasAttribute("data-tt-range-drag")) {
+      if (chat.hasAttribute("data-tt-chat-reveal")) syncChatScrollbar(state);
+      if (now < readingUntil || chat.hasAttribute("data-tt-chat-reveal") || chat.hasAttribute("data-tt-range-drag")) {
         readingFrame = requestAnimationFrame(keepReading);
-      } else stopReading();
+      } else {
+        var shouldStick = reading.pinBottom && _reverseMode && isChatOpen(chat);
+        stopReading();
+        if (shouldStick) stickChatBottom(240);
+      }
     }
     body.addEventListener("tt-chat-range-will-change", function () {
       if (!isChatOpen(chat)) return;
       var distance = Math.max(0, body.scrollHeight - body.clientHeight - body.scrollTop);
       var fromBottom = state.above;
-      if (!reading) reading = { fromBottom: fromBottom, offset: fromBottom ? distance : body.scrollTop };
+      var wasSticking = !!_revStickRaf || (fromBottom && distance < 6);
+      if (!reading || reading.fromBottom !== fromBottom) {
+        reading = { fromBottom: fromBottom, offset: fromBottom ? (wasSticking ? 0 : distance) : body.scrollTop, pinBottom: fromBottom && wasSticking };
+      } else if (wasSticking) {
+        reading.offset = 0;
+        reading.pinBottom = true;
+      }
       stopStickChatBottom();
-      readingUntil = performance.now() + 270;
+      readingUntil = performance.now() + 280;
       body.setAttribute("data-tt-range-anchoring", "");
       if (!readingFrame) readingFrame = requestAnimationFrame(keepReading);
+    }, { signal: signal });
+    body.addEventListener("tt-chat-anchor-bottom", function () {
+      if (!reading || !reading.fromBottom) return;
+      reading.offset = 0;
+      reading.pinBottom = true;
+      readingUntil = Math.max(readingUntil, performance.now() + 420);
+      syncReading();
     }, { signal: signal });
     for (const type of ["wheel", "touchstart"]) body.addEventListener(type, stopReading, { passive: true, signal: signal });
     signal.addEventListener("abort", stopReading, { once: true });
@@ -1251,9 +1273,13 @@
       if (_reverseMode) {
         var followLatest = wasAtBottom || chatAtBottom(chat);
         setChatRowOrder(rows);
-        if (!chat.hasAttribute("data-tt-range-anchoring") && (rebuilt || (followLatest && added.length))) {
-          scrollChatBottom();
-          stickChatBottom(rebuilt ? 260 : 420);
+        if (rebuilt || (followLatest && added.length)) {
+          if (chat.hasAttribute("data-tt-range-anchoring")) {
+            chat.dispatchEvent(new Event("tt-chat-anchor-bottom"));
+          } else {
+            scrollChatBottom();
+            stickChatBottom(rebuilt ? 260 : 420);
+          }
         }
         if (!rebuilt) added.forEach(pinEnterWidth);
       }
@@ -1274,7 +1300,6 @@
       if (_iconEl) return _iconEl;
       _iconEl = document.createElement("div");
       _iconEl.className = "tt-copy-icon";
-      _iconEl.style.cssText = "position:fixed;z-index:2147483001;opacity:0;pointer-events:none;width:24px;height:24px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:1;border-radius:4px;cursor:pointer;background:rgba(255,255,255,0.94);color:#555;border:1px solid rgba(0,0,0,0.1);box-shadow:0 1px 4px rgba(0,0,0,0.1);";
       _iconEl.textContent = _L("icon");
       _iconEl.setAttribute("data-tip", _L("title"));   // 弃原生 title：描述走与工具栏同款气泡（动画/样式/延迟统一）
       _iconEl.addEventListener("mouseenter", function () { showMenu(); });
@@ -1742,14 +1767,18 @@
       }
     }
     // 非拖动：低频更新常驻位置 + hover 状态机
-    if (!_dragMoving &&
-        (_checkedEls.length > 0 ||
-         (_statusBarEl && _statusBarEl.classList.contains("show")) ||
-         (_checkEl && _checkEl.classList.contains("show")) ||
-         (_iconEl && _iconEl.style.opacity !== "0"))) {
-      updateCheckedPositions();
-      // 滚动/移动后刷新 hover：已滚出可视区的行不再显示普通圆圈/复制按钮
-      scheduleHoverCheck();
+    if (!_dragMoving) {
+      if (_checkedEls.length > 0 ||
+          (_checkEl && _checkEl.classList.contains("show")) ||
+          (_iconEl && _iconEl.style.opacity !== "0")) {
+        updateCheckedPositions();
+        // 滚动/移动后刷新 hover：已滚出可视区的行不再显示普通圆圈/复制按钮
+        scheduleHoverCheck();
+      } else if (_statusBarEl && _statusBarEl.classList.contains("show")) {
+        var visNow = chatVisible();
+        if (visNow !== _chatVisibleLast) updateCheckedPositions();
+        else if (visNow) positionMultiBar();
+      }
     }
   }, 100);
 
@@ -2133,8 +2162,9 @@
   function updateStatusBar() {
     var bar = getOrCreateStatusBar();
     var n = getSelectedRows().length;
+    var hideBarIdle = !!(document.getElementById("chat")?.classList.contains("tt-chat-stream-hide-input"));
     // 常驻工具栏：0 条勾选时也显示（按钮置灰），否则保持"有勾选才出现"
-    if (n === 0 && !settings.barAlways) { bar.classList.remove("show"); return; }
+    if (n === 0 && (!settings.barAlways || hideBarIdle)) { bar.classList.remove("show"); return; }
     bar.classList.toggle("tt-empty", n === 0);
     var selText = _statusOverride
       ? _statusOverride
@@ -2632,7 +2662,6 @@
       if (_menuEl) return _menuEl;
       _menuEl = document.createElement("div");
       _menuEl.className = "tt-copy-menu";
-      _menuEl.style.cssText = "position:fixed;z-index:2147483003;opacity:0;pointer-events:none;border-radius:6px;background:rgba(255,255,255,0.96);border:1px solid rgba(0,0,0,0.1);box-shadow:0 4px 16px rgba(0,0,0,0.14);padding:4px 0;min-width:140px;font-size:12px;color:#333;";
       document.body.appendChild(_menuEl);
       return _menuEl;
     }
@@ -2645,20 +2674,14 @@
 
      var item = document.createElement("div");
      item.className = "tt-copy-item";
-     item.style.cssText = "padding:6px 12px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;transition:background 0.1s;";
      item.innerHTML = '<span style="font-size:14px;">\uD83D\uDCC4</span><span>' + _L("copyText") + '</span>';
-     item.addEventListener("mouseenter", function () { item.style.background = "rgba(0,0,0,0.05)"; });
-     item.addEventListener("mouseleave", function () { item.style.background = ""; });
      item.addEventListener("click", function (ev) { copyItem(ev, "text", _currentRow); });
      menu.appendChild(item);
      _menuItems.push({ el: item, type: "text" });
 
      var fullItem = document.createElement("div");
      fullItem.className = "tt-copy-item";
-     fullItem.style.cssText = "padding:6px 12px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;transition:background 0.1s;";
      fullItem.innerHTML = '<span style="font-size:14px;">\uD83D\uDCDD</span><span>' + _L("copyFull") + '</span>';
-     fullItem.addEventListener("mouseenter", function () { fullItem.style.background = "rgba(0,0,0,0.05)"; });
-     fullItem.addEventListener("mouseleave", function () { fullItem.style.background = ""; });
      fullItem.addEventListener("click", function (ev) { copyItem(ev, "full", _currentRow); });
      menu.appendChild(fullItem);
      _menuItems.push({ el: fullItem, type: "full" });
@@ -2672,10 +2695,7 @@
          if (!name) return;
          var uItem = document.createElement("div");
          uItem.className = "tt-copy-item";
-         uItem.style.cssText = "padding:6px 12px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;transition:background 0.1s;";
          uItem.innerHTML = '<span style="font-size:14px;">\uD83D\uDC64</span><span>' + _L("copyName") + ' <b>' + escapeHTML(name) + '</b></span>';
-         uItem.addEventListener("mouseenter", function () { uItem.style.background = "rgba(0,0,0,0.05)"; });
-         uItem.addEventListener("mouseleave", function () { uItem.style.background = ""; });
          uItem.addEventListener("click", function (ev) { copyItem(ev, "name", userEl, name); });
          menu.appendChild(uItem);
          _menuItems.push({ el: uItem, type: "name", name: name });
@@ -2711,7 +2731,8 @@
     if (_currentRow && !chatVisible()) _savedHoverRow = _currentRow;
     hideHover();
     // 工具栏在有勾选时保持常驻，只在无勾选时由 updateStatusBar 隐藏
-    if (_statusBarEl && _checkedSet.length === 0 && !settings.barAlways) { _statusBarEl.classList.remove("show"); }
+    var hideBarIdle = !!(document.getElementById("chat")?.classList.contains("tt-chat-stream-hide-input"));
+    if (_statusBarEl && _checkedSet.length === 0 && (!settings.barAlways || hideBarIdle)) { _statusBarEl.classList.remove("show"); }
   }
 
   function closeMenu() {

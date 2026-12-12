@@ -85,7 +85,7 @@ const TTLobbyRoster = (() => {
     const cards = new Map();
     const motions = new Map();
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-    const timing = { duration: 260, easing: "cubic-bezier(.18,.78,.23,1)" };
+    const timing = { duration: 150, easing: "cubic-bezier(.16,.88,.28,1)" };
     let loaded = false, rooms = [], open = false, busy = false, frame = 0;
     let hideGuests = saved?.hideGuests === true;
     const element = (tag, className, text) => {

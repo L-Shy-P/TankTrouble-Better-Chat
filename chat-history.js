@@ -77,7 +77,11 @@
     }, delay);
   }
 
-  const identitySignature = message => JSON.stringify([message.sender, message.displayId, message.nativeNames, message.foreign, message.self]);
+  const identitySignature = message => JSON.stringify([
+    message.sender, message.displayId, message.nativeNames,
+    message.textColor || "", message.textStroke || "", message.textParts || null, message.parts || null,
+    message.foreign, message.self
+  ]);
 
   function queueRecord(state, row, message, previous) {
     const id = previous?.id || [...crypto.getRandomValues(new Uint32Array(4))]
@@ -220,6 +224,7 @@
     state.viewport.observe(body);
     body.addEventListener("wheel", () => fillScrollport(state), { passive: true, signal: state.events.signal });
     reset(state);
+    const styleTarget = records.username + ', .messageText, .systemText, [class*="messageText" i], text, tspan';
     state.observer = new MutationObserver(mutations => {
       const changed = new Set();
       let topLevel = false;
@@ -227,9 +232,9 @@
         if (mutation.target === body) { topLevel = true; continue; }
         const element = mutation.target.nodeType === 1 ? mutation.target : mutation.target.parentElement;
         const row = element?.closest(".chatMessage");
-        if (row?.parentElement === body && (element.closest(records.username) ||
+        if (row?.parentElement === body && !row.hasAttribute("data-tt-cached") && (element.closest(styleTarget) ||
             [...mutation.addedNodes, ...mutation.removedNodes].some(node => node.nodeType === 1 &&
-              (node.matches(records.username) || node.querySelector(records.username))))) changed.add(row);
+              (node.matches(styleTarget) || node.querySelector(styleTarget))))) changed.add(row);
       }
       if (topLevel || changed.size) capture(state, changed);
       if (state.list && !state.list.isConnected) {
@@ -238,7 +243,7 @@
       }
     });
     state.observer.observe(body, { childList: true, subtree: true, characterData: true,
-      attributes: true, attributeFilter: ["data-player-id", "data-tt-display-id", "style"] });
+      attributes: true, attributeFilter: ["data-player-id", "data-tt-display-id", "style", "fill", "stroke"] });
     body.addEventListener("scroll", () => {
       if (!body.clientHeight || body.hasAttribute("data-tt-range-anchoring")) return;
       const reverse = body.closest("#chat").classList.contains("tt-reverse-layout");
