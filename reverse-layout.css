@@ -1,3 +1,18 @@
+/* Stop TankTrouble's per-frame scroll-fade updates on #chat from cascading into
+   every .chatMessage descendant; content.js forwards clamped values directly to
+   .body and any visible whistle icons. */
+@property --chat-scroll-top {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --chat-scroll-bottom {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 /* Native layout callbacks still write left/top. The bubble uses the viewport anchor. */
 #chat.tt-chat-viewport {
   left: var(--tt-chat-x) !important;
@@ -37,6 +52,7 @@
   margin-top: 0;
   max-width: var(--tt-chat-width-limit);
   max-height: var(--tt-chat-height-limit);
+  overflow-anchor: none;
 }
 
 #chat.tt-chat-viewport .content > .body {
@@ -78,7 +94,6 @@
 }
 
 #chat.tt-reverse-layout :is(.body, .tt-cached-rows) > .chatMessage {
-  order: var(--tt-message-order, 0);
   overflow-wrap: anywhere;
 }
 

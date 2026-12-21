@@ -259,12 +259,14 @@
         }
       }
       const margin = 8, refreshSpace = 36, minButtonWidth = 72;
+      const viewWidth = Math.min(innerWidth, document.documentElement.clientWidth || innerWidth);
+      const viewHeight = Math.min(innerHeight, document.documentElement.clientHeight || innerHeight);
+      const viewportRight = viewWidth - margin;
       const rail = sidebar?.getBoundingClientRect();
-      const hasRightSidebar = rail?.width && rail.height && rail.left >= rect.left + rect.width / 2 &&
-        rail.top < rect.bottom && rail.bottom > rect.top;
-      const viewportRight = innerWidth - margin;
-      let railLeft = Math.max(margin, rail?.left ?? 0);
-      let railRight = Math.min(viewportRight, rail?.right ?? 0);
+      const hasRightSidebar = !!(rail?.width && rail.height && rail.left >= rect.left + rect.width / 2 &&
+        rail.right > rect.right + 48 && rail.top < rect.bottom && rail.bottom > rect.top);
+      let rawLeft = rail?.left ?? 0;
+      let rawRight = rail?.right ?? 0;
       let railBottom = rail?.top ?? 0;
       if (hasRightSidebar) {
         let childLeft = Infinity, childRight = -Infinity;
@@ -276,26 +278,41 @@
             childRight = Math.max(childRight, box.right);
           }
         }
-        if (Number.isFinite(childLeft) && childRight - childLeft >= 112) {
-          railLeft = Math.max(margin, childLeft);
-          railRight = Math.min(viewportRight, childRight);
+        if (Number.isFinite(childLeft) && childRight - childLeft >= minButtonWidth) {
+          rawLeft = childLeft;
+          rawRight = childRight;
         }
       }
-      const underSidebar = hasRightSidebar && railRight - railLeft >= 112;
+      const railLayoutWidth = rawRight - rawLeft;
+      const dockLeft = (rawLeft >= rect.right - 12 || rawRight - (rect.right + 4) >= minButtonWidth + refreshSpace)
+        ? Math.max(margin, rawLeft, rect.right + 4)
+        : Math.max(margin, rawLeft);
+      const visibleRailRight = Math.min(viewportRight, rawRight);
+      const underSidebar = hasRightSidebar &&
+        (railLayoutWidth >= minButtonWidth || visibleRailRight - dockLeft >= minButtonWidth + refreshSpace);
       let buttonWidth, right, toolbarTop;
       if (underSidebar) {
-        buttonWidth = Math.max(minButtonWidth, Math.min(200, railRight - railLeft - refreshSpace));
+        // Keep the toolbar docked in the right sidebar column even when high browser zoom
+        // pushes or clips part of #tertiaryContent past viewportRight, or narrows the rail slightly.
+        const minDockRight = dockLeft + minButtonWidth + refreshSpace;
+        const railRight = Math.max(minDockRight, visibleRailRight);
+        const span = railRight - dockLeft;
+        buttonWidth = Math.max(minButtonWidth, Math.min(200, span - refreshSpace));
         right = railRight;
         toolbarTop = railBottom + margin;
       } else {
-        const sidebarSafeRight = Math.min(viewportRight, hasRightSidebar ? rail.left - margin : Infinity);
+        const sidebarSafeRight = Math.min(viewportRight, hasRightSidebar ? Math.min(rail.left, rawLeft) - margin : Infinity);
         const minimumRight = margin + refreshSpace + minButtonWidth;
         const safeRight = sidebarSafeRight < minimumRight ? viewportRight : sidebarSafeRight;
         if (safeRight < minimumRight) { bounds = null; controls(); return; }
-        buttonWidth = Math.min(148, safeRight - refreshSpace - margin);
-        const besideRight = rect.right + margin + refreshSpace + buttonWidth;
-        const beside = besideRight <= safeRight;
-        right = beside ? besideRight : Math.min(safeRight, Math.max(margin + refreshSpace + buttonWidth, rect.right - margin));
+        const besideAvailable = Math.floor(safeRight - (rect.right + margin) - refreshSpace);
+        const beside = besideAvailable >= minButtonWidth;
+        buttonWidth = beside
+          ? Math.min(148, besideAvailable)
+          : Math.min(148, safeRight - refreshSpace - margin);
+        right = beside
+          ? rect.right + margin + refreshSpace + buttonWidth
+          : Math.min(safeRight, Math.max(margin + refreshSpace + buttonWidth, rect.right - margin));
         toolbarTop = screen === "lobby" && slots.length && !beside
           ? Math.max(rect.top + 4, bounds.top - 36)
           : rect.top + (beside ? 48 : 86);
@@ -306,13 +323,13 @@
         }
       }
       const toolbarX = right - buttonWidth;
-      const panelWidth = Math.min(360, right - margin);
-      const toolbarY = underSidebar ? toolbarTop : Math.max(margin, Math.min(innerHeight - 36, toolbarTop));
-      const spaceBelow = Math.max(0, innerHeight - toolbarY - margin);
+      const panelWidth = Math.min(360, Math.max(buttonWidth, right - margin));
+      const toolbarY = underSidebar ? toolbarTop : Math.max(margin, Math.min(viewHeight - 36, toolbarTop));
+      const spaceBelow = Math.max(0, viewHeight - toolbarY - margin);
       const spaceAbove = Math.max(0, toolbarY + 30 - margin);
       const openUp = spaceBelow < 220 && spaceAbove > spaceBelow;
       shell.classList.toggle("tt-filter-up", openUp);
-      toolbar.hidden = underSidebar && (toolbarY >= innerHeight + 4 || toolbarY + 32 <= -4);
+      toolbar.hidden = underSidebar && (toolbarY >= viewHeight + 4 || toolbarY + 32 <= -4);
       place(toolbar, toolbarX, toolbarY);
       toolbar.style.setProperty("--tt-room-button-width", buttonWidth + "px");
       toolbar.style.setProperty("--tt-shell-width", panelWidth + "px");
@@ -580,6 +597,10 @@
     }
     listen(window, "resize", layout);
     listen(window, "scroll", layout, { passive: true });
+    if (window.visualViewport) {
+      listen(window.visualViewport, "resize", layout);
+      listen(window.visualViewport, "scroll", layout, { passive: true });
+    }
     const resize = new ResizeObserver(layout);
     resize.observe(canvas);
     const sidebarChanges = new MutationObserver(changes => {

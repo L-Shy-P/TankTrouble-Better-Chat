@@ -205,8 +205,10 @@ const TTNativeChatNames = (() => {
   const nativeInput = "textarea:not([data-tt-offline-draft])";
   const projected = ".tt-cached-rows, .tt-chat-feed";
   const official = ".chatMessage:not([data-tt-cached]) .username.foreign[data-player-id]";
-  let chat, observer, pending, targets = new Map(), siteChat, siteUsers, lastCacheSyncKey = "";
+  let chat, observer, pending, targets = new Map(), siteChat, siteUsers, lastCacheBaseKey = "", lastLiveIds = new Set();
+  let dirtyDraft = true, dirtyNames = true;
   const fallback = new WeakMap();
+  const actionHandlerCache = new WeakMap();
   const resolvedNames = new Map();
   let nameRequests = 0;
   const maskedLabel = /^((?:[×✕✖]\s*){2}[×✕✖])(\s+@|[:,：])?$/u;
@@ -266,11 +268,19 @@ const TTNativeChatNames = (() => {
 
   // Latest official build registers the whisper on the actual username span
   // with jQuery.on("click"). Require a real action, not just a styled class.
+  function isWhisperHandler(fn) {
+    let hit = actionHandlerCache.get(fn);
+    if (hit === undefined) {
+      hit = /\baddRecipient\b/.test(Function.prototype.toString.call(fn));
+      actionHandlerCache.set(fn, hit);
+    }
+    return hit;
+  }
+
   function hasAction(el) {
     const click = window.jQuery?._data?.(el, "events")?.click;
     return !!click?.some(event => event.origType === "click" &&
-      typeof event.handler === "function" && !event.selector &&
-      /\baddRecipient\b/.test(Function.prototype.toString.call(event.handler)));
+      typeof event.handler === "function" && !event.selector && isWhisperHandler(event.handler));
   }
 
   function historicalTarget(el) {
@@ -308,6 +318,8 @@ const TTNativeChatNames = (() => {
     const state = draftState;
     const offline = blocked && !chat.classList.contains("send");
     form.toggleAttribute("data-tt-offline", offline);
+    const compState = !blocked ? "enabled" : offline ? "offline" : "disabled";
+    if (chat.dataset.ttComposerState !== compState) chat.dataset.ttComposerState = compState;
     let local = state.local;
     if (offline) {
       if (!local) {
@@ -464,13 +476,18 @@ const TTNativeChatNames = (() => {
     if (noticeAnchor) noticeTimer = setTimeout(hideMissingName, 3600);
   }
 
-  function sync() {
+  function sync(force = false) {
     if (chat) {
       chat.dataset.ttMentionDiagnosticVersion = "N21-1493af68e31e";
       chat.dataset.ttMentionDiagnosticFactory = siteChat?.chat?.[0] === chat && !!siteUsers ? "yes" : "no";
     }
     pending = 0;
-    refreshDraft();
+    const needDraft = force || dirtyDraft || !draftState;
+    const needNames = force || dirtyNames;
+    dirtyDraft = false;
+    dirtyNames = false;
+    if (needDraft) refreshDraft();
+    if (!needNames) return;
     const map = new Map();
     const input = composer();
     const enabled = !!input;
@@ -484,33 +501,47 @@ const TTNativeChatNames = (() => {
     const cachedRoot = chat?.querySelector(".tt-cached-rows");
     const feedRoot = chat?.querySelector(".tt-chat-feed");
     const cachedInert = !!cachedRoot?.closest("[inert]");
-    const nextCacheSyncKey = [
+    const nextCacheBaseKey = [
       enabled ? 1 : 0, offline ? 1 : 0, cachedInert ? 1 : 0,
       siteChat?.chat?.[0] === chat && !!siteUsers ? 1 : 0,
-      cachedRoot ? cachedRoot.childElementCount : -1,
-      map.size
+      cachedRoot ? cachedRoot.childElementCount : -1
     ].join("|");
-    const syncCached = nextCacheSyncKey !== lastCacheSyncKey;
-    lastCacheSyncKey = nextCacheSyncKey;
-    const scopes = [];
-    if (feedRoot) scopes.push(feedRoot);
-    if (syncCached && cachedRoot) scopes.push(cachedRoot);
-    for (const scope of scopes) {
-      for (const el of scope.querySelectorAll(selector + ", " + missing)) {
-        const ready = enabled && !el.closest("[inert]") &&
-          (offline ? !!visibleUsername(el) :
-            map.has(el.dataset.ttWhisperId) || !!historicalTarget(el) || el.matches(legacy) && !!visibleUsername(el));
-        el.toggleAttribute("data-tt-whisper-ready", ready);
-        // Apply the exact official username hover rule even when the action
-        // can only explain an unresolved historical username.
-        const hasNotice = el.matches(missing) && scope === cachedRoot && !el.closest("[inert]");
-        el.classList.toggle("foreign", ready || hasNotice);
+    const fullCacheSync = nextCacheBaseKey !== lastCacheBaseKey;
+    lastCacheBaseKey = nextCacheBaseKey;
+    const changedLiveIds = [];
+    if (!fullCacheSync) {
+      for (const id of map.keys()) if (!lastLiveIds.has(id)) changedLiveIds.push(id);
+      for (const id of lastLiveIds) if (!map.has(id)) changedLiveIds.push(id);
+    }
+    lastLiveIds = new Set(map.keys());
+    const updateEl = (el, inCached) => {
+      const ready = enabled && !el.closest("[inert]") &&
+        (offline ? !!visibleUsername(el) :
+          map.has(el.dataset.ttWhisperId) || !!historicalTarget(el) || el.matches(legacy) && !!visibleUsername(el));
+      el.toggleAttribute("data-tt-whisper-ready", ready);
+      // Apply the exact official username hover rule even when the action
+      // can only explain an unresolved historical username.
+      const hasNotice = el.matches(missing) && inCached && !el.closest("[inert]");
+      el.classList.toggle("foreign", ready || hasNotice);
+    };
+    if (feedRoot && feedRoot.firstElementChild?.childElementCount) {
+      for (const el of feedRoot.querySelectorAll(selector + ", " + missing)) updateEl(el, false);
+    }
+    if (cachedRoot) {
+      if (fullCacheSync || changedLiveIds.length > 6) {
+        for (const el of cachedRoot.querySelectorAll(selector + ", " + missing)) updateEl(el, true);
+      } else if (changedLiveIds.length) {
+        const deltaSel = changedLiveIds.filter(id => /^[a-z0-9_-]{1,128}$/i.test(id))
+          .map(id => '.username[data-tt-whisper-id="' + id + '"]').join(", ");
+        if (deltaSel) for (const el of cachedRoot.querySelectorAll(deltaSel)) updateEl(el, true);
       }
     }
   }
 
-  function schedule() {
-    if (!pending) pending = requestAnimationFrame(sync);
+  function schedule(draft = false, names = true) {
+    if (draft) dirtyDraft = true;
+    if (names) dirtyNames = true;
+    if (!pending) pending = requestAnimationFrame(() => sync(false));
   }
 
   function bind() {
@@ -519,10 +550,25 @@ const TTNativeChatNames = (() => {
     observer?.disconnect();
     draftState?.layoutObserver.disconnect();
     draftState = null;
-    lastCacheSyncKey = "";
+    lastCacheBaseKey = "";
+    lastLiveIds = new Set();
+    dirtyDraft = true;
+    dirtyNames = true;
     chat = next;
     if (!chat) return;
-    observer = new MutationObserver(schedule);
+    observer = new MutationObserver(mutations => {
+      let needDraft = false, needNames = false;
+      for (const m of mutations) {
+        const t = m.target;
+        if (t === chat || t.tagName === "FORM" || t.tagName === "TEXTAREA" || t.closest?.("form")) {
+          needDraft = true;
+          needNames = true;
+          break;
+        }
+        if (t.nodeType === 1 && t.closest?.(".content > .body, .tt-chat-feed")) needNames = true;
+      }
+      if (needDraft || needNames) schedule(needDraft, needNames);
+    });
     observer.observe(chat, { childList: true, subtree: true, attributes: true,
       attributeFilter: ["class", "disabled", "readonly", "inert"] });
     sync();
@@ -556,7 +602,7 @@ const TTNativeChatNames = (() => {
     }
     const existing = targets.get(name.dataset.ttWhisperId);
     const target = (existing && liveName(existing) && hasAction(existing) ? existing : null) || historicalTarget(name);
-    if (!target) { if (missingName) showMissingName(missingName); sync(); return; }
+    if (!target) { if (missingName) showMissingName(missingName); sync(true); return; }
     // Carry the genuine click through to the original bound listener.
     target.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window,
       button: event.button, shiftKey: event.shiftKey, ctrlKey: event.ctrlKey, altKey: event.altKey, metaKey: event.metaKey }));
@@ -602,7 +648,7 @@ const TTNativeChatNames = (() => {
       if (siteUsers && siteChat) {
         restore();
         observeNativeDraft();
-        queueMicrotask(() => { bind(); sync(); });
+        queueMicrotask(() => { bind(); sync(true); });
       }
       return length;
     }

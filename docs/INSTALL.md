@@ -36,7 +36,7 @@
 5. Go to [tanktrouble.com](https://tanktrouble.com) and chat in any language!
 
 ### 🔄 Update (no re-download needed)
-Usually only `content.js` changes. Open [`content.js`](https://raw.githubusercontent.com/L-Shy-P/TankTrouble-Chat-Unblock/master/content.js) → Ctrl+A → Ctrl+C → paste into your local `content.js` → go to `chrome://extensions/` → click ↻ on the extension card. If the changelog mentions `bridge.js`, `popup.js`, or `popup.html`, update those too the same way.
+Usually only `content.js` changes. Open [`content.js`](https://raw.githubusercontent.com/L-Shy-P/TankTrouble-Better-Chat/master/content.js) → Ctrl+A → Ctrl+C → paste into your local `content.js` → go to `chrome://extensions/` → click ↻ on the extension card. If the changelog mentions `bridge.js`, `popup.js`, or `popup.html`, update those too the same way.
 
 ### ❓ FAQ
 
@@ -65,7 +65,7 @@ A: They need the extension too. Only extension users see decoded text; non-users
 A: Click it for details. Usually corrupted files or wrong path. Re-download and redo the install steps.
 
 **Q9: How do I report a bug?**
-A: 1) Open DevTools (any way: right-click the page → "Inspect"; or ⋮ → More tools → Developer tools; or press F12). 2) Go to Console tab. 3) Look for logs prefixed with `[TT]` or red errors. 4) Right-click → "Save as..." to export, or take a screenshot. 5) Open an issue at [GitHub Issues](https://github.com/L-Shy-P/TankTrouble-Chat-Unblock/issues) with the log + description.
+A: 1) Open DevTools (any way: right-click the page → "Inspect"; or ⋮ → More tools → Developer tools; or press F12). 2) Go to Console tab. 3) Look for logs prefixed with `[TT]` or red errors. 4) Right-click → "Save as..." to export, or take a screenshot. 5) Open an issue at [GitHub Issues](https://github.com/L-Shy-P/TankTrouble-Better-Chat/issues) with the log + description.
 
 ---
 
@@ -81,7 +81,7 @@ A: 1) Open DevTools (any way: right-click the page → "Inspect"; or ⋮ → Mor
 5. 去 [tanktrouble.com](https://tanktrouble.com) 即可用中文聊天
 
 ### 🔄 更新（无需重新下载）
-通常只有 `content.js` 会变动。打开 [`content.js`](https://raw.githubusercontent.com/L-Shy-P/TankTrouble-Chat-Unblock/master/content.js) → 全选复制 → 粘贴替换本地 `content.js` → 打开 `chrome://extensions/` → 点扩展卡片上的 ↻。如果更新日志提到 `bridge.js`、`popup.js` 或 `popup.html`，按同样方式更新。
+通常只有 `content.js` 会变动。打开 [`content.js`](https://raw.githubusercontent.com/L-Shy-P/TankTrouble-Better-Chat/master/content.js) → 全选复制 → 粘贴替换本地 `content.js` → 打开 `chrome://extensions/` → 点扩展卡片上的 ↻。如果更新日志提到 `bridge.js`、`popup.js` 或 `popup.html`，按同样方式更新。
 
 ### ❓ 常见问题
 
@@ -110,7 +110,7 @@ A: 1) Open DevTools (any way: right-click the page → "Inspect"; or ⋮ → Mor
 答：点击错误图标查看详情。通常是文件损坏或路径错误。重新下载仓库，按安装步骤重做。
 
 **Q9：怎么汇报问题？**
-答：1) 打开开发者工具（任选一种：右键页面点「检查」；或 ⋮ →「更多工具」→「开发者工具」；或按 F12）。2) 切到 Console（控制台）标签。3) 找带 `[TT]` 前缀的日志或红色错误。4) 右键 →「Save as...」导出日志，或截图。5) 去 [GitHub Issues](https://github.com/L-Shy-P/TankTrouble-Chat-Unblock/issues) 提交，附上日志和问题描述。
+答：1) 打开开发者工具（任选一种：右键页面点「检查」；或 ⋮ →「更多工具」→「开发者工具」；或按 F12）。2) 切到 Console（控制台）标签。3) 找带 `[TT]` 前缀的日志或红色错误。4) 右键 →「Save as...」导出日志，或截图。5) 去 [GitHub Issues](https://github.com/L-Shy-P/TankTrouble-Better-Chat/issues) 提交，附上日志和问题描述。
 
 ---
 
@@ -126,7 +126,7 @@ A: 1) Open DevTools (any way: right-click the page → "Inspect"; or ⋮ → Mor
 5. [tanktrouble.com](https://tanktrouble.com) で多言語チャット！
 
 ### 🔄 更新（再ダウンロード不要）
-通常は `content.js` のみ変更。[`content.js`](https://raw.githubusercontent.com/L-Shy-P/TankTrouble-Chat-Unblock/master/content.js) を開く → 全選択コピー → ローカルの `content.js` に上書き → `chrome://extensions/` → ↻ クリック。更新ログに `bridge.js`、`popup.js`、`popup.html` があれば同様に更新。
+通常は `content.js` のみ変更。[`content.js`](https://raw.githubusercontent.com/L-Shy-P/TankTrouble-Better-Chat/master/content.js) を開く → 全選択コピー → ローカルの `content.js` に上書き → `chrome://extensions/` → ↻ クリック。更新ログに `bridge.js`、`popup.js`、`popup.html` があれば同様に更新。
 
 ### ❓ よくある質問
 
@@ -155,7 +155,7 @@ A: 相手も拡張が必要。拡張ユーザーのみデコード表示、未�
 A: クリックして詳細確認。通常はファイル破損かパス違い。再ダウンロードして手順通りに再インストール。
 
 **Q9: バグを報告するには？**
-A: 1) DevTools を開く（いずれか：ページ右クリック→「検証」；または ⋮ →「その他のツール」→「デベロッパーツール」；または F12）。2) Console タブへ。3) `[TT]` プレフィックスのログまたは赤いエラーを探す。4) 右クリック →「Save as...」でエクスポート、またはスクリーンショット。5) [GitHub Issues](https://github.com/L-Shy-P/TankTrouble-Chat-Unblock/issues) でログ＋説明を投稿。
+A: 1) DevTools を開く（いずれか：ページ右クリック→「検証」；または ⋮ →「その他のツール」→「デベロッパーツール」；または F12）。2) Console タブへ。3) `[TT]` プレフィックスのログまたは赤いエラーを探す。4) 右クリック →「Save as...」でエクスポート、またはスクリーンショット。5) [GitHub Issues](https://github.com/L-Shy-P/TankTrouble-Better-Chat/issues) でログ＋説明を投稿。
 
 ---
 
@@ -171,7 +171,7 @@ A: 1) DevTools を開く（いずれか：ページ右クリック→「検証�
 5. [tanktrouble.com](https://tanktrouble.com)에서 다국어 채팅!
 
 ### 🔄 업데이트 (재다운로드 불필요)
-보통 `content.js`만 변경. [`content.js`](https://raw.githubusercontent.com/L-Shy-P/TankTrouble-Chat-Unblock/master/content.js) 열기 → 전체 복사 → 로컬 `content.js`에 붙여넣기 → `chrome://extensions/` → ↻ 클릭. 변경 로그에 `bridge.js`, `popup.js`, `popup.html`이 있으면 동일하게 업데이트.
+보통 `content.js`만 변경. [`content.js`](https://raw.githubusercontent.com/L-Shy-P/TankTrouble-Better-Chat/master/content.js) 열기 → 전체 복사 → 로컬 `content.js`에 붙여넣기 → `chrome://extensions/` → ↻ 클릭. 변경 로그에 `bridge.js`, `popup.js`, `popup.html`이 있으면 동일하게 업데이트.
 
 ### ❓ 자주 묻는 질문
 
@@ -200,7 +200,7 @@ A: 상대도 확장 필요. 확장 사용자만 디코딩, 미사용자는 원�
 A: 클릭해 상세 확인. 보통 파일 손상/경로 오류. 재다운로드 후 재설치.
 
 **Q9: 버그 신고는?**
-A: 1) DevTools 열기 (아무거나: 페이지 우클릭 → "검사"；또는 ⋮ →「더보기 도구」→「개발자 도구」；또는 F12). 2) Console 탭으로. 3) `[TT]` 접두 로그나 빨간 에러 찾기. 4) 우클릭 → "Save as..." 내보내기 또는 스크린샷. 5) [GitHub Issues](https://github.com/L-Shy-P/TankTrouble-Chat-Unblock/issues)에 로그+설명 제출.
+A: 1) DevTools 열기 (아무거나: 페이지 우클릭 → "검사"；또는 ⋮ →「더보기 도구」→「개발자 도구」；또는 F12). 2) Console 탭으로. 3) `[TT]` 접두 로그나 빨간 에러 찾기. 4) 우클릭 → "Save as..." 내보내기 또는 스크린샷. 5) [GitHub Issues](https://github.com/L-Shy-P/TankTrouble-Better-Chat/issues)에 로그+설명 제출.
 
 ---
 
@@ -216,7 +216,7 @@ A: 1) DevTools 열기 (아무거나: 페이지 우클릭 → "검사"；또는 �
 5. Откройте [tanktrouble.com](https://tanktrouble.com) и общайтесь!
 
 ### 🔄 Обновление (без перекачки)
-Обычно меняется только `content.js`. Откройте [`content.js`](https://raw.githubusercontent.com/L-Shy-P/TankTrouble-Chat-Unblock/master/content.js) → Ctrl+A → Ctrl+C → вставьте в локальный `content.js` → `chrome://extensions/` → ↻. Если в журнале упоминаются `bridge.js`, `popup.js`, `popup.html` — обновите их так же.
+Обычно меняется только `content.js`. Откройте [`content.js`](https://raw.githubusercontent.com/L-Shy-P/TankTrouble-Better-Chat/master/content.js) → Ctrl+A → Ctrl+C → вставьте в локальный `content.js` → `chrome://extensions/` → ↻. Если в журнале упоминаются `bridge.js`, `popup.js`, `popup.html` — обновите их так же.
 
 ### ❓ Частые вопросы
 
@@ -245,7 +245,7 @@ A: Им тоже нужно расширение. Только пользова�
 A: Кликните для деталей. Обычно файл повреждён или путь неверный. Скачайте заново и переустановите.
 
 **Q9: Как сообщить об ошибке?**
-A: 1) Откройте DevTools (любой способ: ПКМ по странице → "Посмотреть код"；или ⋮ → "Дополнительные инструменты" → "Инструменты разработчика"；или F12). 2) Вкладка Console. 3) Ищите логи с `[TT]` или красные ошибки. 4) ПКМ → "Save as..." экспорт или скриншот. 5) Откройте issue на [GitHub Issues](https://github.com/L-Shy-P/TankTrouble-Chat-Unblock/issues) с логом и описанием.
+A: 1) Откройте DevTools (любой способ: ПКМ по странице → "Посмотреть код"；или ⋮ → "Дополнительные инструменты" → "Инструменты разработчика"；или F12). 2) Вкладка Console. 3) Ищите логи с `[TT]` или красные ошибки. 4) ПКМ → "Save as..." экспорт или скриншот. 5) Откройте issue на [GitHub Issues](https://github.com/L-Shy-P/TankTrouble-Better-Chat/issues) с логом и описанием.
 
 ---
 
@@ -261,7 +261,7 @@ A: 1) Откройте DevTools (любой способ: ПКМ по стран
 5. افتح [tanktrouble.com](https://tanktrouble.com)!
 
 ### 🔄 التحديث (بدون إعادة تحميل)
-عادة يتغير `content.js` فقط. افتح [`content.js`](https://raw.githubusercontent.com/L-Shy-P/TankTrouble-Chat-Unblock/master/content.js) → نسخ الكل → الصق في `content.js` المحلي → `chrome://extensions/` → ↻.
+عادة يتغير `content.js` فقط. افتح [`content.js`](https://raw.githubusercontent.com/L-Shy-P/TankTrouble-Better-Chat/master/content.js) → نسخ الكل → الصق في `content.js` المحلي → `chrome://extensions/` → ↻.
 
 ### ❓ الأسئلة الشائعة
 
@@ -290,7 +290,7 @@ A: يحتاجون الإضافة أيضًا. فقط مستخدمو الإضاف�
 A: انقر للتفاصيل. عادة ملف تالف أو مسار خاطئ. أعد التحميل والتثبيت.
 
 **Q9: كيف أبلغ عن خطأ؟**
-A: 1) افتح DevTools (أي طريقة: نقر أيمن على الصفحة → "فحص"؛ أو ⋮ → "المزيد من الأدوات" → "أدوات المطور"؛ أو F12). 2) تبويب Console. 3) ابحث عن سجلات `[TT]` أو أخطاء حمراء. 4) زر أيمن → "Save as..." أو لقطة شاشة. 5) افتح issue في [GitHub Issues](https://github.com/L-Shy-P/TankTrouble-Chat-Unblock/issues) مع السجل والوصف.
+A: 1) افتح DevTools (أي طريقة: نقر أيمن على الصفحة → "فحص"؛ أو ⋮ → "المزيد من الأدوات" → "أدوات المطور"؛ أو F12). 2) تبويب Console. 3) ابحث عن سجلات `[TT]` أو أخطاء حمراء. 4) زر أيمن → "Save as..." أو لقطة شاشة. 5) افتح issue في [GitHub Issues](https://github.com/L-Shy-P/TankTrouble-Better-Chat/issues) مع السجل والوصف.
 
 ---
 
@@ -306,7 +306,7 @@ A: 1) افتح DevTools (أي طريقة: نقر أيمن على الصفحة �
 5. Allez sur [tanktrouble.com](https://tanktrouble.com) !
 
 ### 🔄 Mise à jour (sans retélécharger)
-Généralement seul `content.js` change. Ouvrez [`content.js`](https://raw.githubusercontent.com/L-Shy-P/TankTrouble-Chat-Unblock/master/content.js) → Ctrl+A → Ctrl+C → collez dans votre `content.js` local → `chrome://extensions/` → ↻.
+Généralement seul `content.js` change. Ouvrez [`content.js`](https://raw.githubusercontent.com/L-Shy-P/TankTrouble-Better-Chat/master/content.js) → Ctrl+A → Ctrl+C → collez dans votre `content.js` local → `chrome://extensions/` → ↻.
 
 ### ❓ FAQ
 
@@ -335,7 +335,7 @@ A: Ils ont aussi besoin de l'extension. Seuls les utilisateurs voient le texte d
 A: Cliquez pour les détails. Souvent fichiers corrompus ou mauvais chemin. Retéléchargez et réinstallez.
 
 **Q9: Comment signaler un bug ?**
-A: 1) Ouvrez DevTools (au choix : clic droit sur la page → "Inspecter" ; ou ⋮ → Plus d'outils → Outils de développement ; ou F12). 2) Onglet Console. 3) Cherchez les logs `[TT]` ou erreurs rouges. 4) Clic droit → "Save as..." ou capture d'écran. 5) Ouvrez un issue sur [GitHub Issues](https://github.com/L-Shy-P/TankTrouble-Chat-Unblock/issues) avec le log et la description.
+A: 1) Ouvrez DevTools (au choix : clic droit sur la page → "Inspecter" ; ou ⋮ → Plus d'outils → Outils de développement ; ou F12). 2) Onglet Console. 3) Cherchez les logs `[TT]` ou erreurs rouges. 4) Clic droit → "Save as..." ou capture d'écran. 5) Ouvrez un issue sur [GitHub Issues](https://github.com/L-Shy-P/TankTrouble-Better-Chat/issues) avec le log et la description.
 
 ---
 
@@ -351,7 +351,7 @@ A: 1) Ouvrez DevTools (au choix : clic droit sur la page → "Inspecter" ; ou �
 5. ¡Abre [tanktrouble.com](https://tanktrouble.com)!
 
 ### 🔄 Actualización (sin redescargar)
-Normalmente solo cambia `content.js`. Abre [`content.js`](https://raw.githubusercontent.com/L-Shy-P/TankTrouble-Chat-Unblock/master/content.js) → Ctrl+A → Ctrl+C → pega en tu `content.js` local → `chrome://extensions/` → ↻.
+Normalmente solo cambia `content.js`. Abre [`content.js`](https://raw.githubusercontent.com/L-Shy-P/TankTrouble-Better-Chat/master/content.js) → Ctrl+A → Ctrl+C → pega en tu `content.js` local → `chrome://extensions/` → ↻.
 
 ### ❓ Preguntas frecuentes
 
@@ -380,7 +380,7 @@ A: Necesitan la extensión también. Solo los usuarios ven el texto decodificado
 A: Haz clic para detalles. Suele ser archivo corrupto o ruta incorrecta. Redescarga y reinstala.
 
 **Q9: ¿Cómo reportar un bug?**
-A: 1) Abre DevTools (cualquiera: clic derecho en la página → "Inspeccionar" ; o ⋮ → Más herramientas → Herramientas para desarrolladores ; o F12). 2) Pestaña Console. 3) Busca logs `[TT]` o errores rojos. 4) Clic derecho → "Save as..." o captura de pantalla. 5) Abre un issue en [GitHub Issues](https://github.com/L-Shy-P/TankTrouble-Chat-Unblock/issues) con el log y la descripción.
+A: 1) Abre DevTools (cualquiera: clic derecho en la página → "Inspeccionar" ; o ⋮ → Más herramientas → Herramientas para desarrolladores ; o F12). 2) Pestaña Console. 3) Busca logs `[TT]` o errores rojos. 4) Clic derecho → "Save as..." o captura de pantalla. 5) Abre un issue en [GitHub Issues](https://github.com/L-Shy-P/TankTrouble-Better-Chat/issues) con el log y la descripción.
 
 ---
 
@@ -396,7 +396,7 @@ A: 1) Abre DevTools (cualquiera: clic derecho en la página → "Inspeccionar" ;
 5. [tanktrouble.com](https://tanktrouble.com) öffnen!
 
 ### 🔄 Aktualisierung (ohne Neudownload)
-Meistens ändert sich nur `content.js`. [`content.js`](https://raw.githubusercontent.com/L-Shy-P/TankTrouble-Chat-Unblock/master/content.js) öffnen → Ctrl+A → Ctrl+C → in lokale `content.js` einfügen → `chrome://extensions/` → ↻.
+Meistens ändert sich nur `content.js`. [`content.js`](https://raw.githubusercontent.com/L-Shy-P/TankTrouble-Better-Chat/master/content.js) öffnen → Ctrl+A → Ctrl+C → in lokale `content.js` einfügen → `chrome://extensions/` → ↻.
 
 ### ❓ Häufige Fragen
 
@@ -425,7 +425,7 @@ A: Sie brauchen die Erweiterung auch. Nur Nutzer sehen dekodierten Text; andere 
 A: Klicken für Details. Meist beschädigte Dateien oder falscher Pfad. Neu herunterladen und installieren.
 
 **Q9: Wie melde ich einen Bug?**
-A: 1) DevTools öffnen (eines von: Rechtsklick auf die Seite → "Untersuchen" ; oder ⋮ → Weitere Tools → Entwicklertools ; oder F12). 2) Console-Tab. 3) Suchen Sie nach `[TT]`-Logs oder roten Fehlern. 4) Rechtsklick → "Save as..." oder Screenshot. 5) Issue auf [GitHub Issues](https://github.com/L-Shy-P/TankTrouble-Chat-Unblock/issues) mit Log und Beschreibung öffnen.
+A: 1) DevTools öffnen (eines von: Rechtsklick auf die Seite → "Untersuchen" ; oder ⋮ → Weitere Tools → Entwicklertools ; oder F12). 2) Console-Tab. 3) Suchen Sie nach `[TT]`-Logs oder roten Fehlern. 4) Rechtsklick → "Save as..." oder Screenshot. 5) Issue auf [GitHub Issues](https://github.com/L-Shy-P/TankTrouble-Better-Chat/issues) mit Log und Beschreibung öffnen.
 
 ---
 
@@ -441,7 +441,7 @@ A: 1) DevTools öffnen (eines von: Rechtsklick auf die Seite → "Untersuchen" ;
 5. Abra [tanktrouble.com](https://tanktrouble.com)!
 
 ### 🔄 Atualização (sem baixar de novo)
-Geralmente só `content.js` muda. Abra [`content.js`](https://raw.githubusercontent.com/L-Shy-P/TankTrouble-Chat-Unblock/master/content.js) → Ctrl+A → Ctrl+C → cole no seu `content.js` local → `chrome://extensions/` → ↻.
+Geralmente só `content.js` muda. Abra [`content.js`](https://raw.githubusercontent.com/L-Shy-P/TankTrouble-Better-Chat/master/content.js) → Ctrl+A → Ctrl+C → cole no seu `content.js` local → `chrome://extensions/` → ↻.
 
 ### ❓ Perguntas frequentes
 
@@ -470,7 +470,7 @@ A: Eles também precisam da extensão. Só usuários veem texto decodificado; ou
 A: Clique para detalhes. Geralmente arquivo corrompido ou caminho errado. Baixe novamente e reinstale.
 
 **Q9: Como reportar um bug?**
-A: 1) Abra DevTools (qualquer um: botão direito na página → "Inspecionar" ; ou ⋮ → Mais ferramentas → Ferramentas de desenvolvedor ; ou F12). 2) Aba Console. 3) Procure logs `[TT]` ou erros vermelhos. 4) Botão direito → "Save as..." ou captura de tela. 5) Abra uma issue no [GitHub Issues](https://github.com/L-Shy-P/TankTrouble-Chat-Unblock/issues) com o log e a descrição.
+A: 1) Abra DevTools (qualquer um: botão direito na página → "Inspecionar" ; ou ⋮ → Mais ferramentas → Ferramentas de desenvolvedor ; ou F12). 2) Aba Console. 3) Procure logs `[TT]` ou erros vermelhos. 4) Botão direito → "Save as..." ou captura de tela. 5) Abra uma issue no [GitHub Issues](https://github.com/L-Shy-P/TankTrouble-Better-Chat/issues) com o log e a descrição.
 
 ---
 
@@ -486,7 +486,7 @@ A: 1) Abra DevTools (qualquer um: botão direito na página → "Inspecionar" ; 
 5. Truy cập [tanktrouble.com](https://tanktrouble.com) và chat bằng bất kỳ ngôn ngữ nào!
 
 ### 🔄 Cập nhật (không cần tải lại)
-Thông thường chỉ `content.js` thay đổi. Mở [`content.js`](https://raw.githubusercontent.com/L-Shy-P/TankTrouble-Chat-Unblock/master/content.js) → Ctrl+A → Ctrl+C → dán vào `content.js` cục bộ → vào `chrome://extensions/` → nhấp ↻ trên thẻ tiện ích. Nếu nhật ký thay đổi có nhắc `bridge.js`, `popup.js` hoặc `popup.html`, hãy cập nhật cả những tệp đó theo cùng cách.
+Thông thường chỉ `content.js` thay đổi. Mở [`content.js`](https://raw.githubusercontent.com/L-Shy-P/TankTrouble-Better-Chat/master/content.js) → Ctrl+A → Ctrl+C → dán vào `content.js` cục bộ → vào `chrome://extensions/` → nhấp ↻ trên thẻ tiện ích. Nếu nhật ký thay đổi có nhắc `bridge.js`, `popup.js` hoặc `popup.html`, hãy cập nhật cả những tệp đó theo cùng cách.
 
 ### ❓ Câu hỏi thường gặp
 
@@ -515,7 +515,7 @@ A: Họ cũng cần cài tiện ích. Chỉ người dùng tiện ích thấy v�
 A: Nhấp vào để xem chi tiết. Thường là tệp hỏng hoặc sai đường dẫn. Hãy tải lại và làm lại các bước cài đặt.
 
 **Q9: Làm sao báo lỗi?**
-A: 1) Mở DevTools (cách nào cũng được: nhấp chuột phải vào trang → "Inspect"; hoặc ⋮ → More tools → Developer tools; hoặc nhấn F12). 2) Vào tab Console. 3) Tìm các log bắt đầu bằng `[TT]` hoặc lỗi đỏ. 4) Nhấp chuột phải → "Save as..." để xuất, hoặc chụp màn hình. 5) Mở issue tại [GitHub Issues](https://github.com/L-Shy-P/TankTrouble-Chat-Unblock/issues) kèm log + mô tả.
+A: 1) Mở DevTools (cách nào cũng được: nhấp chuột phải vào trang → "Inspect"; hoặc ⋮ → More tools → Developer tools; hoặc nhấn F12). 2) Vào tab Console. 3) Tìm các log bắt đầu bằng `[TT]` hoặc lỗi đỏ. 4) Nhấp chuột phải → "Save as..." để xuất, hoặc chụp màn hình. 5) Mở issue tại [GitHub Issues](https://github.com/L-Shy-P/TankTrouble-Better-Chat/issues) kèm log + mô tả.
 
 ---
 
@@ -531,7 +531,7 @@ A: 1) Mở DevTools (cách nào cũng được: nhấp chuột phải vào trang
 5. [tanktrouble.com](https://tanktrouble.com) গিয়ে যেকোনো ভাষায় চ্যাট করুন!
 
 ### 🔄 আপডেট (নতুন ডাউনলোড ছাড়াই)
-সাধারণত শুধু `content.js` বদলায়। [`content.js`](https://raw.githubusercontent.com/L-Shy-P/TankTrouble-Chat-Unblock/master/content.js) খুলুন → Ctrl+A → Ctrl+C → লোকাল `content.js`-এ পেস্ট → `chrome://extensions/` → এক্সটেনশন কার্ডে ↻ ক্লিক। changelog-এ `bridge.js`, `popup.js` বা `popup.html` উল্লেখে থাকলে সেগুলোও একইভাবে আপডেট করুন।
+সাধারণত শুধু `content.js` বদলায়। [`content.js`](https://raw.githubusercontent.com/L-Shy-P/TankTrouble-Better-Chat/master/content.js) খুলুন → Ctrl+A → Ctrl+C → লোকাল `content.js`-এ পেস্ট → `chrome://extensions/` → এক্সটেনশন কার্ডে ↻ ক্লিক। changelog-এ `bridge.js`, `popup.js` বা `popup.html` উল্লেখে থাকলে সেগুলোও একইভাবে আপডেট করুন।
 
 ### ❓ সাধারণ জিজ্ঞাসা
 
@@ -560,7 +560,7 @@ A: তাদেরও এক্সটেনশন লাগবে। শুধ�
 A: ক্লিক করে বিবরণ দেখুন। সাধারণত ফাইল ক্ষতিগ্রস্ত বা ভুল পাথ। আবার ডাউনলোড করে ইনস্টল ধাপগুলো করুন।
 
 **Q9: বাগ কীভাবে রিপোর্ট করব?**
-A: 1) DevTools খুলুন (যেকোনো পথ: পেজে রাইট-ক্লিক → "Inspect"; বা ⋮ → More tools → Developer tools; বা F12)। 2) Console ট্যাবে যান। 3) `[TT]` দিয়ে শুরু লগ বা লাল এরর খুঁজুন। 4) রাইট-ক্লিক → "Save as..." দিয়ে এক্সপোর্ট, বা স্ক্রিনশট নিন। 5) [GitHub Issues](https://github.com/L-Shy-P/TankTrouble-Chat-Unblock/issues)-এ লগ + বিবরণসহ issue খুলুন।
+A: 1) DevTools খুলুন (যেকোনো পথ: পেজে রাইট-ক্লিক → "Inspect"; বা ⋮ → More tools → Developer tools; বা F12)। 2) Console ট্যাবে যান। 3) `[TT]` দিয়ে শুরু লগ বা লাল এরর খুঁজুন। 4) রাইট-ক্লিক → "Save as..." দিয়ে এক্সপোর্ট, বা স্ক্রিনশট নিন। 5) [GitHub Issues](https://github.com/L-Shy-P/TankTrouble-Better-Chat/issues)-এ লগ + বিবরণসহ issue খুলুন।
 
 ---
 

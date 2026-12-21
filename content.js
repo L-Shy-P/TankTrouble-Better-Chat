@@ -1,4 +1,4 @@
-// TankTrouble Better Chat — MAIN world (V4.1.0)
+// TankTrouble Better Chat — MAIN world (V4.1.1)
 (function () {
   "use strict";
 
@@ -12,7 +12,7 @@
     }
   }
 
-  var VERSION = "4.1.0";
+  var VERSION = "4.1.1";
   var V2_VER = " | v" + VERSION;
   var V2_SIG = V2_VER + " [Chat Unblocker]";
   var V1_SIG = " [Chat Unblocker]";
@@ -366,15 +366,14 @@
   // ---- 全局CSS：选中样式修复 + 文本换行修复 + 复制按钮样式 ----
   var style = document.createElement("style");
   style.textContent = [
-    ":root, :root[data-tt-theme='dark'] { --tt-c-sel-bg:#0ea5e9; --tt-c-sel-fg:#fff; --tt-c-accent:#38bdf8; --tt-c-accent-border:rgba(56,189,248,0.48); --tt-c-accent-glow:rgba(56,189,248,0.28); --tt-c-hl-bg:rgba(56,189,248,0.18); --tt-c-hl-prev:rgba(56,189,248,0.09); --tt-c-surf:#0f1623; --tt-c-surf-hover:#1c283d; --tt-c-btn-bg:linear-gradient(180deg,#1b2434 0%,#151d2b 100%); --tt-c-btn-hover:linear-gradient(180deg,#222e42 0%,#1a2436 100%); --tt-c-btn-pri:linear-gradient(180deg,rgba(56,189,248,0.22) 0%,rgba(14,165,233,0.12) 100%); --tt-c-btn-pri-hover:linear-gradient(180deg,rgba(56,189,248,0.30) 0%,rgba(14,165,233,0.18) 100%); --tt-c-btn-pri-fg:#bae6fd; --tt-c-border:rgba(148,163,184,0.22); --tt-c-text:#e6edf7; --tt-c-muted:#8d9fb8; --tt-c-tip-bg:rgba(15,22,35,0.96); --tt-c-tip-fg:#e6edf7; --tt-c-tip-border:rgba(56,189,248,0.32); --tt-c-menu-shadow:0 12px 28px rgba(0,0,0,0.48); }",
-    ":root[data-tt-theme='light'] { --tt-c-sel-bg:#2563eb; --tt-c-sel-fg:#fff; --tt-c-accent:#2563eb; --tt-c-accent-border:rgba(37,99,235,0.42); --tt-c-accent-glow:rgba(37,99,235,0.22); --tt-c-hl-bg:rgba(37,99,235,0.13); --tt-c-hl-prev:rgba(37,99,235,0.07); --tt-c-surf:#ffffff; --tt-c-surf-hover:#edf2fa; --tt-c-btn-bg:linear-gradient(180deg,#ffffff 0%,#f5f8fc 100%); --tt-c-btn-hover:linear-gradient(180deg,#ffffff 0%,#edf3fb 100%); --tt-c-btn-pri:linear-gradient(180deg,#eff6ff 0%,#e4efff 100%); --tt-c-btn-pri-hover:linear-gradient(180deg,#e5f0ff 0%,#d6e7ff 100%); --tt-c-btn-pri-fg:#1d4ed8; --tt-c-border:rgba(15,23,42,0.14); --tt-c-text:#0f172a; --tt-c-muted:#52647d; --tt-c-tip-bg:rgba(15,23,42,0.92); --tt-c-tip-fg:#ffffff; --tt-c-tip-border:rgba(255,255,255,0.14); --tt-c-menu-shadow:0 10px 24px rgba(15,23,42,0.15); }",
-    "[data-tt-chat-body], :is([data-tt-chat-body],.tt-chat-feed-stack) * { user-select: text !important; -webkit-user-select: text !important; }",
-    ":is([data-tt-chat-body],.tt-chat-feed-stack) :is(.username,[class*='messageUsername'],a), :is([data-tt-chat-body],.tt-chat-feed-stack) :is(.username,[class*='messageUsername'],a) * { -webkit-user-select: none !important; user-select: none !important; }",
+    ":root, :root[data-tt-theme='dark'] { --tt-c-sel-bg:#0ea5e9; --tt-c-sel-fg:#fff; --tt-c-accent:#38bdf8; --tt-c-accent-border:rgba(56,189,248,0.46); --tt-c-accent-glow:rgba(56,189,248,0.26); --tt-c-hl-bg:rgba(56,189,248,0.18); --tt-c-hl-prev:rgba(56,189,248,0.09); --tt-c-surf:#0f1623; --tt-c-surf-hover:#1c283d; --tt-c-btn-bg:linear-gradient(180deg,#1b2434 0%,#151d2b 100%); --tt-c-btn-hover:linear-gradient(180deg,#222e42 0%,#1a2436 100%); --tt-c-btn-pri:linear-gradient(180deg,rgba(56,189,248,0.20) 0%,rgba(14,165,233,0.11) 100%); --tt-c-btn-pri-hover:linear-gradient(180deg,rgba(56,189,248,0.28) 0%,rgba(14,165,233,0.17) 100%); --tt-c-btn-pri-fg:#a9d9f6; --tt-c-border:rgba(148,163,184,0.20); --tt-c-text:#c6d4e6; --tt-c-muted:#7f93ae; --tt-c-tip-bg:rgba(15,22,35,0.96); --tt-c-tip-fg:#d5e1f0; --tt-c-tip-border:rgba(56,189,248,0.30); --tt-c-menu-shadow:0 12px 28px rgba(0,0,0,0.48); }",
+    ":root[data-tt-theme='light'] { --tt-c-sel-bg:#2563eb; --tt-c-sel-fg:#fff; --tt-c-accent:#2563eb; --tt-c-accent-border:rgba(37,99,235,0.40); --tt-c-accent-glow:rgba(37,99,235,0.20); --tt-c-hl-bg:rgba(37,99,235,0.13); --tt-c-hl-prev:rgba(37,99,235,0.07); --tt-c-surf:#ffffff; --tt-c-surf-hover:#edf2fa; --tt-c-btn-bg:linear-gradient(180deg,#ffffff 0%,#f5f8fc 100%); --tt-c-btn-hover:linear-gradient(180deg,#ffffff 0%,#edf3fb 100%); --tt-c-btn-pri:linear-gradient(180deg,#eff6ff 0%,#e4efff 100%); --tt-c-btn-pri-hover:linear-gradient(180deg,#e5f0ff 0%,#d6e7ff 100%); --tt-c-btn-pri-fg:#1d4ed8; --tt-c-border:rgba(15,23,42,0.13); --tt-c-text:#273449; --tt-c-muted:#64748b; --tt-c-tip-bg:rgba(15,23,42,0.92); --tt-c-tip-fg:#f1f5f9; --tt-c-tip-border:rgba(255,255,255,0.14); --tt-c-menu-shadow:0 10px 24px rgba(15,23,42,0.15); }",
+    "[data-tt-chat-body] { overflow-x: hidden !important; overflow-wrap: break-word !important; }",
+    "#chat .chatMessage { user-select: text !important; -webkit-user-select: text !important; overflow-wrap: break-word !important; word-break: break-word !important; white-space: normal !important; max-width: 100% !important; }",
+    "#chat .messageContent, #chat .messageText, #chat .systemText, #chat text, #chat tspan { user-select: text !important; -webkit-user-select: text !important; }",
+    "#chat .username, #chat .chatMessage a, #chat text[class*='messageUsername'] { -webkit-user-select: none !important; user-select: none !important; }",
     "[data-tt-chat-body] a { cursor: pointer !important; }",
-    "[data-tt-chat-body] { overflow-x: hidden !important; word-wrap: break-word !important; overflow-wrap: break-word !important; }",
-    "[data-tt-chat-body] > div, [data-tt-chat-body] > p, [data-tt-chat-body] > td, [data-tt-chat-body] div > div, [data-tt-chat-body] td > div, [data-tt-chat-body] td > p { word-wrap: break-word !important; overflow-wrap: break-word !important; word-break: break-word !important; white-space: normal !important; max-width: 100% !important; }",
-    ":is([data-tt-chat-body],.tt-chat-feed-stack) *::selection { background: var(--tt-c-sel-bg) !important; color: var(--tt-c-sel-fg) !important; text-shadow: none !important; -webkit-text-stroke: 0px !important; -webkit-text-fill-color: var(--tt-c-sel-fg) !important; }",
-    "[data-tt-chat-body] *::-moz-selection { background: var(--tt-c-sel-bg) !important; color: var(--tt-c-sel-fg) !important; text-shadow: none !important; }",
+    "#chat .chatMessage::selection, #chat .messageText::selection, #chat .systemText::selection, #chat text::selection, #chat tspan::selection { background: var(--tt-c-sel-bg) !important; color: var(--tt-c-sel-fg) !important; text-shadow: none !important; -webkit-text-stroke: 0px !important; -webkit-text-fill-color: var(--tt-c-sel-fg) !important; }",
     ".tt-copy-icon { position:fixed;z-index:2147483001;opacity:0;pointer-events:none;width:24px;height:24px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:13px;line-height:1;border-radius:6px;cursor:pointer;user-select:none;-webkit-user-select:none;background:var(--tt-c-btn-bg);color:var(--tt-c-text);border:1px solid var(--tt-c-border);box-shadow:0 2px 6px rgba(0,0,0,0.20);transition: left 0.2s cubic-bezier(0.1,0.9,0.2,1.0), top 0.2s cubic-bezier(0.1,0.9,0.2,1.0), opacity 0.25s cubic-bezier(0.16,1,0.3,1), transform 0.16s ease, background 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease; }",
     ".tt-copy-icon::before { content:'';position:absolute;left:-8px;top:0;bottom:0;width:8px; }",
     ".tt-copy-icon:hover { background:var(--tt-c-btn-hover) !important; border-color:var(--tt-c-accent-border) !important; box-shadow:0 3px 10px var(--tt-c-accent-glow) !important; }",
@@ -606,6 +605,12 @@
   var _revBoundChat = null;
   var _revObs = null;
   var _revObsEvents = null;
+  var _revRowResizeObs = null;
+  var _revWatchedRows = [];
+  var _revOrderMap = new WeakMap();
+  var _revFollowBottom = true;
+  var _revLastScrollTop = 0;
+  var _revRebuildGuardUntil = 0;
   var _revStickUntil = 0;
   var _revStickRaf = 0;
   var _revStickChat = null;
@@ -617,33 +622,95 @@
     )) : [];
   }
 
-  function setChatRowOrder(rows) {
+  function setRowOrder(el, val) {
+    var s = String(val);
+    if (el.style.order !== s) el.style.order = s;
+  }
+
+  function setChatRowOrder(rows, body) {
+    var target = body || getChat();
     for (var i = 0; i < rows.length; i++) {
-      setChatStyle(rows[i], "--tt-message-order", String(rows.length - i));
+      setRowOrder(rows[i], rows.length - i);
+    }
+    if (target) _revOrderMap.set(target, { hi: rows.length, lo: 1 });
+  }
+
+  // O(1) incremental order assignment for new live messages (prepended) and newly
+  // appended cached history chunks so existing rows never mutate style or re-layout.
+  // Uses standard non-inherited `style.order` instead of a CSS custom property so
+  // `#chat` scroll-fade variable updates never clone StyleInheritedVariables across rows.
+  function assignIncrementalOrder(chat, rows, live, added) {
+    var ord = _revOrderMap.get(chat);
+    if (!ord) {
+      setChatRowOrder(rows, chat);
+      return;
+    }
+    if (added.length) {
+      var allAtHead = added.length <= live.length;
+      for (var a = 0; allAtHead && a < added.length; a++) {
+        if (live[a] !== added[a]) allAtHead = false;
+      }
+      if (!allAtHead) {
+        setChatRowOrder(rows, chat);
+        return;
+      }
+      for (var i = added.length - 1; i >= 0; i--) {
+        setRowOrder(added[i], ++ord.hi);
+      }
+    }
+    var cachedBox = chat.querySelector(":scope > .tt-cached-rows");
+    if (cachedBox && cachedBox.children.length) {
+      var kids = cachedBox.children;
+      var start = kids.length;
+      while (start > 0 && !kids[start - 1].style.order) start--;
+      for (var c = start; c < kids.length; c++) {
+        setRowOrder(kids[c], --ord.lo);
+      }
     }
   }
 
   function setChatMessageDirection(body, on) {
     var rows = getChatRows(body);
     if (on) {
-      setChatRowOrder(rows);
+      setChatRowOrder(rows, body);
+      _revFollowBottom = true;
     } else {
       stopStickChatBottom();
-      for (var i = 0; i < rows.length; i++) rows[i].style.removeProperty("--tt-message-order");
+      _revOrderMap.delete(body);
+      for (var i = 0; i < rows.length; i++) rows[i].style.order = "";
     }
-    if (body.clientHeight) body.scrollTop = on ? body.scrollHeight : 0;
+    if (body.clientHeight) {
+      var target = on ? Math.max(0, body.scrollHeight - body.clientHeight) : 0;
+      body.scrollTop = target;
+      _revLastScrollTop = target;
+    }
   }
 
-  function chatAtBottom(chat) {
-    return chat.scrollHeight - chat.scrollTop - chat.clientHeight < 60;
+  function chatAtBottom(chat, threshold) {
+    return chat.scrollHeight - chat.scrollTop - chat.clientHeight < (threshold == null ? 60 : threshold);
+  }
+
+  function snapChatBottom(chat) {
+    var target = chat || getChat();
+    if (!target || !target.clientHeight) return false;
+    var max = Math.max(0, target.scrollHeight - target.clientHeight);
+    if (max - target.scrollTop > 0.5) {
+      target.scrollTop = max;
+      _revLastScrollTop = max;
+      return true;
+    }
+    _revLastScrollTop = target.scrollTop;
+    return false;
   }
 
   function scrollChatBottom() {
     var chat = getChat();
-    if (chat) chat.scrollTop = chat.scrollHeight;
+    if (!chat) return;
+    if (chat.clientHeight) snapChatBottom(chat);
+    else chat.scrollTop = chat.scrollHeight;
   }
 
-  // Follow the latest row through the game's height animation, until the user scrolls.
+  // Follow the latest row through open/layout transitions without redundant writes.
   function stickChatBottom(ms) {
     var chat = getChat();
     if (!chat || !_reverseMode) return;
@@ -655,8 +722,11 @@
     if (_revStickRaf) return;
     function tick(now) {
       _revStickRaf = 0;
-      if (!_reverseMode || !chat.isConnected || getChat() !== chat || now >= _revStickUntil) return;
-      chat.scrollTop = chat.scrollHeight;
+      if (!_reverseMode || !_revFollowBottom || !chat.isConnected || getChat() !== chat || now >= _revStickUntil) return;
+      if (chat.clientHeight >= 8 && !chat.hasAttribute("data-tt-range-anchoring") &&
+          !chat.closest("#chat.tt-chat-stream-transient")) {
+        snapChatBottom(chat);
+      }
       _revStickRaf = requestAnimationFrame(tick);
     }
     _revStickRaf = requestAnimationFrame(tick);
@@ -672,7 +742,12 @@
   // Keep line wrapping stable while the game expands a new row from zero width.
   function pinEnterWidth(row) {
     row.classList.add("tt-msg-pin");
-    setTimeout(function () { row.classList.remove("tt-msg-pin"); }, 500);
+    setTimeout(function () {
+      row.classList.remove("tt-msg-pin");
+      if (_reverseMode && _revFollowBottom && _chatLayout && _chatLayout.scrollbarSoon) {
+        _chatLayout.scrollbarSoon();
+      }
+    }, 500);
   }
 
   // Keep the requested bubble position across native layout writes and chat remounts.
@@ -763,28 +838,34 @@
   function syncChatScrollbar(state) {
     var body = state.body, chat = state.chat, track = chat.querySelector(":scope > .scrollbar");
     if (!track) return;
+    var revealing = chat.hasAttribute("data-tt-chat-reveal");
     var layoutHeight = body.clientHeight, height = layoutHeight;
-    if (chat.hasAttribute("data-tt-chat-reveal")) {
+    if (revealing) {
       var reveal = parseFloat(getComputedStyle(chat).getPropertyValue("--tt-chat-range-track"));
       if (Number.isFinite(reveal)) height = Math.min(layoutHeight, Math.round(reveal));
     }
     var topInset = state.above ? layoutHeight - height : 0;
-    var max = body.scrollHeight - height;
+    var sh = body.scrollHeight, st = body.scrollTop;
+    var max = sh - height;
     var visible = isChatOpen(chat) && height >= 8 && max > 0 &&
       !chat.classList.contains("tt-chat-stream-transient");
     var phase = visible ? "visible" : "hidden";
     if (track.dataset.ttManagedScrollbar !== phase) track.dataset.ttManagedScrollbar = phase;
     if (!visible) return;
     var thumb = track.querySelector(".thumb");
-    var length = Math.min(height - 2, Math.max(12, 20 + 30 * height / body.scrollHeight));
-    setChatPixels(track, "--tt-track-x", body.offsetLeft - 12);
-    setChatPixels(track, "--tt-track-y", body.offsetTop + topInset);
+    var length = Math.round(Math.min(height - 2, Math.max(12, 20 + 30 * height / sh)) * 2) / 2;
+    var thumbY = Math.round(((height - length) * clampChatValue((st + topInset) / max, 0, 1)) * 2) / 2;
+    var trackX = body.offsetLeft - 12, trackY = body.offsetTop + topInset;
+    setChatPixels(track, "--tt-track-x", trackX);
+    setChatPixels(track, "--tt-track-y", trackY);
     setChatPixels(track, "--tt-track-height", height);
-    setChatPixels(track, "--tt-track-total", body.scrollHeight);
-    setChatPixels(track, "--tt-track-scroll", body.scrollTop);
+    if (revealing) {
+      setChatPixels(track, "--tt-track-total", sh);
+      setChatPixels(track, "--tt-track-scroll", st);
+    }
     if (thumb) {
       setChatPixels(thumb, "--tt-thumb-height", length);
-      setChatPixels(thumb, "--tt-thumb-y", (height - length) * clampChatValue((body.scrollTop + topInset) / max, 0, 1));
+      setChatPixels(thumb, "--tt-thumb-y", thumbY);
     }
   }
 
@@ -805,6 +886,39 @@
       return part.animate([{ clipPath: start }, { clipPath: "inset(0)" }],
         { duration: 160, easing: "ease-out" });
     });
+  }
+
+  function computeEffectiveIdleHeight(expandedLimit, preferredHeight, configuredHeight, refHeight) {
+    if (!Number.isFinite(configuredHeight)) return null;
+    if (configuredHeight <= 0 || expandedLimit <= 0) return 0;
+    var base = Number.isFinite(refHeight) && refHeight > 0 ? refHeight : preferredHeight;
+    if (base > 0 && expandedLimit < base) {
+      var scaled = Math.round(configuredHeight * expandedLimit / base);
+      if (configuredHeight < base && expandedLimit >= 2) {
+        return Math.min(expandedLimit - 1, Math.max(1, scaled));
+      }
+      return Math.min(expandedLimit, Math.max(1, scaled));
+    }
+    return Math.min(expandedLimit, Math.round(configuredHeight));
+  }
+
+  function syncEffectiveIdleHeight(state, expandedLimit, preferredHeight) {
+    var chat = state.chat;
+    if (chat.hasAttribute("data-tt-range-drag")) {
+      chat.style.removeProperty("--tt-stream-effective-height");
+      return;
+    }
+    var rawConfig = chat.dataset.ttStreamConfigHeight;
+    if (rawConfig === undefined) {
+      chat.style.removeProperty("--tt-stream-effective-height");
+      return;
+    }
+    var configured = Number(rawConfig);
+    var rawRef = chat.dataset.ttStreamRefHeight;
+    var ref = rawRef !== undefined ? Number(rawRef) : NaN;
+    var effective = computeEffectiveIdleHeight(expandedLimit, preferredHeight, configured, ref);
+    if (effective === null) chat.style.removeProperty("--tt-stream-effective-height");
+    else setChatPixels(chat, "--tt-stream-effective-height", effective);
   }
 
   function renderChatLayout(state, dragAnchor) {
@@ -871,6 +985,7 @@
     var feedBelow = hideComposer ? formY : formY + formHeight + gap;
     setChatPixels(chat, "--tt-chat-height-limit", height);
     setChatPixels(chat, "--tt-chat-available-height", Math.max(0, available));
+    syncEffectiveIdleHeight(state, height, preferred.height);
     setChatPixels(chat, "--tt-chat-panel-x", panelOffset);
     setChatPixels(chat, "--tt-chat-form-y", formY - y);
     setChatPixels(chat, "--tt-chat-list-y", listOffset);
@@ -939,6 +1054,7 @@
         if (handle) {
           body.dispatchEvent(new Event("tt-chat-range-will-change"));
           chat.setAttribute("data-tt-range-drag", "");
+          if (idleHandle) chat.style.removeProperty("--tt-stream-effective-height");
         }
       }
       moved = true;
@@ -965,13 +1081,18 @@
     function finish(e) {
       if (e.pointerId !== event.pointerId) return;
       stopChatGesture(state);
-      if (handle && moved) renderChatLayout(state);
       if (moved && e.type === "pointerup") {
         // The isolated script reads this after a real pointer gesture ends.
-        if (idleHandle) chat.dataset.ttChatStreamHeight = JSON.stringify(idleHeight);
-        else if (handle) chat.dataset.ttChatSize = JSON.stringify(state.panelSize);
+        if (idleHandle) {
+          var refLimit = Math.max(1, Math.round(limit));
+          chat.dataset.ttChatStreamRef = String(refLimit);
+          chat.dataset.ttStreamRefHeight = String(refLimit);
+          chat.dataset.ttStreamConfigHeight = String(idleHeight);
+          chat.dataset.ttChatStreamHeight = JSON.stringify(idleHeight);
+        } else if (handle) chat.dataset.ttChatSize = JSON.stringify(state.panelSize);
         else chat.dataset.ttChatPosition = JSON.stringify(state.position);
       }
+      if (handle && moved) renderChatLayout(state);
     }
 
     window.addEventListener("pointermove", move, options);
@@ -1007,6 +1128,7 @@
     var previous = _chatLayout;
     if (previous) {
       stopChatGesture(previous);
+      previous.restoreScrollFade?.();
       previous.events.abort();
       previous.classes.disconnect();
       previous.sizes.disconnect();
@@ -1019,6 +1141,7 @@
     var initial = chat.getBoundingClientRect();
     var state = {
       chat: chat, body: body, form: form, events: new AbortController(), reveals: [],
+      fadeTop: "0px", fadeBottom: "0px",
       anchor: previous ? previous.anchor : { x: initial.left, y: initial.top },
       position: previous?.position || _savedChatPosition,
       reversePlaced: previous && previous.reversePlaced,
@@ -1026,6 +1149,61 @@
       userResized: previous && previous.userResized
     };
     _chatLayout = state;
+    // Intercept TankTrouble's scroll-fade custom property writes on #chat so they
+    // are clamped to the 0..40px fade range and applied directly to .body and any
+    // visible whistle icons (which match @property inherits:false without forcing
+    // style recalculation across hundreds of .chatMessage rows).
+    (function hookScrollFade() {
+      var chatStyle = chat.style;
+      var origSetProp = chatStyle.setProperty.bind(chatStyle);
+      var whistles = chat.getElementsByClassName("whistle");
+      var reported = chat.getElementsByClassName("reportedWhistle");
+      function applyFadeTarget(prop, val) {
+        if (body.style.getPropertyValue(prop) !== val) body.style.setProperty(prop, val);
+        for (var i = 0; i < whistles.length; i++) {
+          if (whistles[i].style.getPropertyValue(prop) !== val) whistles[i].style.setProperty(prop, val);
+        }
+        for (var j = 0; j < reported.length; j++) {
+          var img = reported[j].firstElementChild;
+          if (img && img.tagName === "IMG" && img.style.getPropertyValue(prop) !== val) img.style.setProperty(prop, val);
+        }
+      }
+      function syncFadeVal(prop, raw, priority) {
+        var n = parseFloat(raw);
+        var val = raw;
+        if (Number.isFinite(n)) {
+          if (prop === "--chat-scroll-bottom" && _reverseMode && _revFollowBottom &&
+              !body.hasAttribute("data-tt-range-anchoring") && body.clientHeight >= 8) {
+            n = 0;
+          }
+          val = (n <= 0.5 ? 0 : Math.min(40, Math.round(n))) + "px";
+        }
+        var cur = prop === "--chat-scroll-top" ? state.fadeTop : state.fadeBottom;
+        if (cur === val && body.style.getPropertyValue(prop) === val) return;
+        if (prop === "--chat-scroll-top") state.fadeTop = val;
+        else state.fadeBottom = val;
+        if (chatStyle.getPropertyValue(prop) !== val) origSetProp(prop, val, priority);
+        applyFadeTarget(prop, val);
+      }
+      state.syncWhistleFade = function () {
+        applyFadeTarget("--chat-scroll-top", state.fadeTop);
+        applyFadeTarget("--chat-scroll-bottom", state.fadeBottom);
+      };
+      var initTop = chatStyle.getPropertyValue("--chat-scroll-top") || "0px";
+      var initBot = chatStyle.getPropertyValue("--chat-scroll-bottom") || "0px";
+      syncFadeVal("--chat-scroll-top", initTop);
+      syncFadeVal("--chat-scroll-bottom", initBot);
+      chatStyle.setProperty = function (prop, val, priority) {
+        if (prop === "--chat-scroll-top" || prop === "--chat-scroll-bottom") {
+          syncFadeVal(prop, val, priority);
+          return;
+        }
+        return origSetProp(prop, val, priority);
+      };
+      state.restoreScrollFade = function () {
+        if (chatStyle.setProperty !== origSetProp) delete chatStyle.setProperty;
+      };
+    })();
     var size = previous?.panelSize || _savedChatSize;
     if (size) setChatPanelSize(state, size);
     var signal = state.events.signal;
@@ -1033,16 +1211,33 @@
     var open = isChatOpen(chat);
     function render() {
       renderChatLayout(state);
-      if (reading) syncReading();
+      if (reading) {
+        syncReading();
+      } else if (_reverseMode && _revFollowBottom && isChatOpen(chat) &&
+          !body.hasAttribute("data-tt-range-anchoring") &&
+          !body.hasAttribute("data-tt-history-adjust") &&
+          !chat.classList.contains("tt-chat-stream-transient") &&
+          body.clientHeight >= 8) {
+        snapChatBottom(body);
+      }
       syncChatScrollbar(state);
     }
     function scrollbarSoon() {
       if (state.scrollFrame || readingFrame || revealFrame) return;
       state.scrollFrame = requestAnimationFrame(function () {
         state.scrollFrame = 0;
-        if (!signal.aborted) syncChatScrollbar(state);
+        if (signal.aborted) return;
+        if (_reverseMode && _revFollowBottom && isChatOpen(chat) && !reading &&
+            !body.hasAttribute("data-tt-range-anchoring") &&
+            !body.hasAttribute("data-tt-history-adjust") &&
+            !chat.classList.contains("tt-chat-stream-transient") &&
+            body.clientHeight >= 8) {
+          snapChatBottom(body);
+        }
+        syncChatScrollbar(state);
       });
     }
+    state.scrollbarSoon = scrollbarSoon;
     state.scrollChanges = new MutationObserver(scrollbarSoon);
     state.scrollChanges.observe(body, { childList: true, subtree: true, attributes: true,
       attributeFilter: ["data-tt-filtered", "style", "class"] });
@@ -1077,7 +1272,10 @@
     bindBubbles();
 
     state.classes = new MutationObserver(function (changes) {
-      if (changes.some(function (change) { return change.type === "childList"; })) bindBubbles();
+      if (changes.some(function (change) { return change.type === "childList"; })) {
+        bindBubbles();
+        state.syncWhistleFade?.();
+      }
       var nowOpen = isChatOpen(chat);
       if (nowOpen !== open) {
         open = nowOpen;
@@ -1085,6 +1283,8 @@
         state.reveals.forEach(function (animation) { animation.cancel(); });
         state.reveals = [];
         if (_reverseMode && open) {
+          _revFollowBottom = true;
+          _revRebuildGuardUntil = performance.now() + 450;
           scrollChatBottom();
           stickChatBottom(600);
         } else if (!open) {
@@ -1095,7 +1295,7 @@
       }
       render();
     });
-    state.classes.observe(chat, { childList: true, attributes: true, attributeFilter: ["class"] });
+    state.classes.observe(chat, { childList: true, attributes: true, attributeFilter: ["class", "data-tt-stream-config-height", "data-tt-stream-ref-height"] });
 
     // Native round/layout transitions may rebuild the chat as well as writing its inline offsets.
     // Restore the anchor as soon as a replacement appears under the same parent.
@@ -1126,7 +1326,9 @@
       syncChatScrollbar(state);
       if (shouldStick && performance.now() >= readingUntil) {
         stopReading();
-        stickChatBottom(240);
+        _revFollowBottom = true;
+        snapChatBottom(body);
+        scrollbarSoon();
       }
     }
     body.addEventListener("tt-chat-range-reveal", function (event) {
@@ -1134,7 +1336,9 @@
           window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
       var info = event.detail;
       var expanded = parseFloat(chat.style.getPropertyValue("--tt-chat-height-limit")) || 0;
-      var target = info.temporary ? 0 : info.idle ? Math.min(expanded, info.height ?? expanded / 2) : expanded;
+      var preferredHeight = getChatPreferredSize(body).height;
+      var scaledIdle = computeEffectiveIdleHeight(expanded, preferredHeight, info.height, info.refHeight);
+      var target = info.temporary ? 0 : info.idle ? (scaledIdle ?? expanded / 2) : expanded;
       var current = parseFloat(getComputedStyle(chat).getPropertyValue("--tt-chat-range-track")) || 0;
       if (Math.abs(current - target) < 1) {
         if (chat.hasAttribute("data-tt-chat-reveal")) finishReveal();
@@ -1171,14 +1375,18 @@
       } else {
         var shouldStick = reading.pinBottom && _reverseMode && isChatOpen(chat);
         stopReading();
-        if (shouldStick) stickChatBottom(240);
+        if (shouldStick) {
+          _revFollowBottom = true;
+          snapChatBottom(body);
+          scrollbarSoon();
+        }
       }
     }
     body.addEventListener("tt-chat-range-will-change", function () {
       if (!isChatOpen(chat)) return;
       var distance = Math.max(0, body.scrollHeight - body.clientHeight - body.scrollTop);
       var fromBottom = state.above;
-      var wasSticking = !!_revStickRaf || (fromBottom && distance < 6);
+      var wasSticking = !!_revStickRaf || (fromBottom && (_revFollowBottom || distance < 60));
       if (!reading || reading.fromBottom !== fromBottom) {
         reading = { fromBottom: fromBottom, offset: fromBottom ? (wasSticking ? 0 : distance) : body.scrollTop, pinBottom: fromBottom && wasSticking };
       } else if (wasSticking) {
@@ -1194,6 +1402,7 @@
       if (!reading || !reading.fromBottom) return;
       reading.offset = 0;
       reading.pinBottom = true;
+      _revFollowBottom = true;
       readingUntil = Math.max(readingUntil, performance.now() + 420);
       syncReading();
     }, { signal: signal });
@@ -1203,6 +1412,7 @@
       if (event.target.closest(".scrollbar")) {
         stopReading();
         stopStickChatBottom();
+        _revFollowBottom = false;
       }
       startChatGesture(state, event);
     }, options);
@@ -1221,6 +1431,15 @@
       window.visualViewport.addEventListener("resize", render, { signal: signal });
       window.visualViewport.addEventListener("scroll", render, { signal: signal });
     }
+    function watchDisplayScale() {
+      if (signal.aborted || typeof window.matchMedia !== "function") return;
+      window.matchMedia("(resolution: " + (window.devicePixelRatio || 1) + "dppx)").addEventListener("change", function () {
+        if (signal.aborted) return;
+        render();
+        watchDisplayScale();
+      }, { once: true, signal: signal });
+    }
+    watchDisplayScale();
 
     chat.classList.add("tt-chat-viewport");
     if (_reverseMode) {
@@ -1253,13 +1472,37 @@
       _revObs.disconnect();
       _revObsEvents.abort();
     }
+    if (_revRowResizeObs) {
+      _revRowResizeObs.disconnect();
+      _revRowResizeObs = null;
+      _revWatchedRows = [];
+    }
     _revBoundChat = chat;
     _revObsEvents = new AbortController();
     var signal = _revObsEvents.signal;
 
+    if (window.ResizeObserver) {
+      _revRowResizeObs = new ResizeObserver(function () {
+        if (_reverseMode && _revFollowBottom && _chatLayout && _chatLayout.body === chat && _chatLayout.scrollbarSoon) {
+          _chatLayout.scrollbarSoon();
+        }
+      });
+    }
+    function watchRecentRow(row) {
+      if (!_revRowResizeObs || !row || !row.isConnected) return;
+      if (_revWatchedRows.indexOf(row) !== -1) return;
+      _revRowResizeObs.observe(row);
+      _revWatchedRows.push(row);
+      while (_revWatchedRows.length > 4) {
+        var old = _revWatchedRows.shift();
+        try { _revRowResizeObs.unobserve(old); } catch (e) {}
+      }
+    }
+
     var initialRows = getChatRows(chat);
     var previousRows = new Set(initialRows);
-    var wasAtBottom = chatAtBottom(chat);
+    _revFollowBottom = !chat.clientHeight || chatAtBottom(chat);
+    _revLastScrollTop = chat.scrollTop;
     _revObs = new MutationObserver(function (changes) {
       if (!chat.isConnected || !changes.some(function (change) {
         return change.target === chat || (change.target.parentElement === chat && change.target.classList.contains("tt-cached-rows"));
@@ -1271,28 +1514,68 @@
       previousRows = new Set(rows);
 
       if (_reverseMode) {
-        var followLatest = wasAtBottom || chatAtBottom(chat);
-        setChatRowOrder(rows);
+        var followLatest = _revFollowBottom || (chat.clientHeight >= 8 && chatAtBottom(chat));
+        if (rebuilt) {
+          _revRebuildGuardUntil = performance.now() + 200;
+          setChatRowOrder(rows, chat);
+        } else {
+          assignIncrementalOrder(chat, rows, live, added);
+        }
         if (rebuilt || (followLatest && added.length)) {
+          _revFollowBottom = true;
           if (chat.hasAttribute("data-tt-range-anchoring")) {
             chat.dispatchEvent(new Event("tt-chat-anchor-bottom"));
-          } else {
-            scrollChatBottom();
-            stickChatBottom(rebuilt ? 260 : 420);
+          } else if (_chatLayout && _chatLayout.body === chat && _chatLayout.scrollbarSoon) {
+            _chatLayout.scrollbarSoon();
+          } else if (chat.clientHeight >= 8 && !chat.closest("#chat.tt-chat-stream-transient")) {
+            snapChatBottom(chat);
+          }
+        } else if (_revFollowBottom && _chatLayout && _chatLayout.body === chat && _chatLayout.scrollbarSoon) {
+          _chatLayout.scrollbarSoon();
+        }
+        if (!rebuilt) {
+          for (var i = 0; i < added.length; i++) {
+            pinEnterWidth(added[i]);
+            watchRecentRow(added[i]);
           }
         }
-        if (!rebuilt) added.forEach(pinEnterWidth);
       }
     });
     _revObs.observe(chat, { childList: true, subtree: true });
-    chat.addEventListener("scroll", function () { wasAtBottom = chatAtBottom(chat); }, { signal: signal });
-    chat.addEventListener("wheel", stopStickChatBottom, { passive: true, signal: signal });
+    chat.addEventListener("scroll", function () {
+      if (!chat.clientHeight || chat.hasAttribute("data-tt-range-anchoring") ||
+          chat.hasAttribute("data-tt-history-adjust") || chat.closest("#chat.tt-chat-stream-transient")) return;
+      var max = Math.max(0, chat.scrollHeight - chat.clientHeight);
+      var cur = chat.scrollTop;
+      var gap = max - cur;
+      if (gap <= 2) {
+        _revFollowBottom = true;
+      } else if (cur < _revLastScrollTop - 2) {
+        if (performance.now() >= _revRebuildGuardUntil) _revFollowBottom = false;
+      } else if (cur > _revLastScrollTop + 2 && gap < 28) {
+        _revFollowBottom = true;
+      }
+      _revLastScrollTop = cur;
+    }, { passive: true, signal: signal });
+    chat.addEventListener("wheel", function (e) {
+      stopStickChatBottom();
+      if (e.deltaY < 0) _revFollowBottom = false;
+      else if (e.deltaY > 0 && chat.clientHeight >= 8 && chatAtBottom(chat, 32)) _revFollowBottom = true;
+    }, { passive: true, signal: signal });
     chat.addEventListener("touchstart", stopStickChatBottom, { passive: true, signal: signal });
-    chat.addEventListener("mousedown", stopStickChatBottom, { capture: true, signal: signal });
+    chat.addEventListener("keydown", function (e) {
+      if (e.key === "PageUp" || e.key === "Home" || e.key === "ArrowUp") {
+        stopStickChatBottom();
+        _revFollowBottom = false;
+      } else if (e.key === "End") {
+        _revFollowBottom = true;
+      }
+    }, { passive: true, signal: signal });
     chat.addEventListener("tt-chat-filter-change", function () {
       updateStatusBar();
-      updateCheckedPositions();
-      scheduleHoverCheck();
+      if (_checkedEls.length > 0 || (_iconEl && _iconEl.style.opacity !== "0") || isPointNearChat(_lastMouseX, _lastMouseY, 60)) {
+        updateCheckedPositions();
+      }
     }, { signal: signal });
   }
 
@@ -1609,14 +1892,20 @@
   var _scrollBound = null;    // 已绑定 scroll 同步的消息列表滚动容器
   var _chatScrollRAF = false; // 滚动同步的 rAF 合并标志（每帧最多一次定位）
 
-  // 滚动容器滚动：rAF 合并后立即同步圆圈位置（与消息完全同步，替代 100ms 轮询的延迟）
+  // 滚动容器滚动：仅在存在可见浮层或鼠标靠近聊天区时调度同步，避免游戏中每次新消息滚底触发全量重排
   function onChatScroll() {
     if (_chatScrollRAF) return;
+    if (_checkedEls.length === 0 &&
+        (!_iconEl || _iconEl.style.opacity === "0") &&
+        (!_checkEl || !_checkEl.classList.contains("show")) &&
+        (!_menuEl || _menuEl.style.opacity === "0") &&
+        !isPointNearChat(_lastMouseX, _lastMouseY, 60)) {
+      return;
+    }
     _chatScrollRAF = true;
     requestAnimationFrame(function () {
       _chatScrollRAF = false;
       updateCheckedPositions();
-      scheduleHoverCheck();
     });
   }
 
@@ -1744,7 +2033,7 @@
     if (!_scrollBound) {
       var sc = getScrollContainer();
       if (sc) {
-        sc.addEventListener("scroll", onChatScroll);
+        sc.addEventListener("scroll", onChatScroll, { passive: true });
         _scrollBound = sc;
       }
     }
@@ -2753,9 +3042,23 @@
     return false;
   }
 
+  // O(1) 粗包围盒判定：鼠标远离聊天区时直接跳过 elementFromPoint 与全量行遍历
+  function isPointNearChat(x, y, padLeft) {
+    padLeft = padLeft == null ? 60 : padLeft;
+    var chat = getChat();
+    if (!chat) return false;
+    var transient = chat.closest("#chat.tt-chat-stream-transient");
+    var box = transient ? transient.querySelector(".tt-chat-feed-stack") : chat;
+    if (!box) return false;
+    var cr = box.getBoundingClientRect();
+    if (cr.width <= 0 || cr.height <= 0) return false;
+    return x >= cr.left - padLeft && x <= cr.right + 16 && y >= cr.top - 16 && y <= cr.bottom + 16;
+  }
+
   // 消息区域命中：鼠标坐标是否落在某消息行的范围内（向左扩展 padLeft 覆盖按钮组虚拟区域）
   function getRowAtPoint(x, y, padLeft) {
     padLeft = padLeft || 0;
+    if (!isPointNearChat(x, y, padLeft)) return null;
     var rows = getAllMessageRows();
     for (var i = 0; i < rows.length; i++) {
       var r = rows[i];
@@ -2833,6 +3136,11 @@
 
     // 坐标推导目标状态
     var x = _lastMouseX, y = _lastMouseY;
+    var hasActiveHover = !!(_currentRow || _previewActive ||
+      (_iconEl && _iconEl.style.opacity !== "0") ||
+      (_checkEl && _checkEl.classList.contains("show")) ||
+      (_menuEl && _menuEl.style.opacity !== "0"));
+    if (!hasActiveHover && !isPointNearChat(x, y, 60) && !inFloatZone(x, y)) return;
     var hit = null;
     try { hit = document.elementFromPoint(x, y); } catch (ex) {}
     var direct = hit?.closest(".chatMessage");

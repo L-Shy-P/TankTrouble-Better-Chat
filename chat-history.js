@@ -30,6 +30,7 @@
     detached = true;
     enabled = false;
     clearTimeout(timer);
+    clearTimeout(binding?.captureTimer);
     clearInterval(bindTimer);
     binding?.observer.disconnect();
     binding?.viewport.disconnect();
@@ -54,7 +55,7 @@
     } catch (error) { console.warn("[TT] Could not migrate chat history", error.message); }
   }
 
-  function scheduleWrite(delay = 280) {
+  function scheduleWrite(delay = 200) {
     if (timer || writing || !pending.length || !enabled) return;
     timer = setTimeout(async () => {
       timer = null;
@@ -73,7 +74,7 @@
           }
         }
       } catch (error) { if (!stopIfDetached(error)) console.warn("[TT] Could not save chat history", error.message); }
-      finally { writing = false; scheduleWrite(saved ? 280 : 3000); }
+      finally { writing = false; scheduleWrite(saved ? 200 : 3000); }
     }, delay);
   }
 
@@ -91,8 +92,24 @@
     pending.push(record);
   }
 
-  function capture(state, changed = new Set()) {
+  function capture(state, changed = new Set(), topLevel = true) {
     if (!enabled || !state.reconciled) return;
+    if (!topLevel) {
+      let dirty = false;
+      for (const row of changed) {
+        if (!row.isConnected || row.parentElement !== state.body) continue;
+        const prior = state.rowRecords.get(row);
+        if (!prior) continue;
+        const message = records.fromRow(row);
+        if (identitySignature(message) !== identitySignature(prior)) {
+          state.seen.set(row, records.fingerprint(message));
+          queueRecord(state, row, message, prior);
+          dirty = true;
+        }
+      }
+      if (dirty) scheduleWrite();
+      return;
+    }
     const rows = [...state.body.querySelectorAll(":scope > .chatMessage")];
     const rebuild = rows.length && state.previous.length && rows.every(row => !state.seen.has(row));
     const previousCounts = new Map();
@@ -128,6 +145,23 @@
     scheduleWrite();
   }
 
+  function flushCapture(state) {
+    if (!state) return;
+    clearTimeout(state.captureTimer);
+    state.captureTimer = null;
+    if (!state.pendingTop && !state.pendingChanged.size) return;
+    const top = state.pendingTop;
+    const changed = new Set(state.pendingChanged);
+    state.pendingTop = false;
+    state.pendingChanged.clear();
+    capture(state, changed, top);
+  }
+
+  function scheduleCapture(state) {
+    if (state.captureTimer) return;
+    state.captureTimer = setTimeout(() => flushCapture(state), 60);
+  }
+
   async function load(state) {
     if (!enabled || state.loading || !state.more || !state.body.isConnected) return;
     state.loading = true;
@@ -161,12 +195,14 @@
       const body = state.body;
       const prevTop = body.scrollTop, prevHeight = body.scrollHeight;
       const reversed = body.closest("#chat").classList.contains("tt-reverse-layout");
-      const wasAtLatest = state.first && reversed && prevHeight - body.clientHeight - prevTop < 60;
+      const wasAtLatest = reversed && (state.first || prevHeight <= body.clientHeight + 2) &&
+        prevHeight - body.clientHeight - prevTop < 60;
       state.first = false;
       const list = state.list || document.createElement("div");
       list.className = "tt-cached-rows";
       const fragment = document.createDocumentFragment();
       for (const row of page.rows) fragment.append(records.create(row));
+      if (reversed) body.setAttribute("data-tt-history-adjust", "");
       list.append(fragment);
       if (!list.isConnected) body.append(list);
       state.list = list;
@@ -175,6 +211,7 @@
         if (state === binding && body.isConnected) {
           body.scrollTop = wasAtLatest ? body.scrollHeight : prevTop + body.scrollHeight - prevHeight;
         }
+        requestAnimationFrame(() => body.removeAttribute("data-tt-history-adjust"));
       });
     } catch (error) { if (!stopIfDetached(error)) console.warn("[TT] Could not load chat history", error.message); }
     finally {
@@ -214,11 +251,12 @@
     const body = document.querySelector(markedBody);
     if (!body || binding?.body === body) return;
     if (binding) {
+      clearTimeout(binding.captureTimer);
       binding.observer.disconnect();
       binding.events.abort();
       binding.viewport.disconnect();
     }
-    const state = { body, seen: new WeakMap(), rowRecords: new WeakMap(), previous: [], events: new AbortController() };
+    const state = { body, seen: new WeakMap(), rowRecords: new WeakMap(), previous: [], pendingTop: false, pendingChanged: new Set(), captureTimer: null, events: new AbortController() };
     binding = state;
     state.viewport = new ResizeObserver(() => fillScrollport(state));
     state.viewport.observe(body);
@@ -226,17 +264,19 @@
     reset(state);
     const styleTarget = records.username + ', .messageText, .systemText, [class*="messageText" i], text, tspan';
     state.observer = new MutationObserver(mutations => {
-      const changed = new Set();
-      let topLevel = false;
+      let any = false;
       for (const mutation of mutations) {
-        if (mutation.target === body) { topLevel = true; continue; }
+        if (mutation.target === body) { state.pendingTop = true; any = true; continue; }
         const element = mutation.target.nodeType === 1 ? mutation.target : mutation.target.parentElement;
         const row = element?.closest(".chatMessage");
         if (row?.parentElement === body && !row.hasAttribute("data-tt-cached") && (element.closest(styleTarget) ||
             [...mutation.addedNodes, ...mutation.removedNodes].some(node => node.nodeType === 1 &&
-              (node.matches(styleTarget) || node.querySelector(styleTarget))))) changed.add(row);
+              (node.matches(styleTarget) || node.querySelector(styleTarget))))) {
+          state.pendingChanged.add(row);
+          any = true;
+        }
       }
-      if (topLevel || changed.size) capture(state, changed);
+      if (any) scheduleCapture(state);
       if (state.list && !state.list.isConnected) {
         reset(state);
         load(state);
@@ -276,7 +316,9 @@
   // Hand pending snapshots to the extension worker on ordinary reload / navigation
   // instead of waiting for the debounce timer in a document that is going away.
   window.addEventListener("pagehide", () => {
-    if (!enabled || detached || !pending.length) return;
+    if (!enabled || detached) return;
+    flushCapture(binding);
+    if (!pending.length) return;
     for (let i = 0; i < pending.length; i += 200) {
       void send("add", { rows: pending.slice(i, i + 200) }).catch(stopIfDetached);
     }

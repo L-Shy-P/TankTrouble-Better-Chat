@@ -1,6 +1,6 @@
-// TankTrouble Better Chat — Popup (V4.1.0)
+// TankTrouble Better Chat — Popup (V4.1.1)
 
-var BASE = "https://github.com/L-Shy-P/TankTrouble-Chat-Unblock/tree/master";
+var BASE = "https://github.com/L-Shy-P/TankTrouble-Better-Chat";
 
 var T = {
   on:    { en:"Encode Messages", zh:"编码消息", ja:"メッセージをエンコード", ko:"메시지 인코딩", ru:"Кодировать сообщения", ar:"ترميز الرسائل", fr:"Encoder les messages", es:"Codificar mensajes", de:"Nachrichten kodieren", pt:"Codificar mensagens", vi:"Mã hóa tin nhắn", bn:"বার্তা এনকোড করুন" },
@@ -8,7 +8,7 @@ var T = {
   sig:   { en:"Signature", zh:"扩展签名", ja:"署名", ko:"서명", ru:"Подпись", ar:"توقيع", fr:"Signature", es:"Firma", de:"Signatur", pt:"Assinatura", vi:"Chữ ký", bn:"স্বাক্ষর" },
   sigD:  { en:"Append [Chat Unblocker] tag for non-users", zh:"为未安装扩展的玩家显示签名", ja:"未インストールのプレイヤーに署名を表示", ko:"확장을 설치하지 않은 플레이어에게 서명 표시", ru:"Показать подпись для игроков без расширения", ar:"إظهار توقيع للاعبين بدون الملحق", fr:"Afficher la signature pour les joueurs sans extension", es:"Mostrar firma para jugadores sin extensión", de:"Signatur für Spieler ohne Erweiterung anzeigen", pt:"Mostrar assinatura para jogadores sem extensão", vi:"Thêm thẻ [Chat Unblocker] cho người chưa cài tiện ích", bn:"অন্য ব্যবহারকারীদের জন্য [Chat Unblocker] ট্যাগ যোগ করুন" },
   ver:   { en:"Version Tag", zh:"版本号", ja:"バージョンタグ", ko:"버전 태그", ru:"Тег версии", ar:"علامة الإصدار", fr:"Tag de version", es:"Etiqueta de versión", de:"Versionstag", pt:"Tag de versão", vi:"Thẻ phiên bản", bn:"সংস্করণ ট্যাগ" },
-  verD:  { en:"Show \" | v4.1.0\" etc. version tags in decoded messages", zh:"在解码消息中显示\" | v4.1.0\"等版本号标识", ja:"デコードされたメッセージに\" | v4.1.0\"などのバージョンタグを表示", ko:"디코딩된 메시지에\" | v4.1.0\" 등의 버전 태그 표시", ru:"Показывать \" | v4.1.0\" и другие теги версий в декодированных сообщениях", ar:"إظهار \" | v4.1.0\" وغيرها من علامات الإصدار في الرسائل المفككة", fr:"Afficher \" | v4.1.0\" etc. dans les messages décodés", es:"Mostrar \" | v4.1.0\" etc. etiquetas de versión en mensajes decodificados", de:"\" | v4.1.0\" usw. Versionstags in dekodierten Nachrichten anzeigen", pt:"Mostrar \" | v4.1.0\" etc. tags de versão em mensagens decodificadas", vi:"Hiện thẻ phiên bản như \" | v4.1.0\" trong tin nhắn đã giải mã", bn:"ডিকোড করা বার্তায় \" | v4.1.0\" ইত্যাদি সংস্করণ ট্যাগ দেখান" },
+  verD:  { en:"Show \" | v4.1.1\" etc. version tags in decoded messages", zh:"在解码消息中显示\" | v4.1.1\"等版本号标识", ja:"デコードされたメッセージに\" | v4.1.1\"などのバージョンタグを表示", ko:"디코딩된 메시지에\" | v4.1.1\" 등의 버전 태그 표시", ru:"Показывать \" | v4.1.1\" и другие теги версий в декодированных сообщениях", ar:"إظهار \" | v4.1.1\" وغيرها من علامات الإصدار في الرسائل المفككة", fr:"Afficher \" | v4.1.1\" etc. dans les messages décodés", es:"Mostrar \" | v4.1.1\" etc. etiquetas de versión en mensajes decodificados", de:"\" | v4.1.1\" usw. Versionstags in dekodierten Nachrichten anzeigen", pt:"Mostrar \" | v4.1.1\" etc. tags de versão em mensagens decodificadas", vi:"Hiện thẻ phiên bản như \" | v4.1.1\" trong tin nhắn đã giải mã", bn:"ডিকোড করা বার্তায় \" | v4.1.1\" ইত্যাদি সংস্করণ ট্যাগ দেখান" },
   sigLock:{ en:"Signature is required in V1.2 mode", zh:"V1.2模式下签名必须开启", ja:"V1.2モードでは署名が必要です", ko:"V1.2 모드에서는 서명이 필요합니다", ru:"Подпись обязательна в режиме V1.2", ar:"التوقيع مطلوب في وضع V1.2", fr:"La signature est requise en mode V1.2", es:"La firma es requerida en modo V1.2", de:"Signatur ist im V1.2-Modus erforderlich", pt:"Assinatura é obrigatória no modo V1.2", vi:"Bắt buộc bật chữ ký ở chế độ V1.2", bn:"V1.2 মোডে স্বাক্ষর আবশ্যক" },
   sigV1Warn:{ en:"Warning: If you turn off the signature, V1.2 users will not be able to see your message content.", zh:"警告：关闭签名后，V1.2用户将无法看到你的消息内容。", ja:"警告：署名をオフにすると、V1.2ユーザーはメッセージ内容を表示できません。", ko:"경고: 서명을 끄면 V1.2 사용자는 메시지 내용을 볼 수 없습니다.", ru:"Внимание: Если вы отключите подпись, пользователи V1.2 не смогут видеть ваши сообщения.", ar:"تحذير: إذا قمت بإيقاف التوقيع، لن يتمكن مستخدمو V1.2 من رؤية محتوى رسالتك.", fr:"Avertissement : Si vous désactivez la signature, les utilisateurs V1.2 ne pourront pas voir votre message.", es:"Advertencia: Si desactivas la firma, los usuarios V1.2 no podrán ver tu mensaje.", de:"Warnung: Wenn du die Signatur ausschaltest, können V1.2-Nutzer deine Nachricht nicht sehen.", pt:"Aviso: Se você desativar a assinatura, os usuários V1.2 não poderão ver sua mensagem.", vi:"Cảnh báo: Nếu tắt chữ ký, người dùng V1.2 sẽ không thấy nội dung tin nhắn của bạn.", bn:"সতর্কতা: স্বাক্ষর বন্ধ করলে V1.2 ব্যবহারকারীরা আপনার বার্তার বিষয়বস্তু দেখতে পাবে না।" },
   fmt:   { en:"Message Format", zh:"消息格式", ja:"メッセージ形式", ko:"메시지 형식", ru:"Формат сообщения", ar:"تنسيق الرسالة", fr:"Format du message", es:"Formato del mensaje", de:"Nachrichtenformat", pt:"Formato da mensagem", vi:"Định dạng tin nhắn", bn:"বার্তার ফরম্যাট" },
@@ -72,7 +72,7 @@ var T = {
   // 扩展没有任何 API 能打开 chrome.storage 的实际存储目录，"打开缓存文件夹"技术上不成立；
   // 用户也明确表示 TXT 备份意义不明、且不该放在缓存设置里。
   backupTitle:{ en:"Data & Config Backup", zh:"数据与配置备份", ja:"設定・データバックアップ", ko:"설정 및 데이터 백업", ru:"Резервная копия", ar:"نسخ البيانات والإعدادات", fr:"Sauvegarde", es:"Copia de seguridad", de:"Datensicherung", pt:"Backup", vi:"Sao lưu dữ liệu", bn:"ডেটা ও কনফিগ ব্যাকআপ" },
-  backupD:{ en:"Export or import settings and chat history", zh:"导出/导入扩展设置与聊天记录", ja:"設定やチャット履歴を書き出し・読み込み", ko:"설정 및 채팅 기록 내보내기/가져오기", ru:"Экспорт и импорт настроек и истории чата", ar:"تصدير واستيراد الإعدادات وسجل الدردشة", fr:"Exporter ou importer les réglages et l'historique", es:"Exportar o importar ajustes e historial", de:"Einstellungen und Chatverlauf sichern", pt:"Exportar ou importar configurações e histórico", vi:"Xuất/nhập cài đặt và lịch sử chat", bn:"সেটিংস ও চ্যাট ইতিহাস রপ্তানি/আমদানি" },
+  backupD:{ en:"Import or export settings and chat history", zh:"导入/导出扩展设置与聊天记录", ja:"設定やチャット履歴の読み込み・書き出し", ko:"설정 및 채팅 기록 가져오기/내보내기", ru:"Импорт и экспорт настроек и истории чата", ar:"استيراد وتصدير الإعدادات وسجل الدردشة", fr:"Importer ou exporter les réglages et l'historique", es:"Importar o exportar ajustes e historial", de:"Einstellungen und Chatverlauf sichern", pt:"Importar ou exportar configurações e histórico", vi:"Nhập/xuất cài đặt và lịch sử chat", bn:"সেটিংস ও চ্যাট ইতিহাস আমদানি/রপ্তানি" },
   backupHint:{ en:"Config backup saves settings only; Full backup saves settings + chat history + drafts. Tip: renaming an unpacked extension folder creates a new browser ID — export a Full backup before moving or removing the folder.", zh:"「配置备份」仅含设置；「完整备份」含设置 + 全部聊天记录与草稿。提示：更改解压文件夹名称并重新导入会生成新扩展 ID 导致原数据无法读取，改名或移除前请先导出完整备份。", ja:"設定バックアップは設定のみ、完全バックアップは設定＋履歴・下書きを保存します。未パッケージ拡張のフォルダ名変更前に完全バックアップを保存してください。", ko:"설정 백업은 설정만, 전체 백업은 설정+채팅 기록+초안을 저장합니다. 압축 해제 폴더 이름을 바꾸기 전에 전체 백업을 내보내세요.", ru:"Копия настроек сохраняет только параметры; полная копия включает историю и черновики. Экспортируйте полную копию перед переименованием папки расширения.", ar:"نسخة الإعدادات تحفظ الإعدادات فقط؛ النسخة الكاملة تشمل الإعدادات وسجل الدردشة. صدّر نسخة كاملة قبل إعادة تسمية مجلد الإضافة.", fr:"La sauvegarde complète inclut réglages, historique et brouillons. Exportez une sauvegarde complète avant de renommer le dossier de l'extension.", es:"La copia completa incluye ajustes, historial y borradores. Exporta una copia completa antes de renombrar la carpeta de la extensión.", de:"Das Voll-Backup enthält Einstellungen, Chatverlauf und Entwürfe. Vor dem Umbenennen des Erweiterungsordners bitte sichern.", pt:"O backup completo inclui configurações, histórico e rascunhos. Exporte um backup completo antes de renomear a pasta da extensão.", vi:"Sao lưu đầy đủ gồm cài đặt, lịch sử chat và bản nháp. Hãy sao lưu đầy đủ trước khi đổi tên thư mục tiện ích.", bn:"সম্পূর্ণ ব্যাকআপে সেটিংস, চ্যাট ইতিহাস ও খসড়া থাকে। এক্সটেনশন ফোল্ডারের নাম বদলানোর আগে সম্পূর্ণ ব্যাকআপ নিন।" },
   cfgExport:{ en:"Export Config", zh:"导出配置", ja:"設定を書き出す", ko:"설정 내보내기", ru:"Экспорт настроек", ar:"تصدير الإعدادات", fr:"Exporter les réglages", es:"Exportar ajustes", de:"Einstellungen exportieren", pt:"Exportar configurações", vi:"Xuất cấu hình", bn:"কনফিগ রপ্তানি" },
   cfgImport:{ en:"Import Config", zh:"导入配置", ja:"設定を読み込む", ko:"설정 가져오기", ru:"Импорт настроек", ar:"استيراد الإعدادات", fr:"Importer les réglages", es:"Importar ajustes", de:"Einstellungen importieren", pt:"Importar configurações", vi:"Nhập cấu hình", bn:"কনফিগ আমদানি" },
@@ -187,8 +187,8 @@ var verLabel = document.getElementById("verLabel");
 var themePills = document.getElementById("themePills");
 var themeDarkBtn = document.getElementById("themeDarkBtn");
 var themeLightBtn = document.getElementById("themeLightBtn");
-var LOCAL_VER = chrome.runtime?.getManifest?.().version || "4.1.0";
-var MANIFEST_URL = "https://raw.githubusercontent.com/L-Shy-P/TankTrouble-Chat-Unblock/master/manifest.json";
+var LOCAL_VER = chrome.runtime?.getManifest?.().version || "4.1.1";
+var MANIFEST_URL = "https://raw.githubusercontent.com/L-Shy-P/TankTrouble-Better-Chat/master/manifest.json";
 
 var lang = "en";
 var uiThemeVal = "dark";
@@ -1494,7 +1494,7 @@ function exportOneDay() {
 var BACKUP_KEYS = [
   "encodeEnabled", "decodeEnabled", "signatureEnabled", "format", "lang",
   "versionEnabled", "mirrorEnabled", "reverseChat", "copyDirLabel",
-  "barAlways", "cacheEnabled", "cacheChunk", "cacheKeep", "chatFilters", "chatBubblePosition", "chatListOpen", "chatPanelSize", "chatStreamIdleHeight", "uiTheme"
+  "barAlways", "cacheEnabled", "cacheChunk", "cacheKeep", "chatFilters", "chatBubblePosition", "chatListOpen", "chatPanelSize", "chatStreamIdleHeight", "chatStreamIdleRefHeight", "uiTheme"
 ];
 
 function numericConfig(value, ranges) {
@@ -1539,7 +1539,7 @@ function sanitizeBackupConfig(raw) {
       ok = !!v && Number.isFinite(v.width) && v.width > 0 && v.width <= 32768 &&
         Number.isFinite(v.height) && v.height > 0 && v.height <= 500;
       if (ok) v = { width: v.width, height: v.height };
-    } else if (k === "chatStreamIdleHeight") {
+    } else if (k === "chatStreamIdleHeight" || k === "chatStreamIdleRefHeight") {
       ok = v === null || (Number.isInteger(v) && v >= 0 && v <= 32768);
     } else if (k === "chatListOpen") {
       ok = typeof v === "boolean";

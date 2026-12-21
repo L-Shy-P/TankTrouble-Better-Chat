@@ -164,8 +164,12 @@
       return record.identity(row);
     }).filter(message => message.sender);
     const observedOwn = new Set();
-    for (const el of document.querySelectorAll("[data-current-username]")) {
-      observedOwn.add(canonical(el.dataset.currentUsername || ""));
+    const now = Date.now();
+    if (!ctx.ownScannedAt || !ctx.own.size || now - ctx.ownScannedAt > 5000) {
+      ctx.ownScannedAt = now;
+      for (const el of document.querySelectorAll("[data-current-username]")) {
+        observedOwn.add(canonical(el.dataset.currentUsername || ""));
+      }
     }
     for (const message of names) {
       const id = canonical(message.sender);
@@ -460,10 +464,7 @@
       if (ctx.editing && key === "Escape" && ctx.form.contains(target) && target.matches("textarea")) {
         event.preventDefault();
         event.stopPropagation();
-        ctx.editing = false;
-        target.blur();
-        ctx.feed.refresh();
-        layout(ctx);
+        stopEditing(ctx);
         return;
       }
     }
@@ -541,7 +542,18 @@
     }
   }
 
-  let streamIdleHeight = null;
+  let streamIdleHeight = null, streamIdleRefHeight = null;
+
+  function stopEditing(ctx, blurTextarea = true) {
+    if (!ctx?.editing) return;
+    if (blurTextarea) {
+      const focused = document.activeElement;
+      if (ctx.form.contains(focused) && focused.matches("textarea")) focused.blur();
+    }
+    ctx.editing = false;
+    ctx.feed.refresh();
+    layout(ctx);
+  }
 
   function bind() {
     const body = document.querySelector("#chat .content > .body[data-tt-chat-body]");
@@ -736,11 +748,13 @@
         ctx.dock.removeAttribute("data-tt-reset-motion");
       }, 760);
       streamIdleHeight = null;
+      streamIdleRefHeight = null;
       delete chat.dataset.ttStreamRange;
-      ctx.feed.setIdleHeight(null);
+      delete chat.dataset.ttChatStreamRef;
+      ctx.feed.setIdleHeight(null, null);
       // Apply both defaults locally even when storage already contains them.
       chat.dispatchEvent(new Event("tt-chat-reset-range"));
-      chrome.storage.local.set({ chatPanelSize: { width: 220, height: 200 }, chatStreamIdleHeight: null }).catch(() => {});
+      chrome.storage.local.set({ chatPanelSize: { width: 220, height: 200 }, chatStreamIdleHeight: null, chatStreamIdleRefHeight: null }).catch(() => {});
       resetRange.removeAttribute("data-resetting");
       void resetIcon.offsetWidth;
       resetRange.setAttribute("data-resetting", "");
@@ -854,8 +868,11 @@
           const layout = JSON.parse(marker);
           if (drag.marker === "ttChatStreamHeight") {
             if (Number.isInteger(layout) && layout >= 0 && layout <= 32768) {
+              const rawRef = Number(chat.dataset.ttChatStreamRef);
+              const ref = Number.isInteger(rawRef) && rawRef > 0 && rawRef <= 32768 ? rawRef : null;
               streamIdleHeight = layout;
-              chrome.storage.local.set({ chatStreamIdleHeight: layout }).catch(() => {});
+              streamIdleRefHeight = ref;
+              chrome.storage.local.set({ chatStreamIdleHeight: layout, chatStreamIdleRefHeight: ref }).catch(() => {});
             }
           } else if (drag.marker === "ttChatPosition") {
             const { x, y } = layout;
@@ -883,12 +900,12 @@
       blankDown = null;
       if (!start || !event.isTrusted || !event.detail || !ctx.editing ||
           !isBlank(event) || Math.hypot(event.clientX - start[0], event.clientY - start[1]) > 7) return;
-      ctx.editing = false;
-      const focused = document.activeElement;
-      if (form.contains(focused) && focused.matches("textarea")) focused.blur();
-      ctx.feed.refresh();
-      layout(ctx);
+      stopEditing(ctx);
     }, true);
+    // Switching OS focus to another monitor/window leaves document.activeElement on the textarea
+    // without dispatching document clicks or keydown, keeping idle streaming paused indefinitely.
+    listen(window, "blur", () => stopEditing(ctx));
+    listen(document, "visibilitychange", () => { if (document.hidden) stopEditing(ctx); });
     listen(document, "focusin", event => {
       if (!form.contains(event.target) || !event.target.matches("textarea")) return;
       ctx.editing = true;
@@ -900,15 +917,28 @@
       listen(window.visualViewport, "resize", () => layout(ctx));
       listen(window.visualViewport, "scroll", () => layout(ctx));
     }
+    const watchDisplayScale = () => {
+      if (signal.aborted || typeof matchMedia !== "function") return;
+      matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`).addEventListener("change", () => {
+        if (signal.aborted) return;
+        layout(ctx);
+        watchDisplayScale();
+      }, { once: true, signal });
+    };
+    watchDisplayScale();
 
     ctx.feed = TTChatFeed(chat, body, () => ctx.editing,
       row => shouldHide(record.identity(row), ctx.muted));
     ctx.streamRangeObserver = new MutationObserver(() => {
       const raw = chat.dataset.ttStreamRange;
-      if (raw !== undefined) ctx.feed.setIdleHeight(Number(raw));
+      if (raw !== undefined) {
+        const rawRef = Number(chat.dataset.ttChatStreamRef);
+        const ref = Number.isInteger(rawRef) && rawRef > 0 ? rawRef : streamIdleRefHeight;
+        ctx.feed.setIdleHeight(Number(raw), ref);
+      }
     });
     ctx.streamRangeObserver.observe(chat, { attributes: true, attributeFilter: ["data-tt-stream-range"] });
-    ctx.feed.setIdleHeight(streamIdleHeight);
+    ctx.feed.setIdleHeight(streamIdleHeight, streamIdleRefHeight);
     ctx.observer = new MutationObserver(changes => {
       const candidates = new Set();
       for (const change of changes) {
@@ -926,6 +956,16 @@
       if (ctx.open && ctx.view === 1) renderPlayers(ctx);
     });
     ctx.observer.observe(body, { childList: true, subtree: true, characterData: true });
+    function layoutStyleKey() {
+      const cs = chat.style, fs = form.style;
+      return [
+        cs.getPropertyValue("--tt-chat-x"), cs.getPropertyValue("--tt-chat-y"),
+        cs.getPropertyValue("--tt-chat-panel-x"), cs.getPropertyValue("--tt-chat-form-y"),
+        cs.getPropertyValue("--tt-chat-panel-width"), cs.left, cs.top,
+        fs.width, fs.height, fs.display
+      ].join("|");
+    }
+    ctx.lastLayoutKey = layoutStyleKey();
     ctx.positions = new MutationObserver(changes => {
       if (!isOpen(ctx) && ctx.editing) {
         ctx.editing = false;
@@ -934,8 +974,16 @@
       saveChatToggle(ctx);
       restoreChatToggle(ctx);
       const classChanged = changes.some(change => change.attributeName !== "style");
-      if (classChanged) layout(ctx);
-      else if (isOpen(ctx) || ctx.dock.classList.contains("tt-dock-active")) scheduleLayout(ctx);
+      if (classChanged) {
+        ctx.lastLayoutKey = layoutStyleKey();
+        layout(ctx);
+      } else {
+        const nextKey = layoutStyleKey();
+        if (nextKey !== ctx.lastLayoutKey) {
+          ctx.lastLayoutKey = nextKey;
+          if (isOpen(ctx) || ctx.dock.classList.contains("tt-dock-active")) scheduleLayout(ctx);
+        }
+      }
     });
     ctx.positions.observe(chat, { attributes: true, attributeFilter: ["class", "style", "data-tt-chat-layout-ready"] });
     ctx.positions.observe(form, { attributes: true, attributeFilter: ["class", "style"] });
@@ -963,18 +1011,25 @@
   }
 
   chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === "local" && changes.chatStreamIdleHeight) {
-      streamIdleHeight = Number.isFinite(changes.chatStreamIdleHeight.newValue) ? changes.chatStreamIdleHeight.newValue : null;
-      state?.feed.setIdleHeight(streamIdleHeight);
+    if (area === "local" && (changes.chatStreamIdleHeight || changes.chatStreamIdleRefHeight)) {
+      if (changes.chatStreamIdleHeight) {
+        streamIdleHeight = Number.isFinite(changes.chatStreamIdleHeight.newValue) ? changes.chatStreamIdleHeight.newValue : null;
+      }
+      if (changes.chatStreamIdleRefHeight) {
+        const nextRef = changes.chatStreamIdleRefHeight.newValue;
+        streamIdleRefHeight = Number.isFinite(nextRef) && nextRef > 0 ? nextRef : null;
+      }
+      state?.feed.setIdleHeight(streamIdleHeight, streamIdleRefHeight);
     }
     if (area === "local" && changes.uiTheme) {
       document.documentElement.dataset.ttTheme = changes.uiTheme.newValue === "light" ? "light" : "dark";
     }
     if (area === "local" && (changes.lang || changes[key])) chrome.storage.local.get(["lang", key, "uiTheme"]).then(readSettings);
   });
-  chrome.storage.local.get(["lang", key, "chatListOpen", "chatStreamIdleHeight", "uiTheme"]).then(data => {
+  chrome.storage.local.get(["lang", key, "chatListOpen", "chatStreamIdleHeight", "chatStreamIdleRefHeight", "uiTheme"]).then(data => {
     streamIdleHeight = Number.isFinite(data.chatStreamIdleHeight) ? data.chatStreamIdleHeight : null;
-    state?.feed.setIdleHeight(streamIdleHeight);
+    streamIdleRefHeight = Number.isFinite(data.chatStreamIdleRefHeight) && data.chatStreamIdleRefHeight > 0 ? data.chatStreamIdleRefHeight : null;
+    state?.feed.setIdleHeight(streamIdleHeight, streamIdleRefHeight);
     savedListOpen = data.chatListOpen;
     readSettings(data);
     setInterval(bind, 160);

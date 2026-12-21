@@ -25,16 +25,17 @@ globalThis.TTChatFeed = (chat, body, isEditing, shouldHide) => {
   layer.setAttribute("role", "group");
   layer.setAttribute("aria-label", document.documentElement.lang?.startsWith("zh") ? "聊天消息" : "Chat messages");
   chat.append(layer);
+  chat.classList.add("tt-has-feed");
   const stack = document.createElement("div");
   stack.className = "tt-chat-feed-stack";
   layer.append(stack);
 
   const fillLayer = el => el.getAttribute("fill") !== "none" && !el.getAttribute("class")?.includes("Stroke");
-  let enabled = false, idle = false, idleHeight = null, temporaryOnly = false, hideInput = false, leaveTimer;
+  let enabled = false, idle = false, idleHeight = null, idleRefHeight = null, temporaryOnly = false, hideInput = false, leaveTimer;
   let options = TT_STREAM_DEFAULTS, notification;
-  let previous = new Map();
+  let previous = new Map(), previousDirty = false, lastGeoKey = "";
   let entries = [];
-  let preferredSide, sideFrame = 0;
+  let preferredSide, sideFrame = 0, pendingRestore = false;
   // A system notification has no sender. Its player names are inline
   // tokens, not a chat prefix (e.g. "Alpha and Beta have left").
   function systemParts(row) {
@@ -62,7 +63,7 @@ globalThis.TTChatFeed = (chat, body, isEditing, shouldHide) => {
     return parts;
   }
   const keyOf = row => {
-    const message = records.fromRow(row);
+    const message = records.fromRow(row, true);
     return message.system
       ? JSON.stringify(["system", ...systemParts(row).map(part => [part.kind, part.id || part.text || ""])])
       : records.fingerprint(message);
@@ -128,7 +129,7 @@ globalThis.TTChatFeed = (chat, body, isEditing, shouldHide) => {
     if (next !== idle || transient !== wasTransient) {
       body.dispatchEvent(new Event("tt-chat-range-will-change"));
       body.dispatchEvent(new CustomEvent("tt-chat-range-reveal", {
-        detail: { idle: next, temporary: transient, height: idleHeight }
+        detail: { idle: next, temporary: transient, height: idleHeight, refHeight: idleRefHeight }
       }));
     }
     chat.classList.toggle("tt-chat-stream-legacy-only", next && temporaryOnly);
@@ -147,7 +148,7 @@ globalThis.TTChatFeed = (chat, body, isEditing, shouldHide) => {
     return layer.dataset.ttFeedSide || (chat.classList.contains("tt-chat-above") ? "above" : "below");
   }
 
-  function fitFeed() {
+  function fitFeed(allowRestore = false) {
     if (!entries.length || !chat.classList.contains("tt-chat-stream-transient") ||
         !chat.classList.contains("tt-chat-viewport")) return;
     const preferred = chat.classList.contains("tt-chat-above") ? "above" : "below";
@@ -164,20 +165,26 @@ globalThis.TTChatFeed = (chat, body, isEditing, shouldHide) => {
     const root = chat.getBoundingClientRect().top;
     const available = { above: root + above - top - 2, below: bottom - root - below - 2 };
     const current = feedSide(), other = current === "above" ? "below" : "above";
-    // Stay on the current side while it fits; do not jump back as rows expire.
-    // This is a placement choice, not a max-height or a third resize range.
-    if (stack.offsetHeight > available[current] + 1 && available[other] > available[current] + 4) {
+    // Restore preferred placement when display dimensions change enough to fit it;
+    // otherwise stay on the current side while it fits so expiring lines do not jump.
+    if (allowRestore && current !== preferred && stack.offsetHeight <= available[preferred] + 1) {
+      layer.dataset.ttFeedSide = preferred;
+      layer.querySelectorAll(":scope > .tt-chat-feed-exit").forEach(element => element.remove());
+    } else if (stack.offsetHeight > available[current] + 1 && available[other] > available[current] + 4) {
       layer.dataset.ttFeedSide = other;
       layer.querySelectorAll(":scope > .tt-chat-feed-exit").forEach(element => element.remove());
     }
   }
 
-  function scheduleFit() {
+  function scheduleFit(allowRestore = false) {
+    if (allowRestore === true) pendingRestore = true;
     if (!entries.length || sideFrame) return;
     sideFrame = requestAnimationFrame(() => {
       sideFrame = 0;
+      const restore = pendingRestore;
+      pendingRestore = false;
       const before = measure(), side = feedSide();
-      fitFeed();
+      fitFeed(restore);
       if (side !== feedSide()) reposition(before);
     });
   }
@@ -238,12 +245,14 @@ globalThis.TTChatFeed = (chat, body, isEditing, shouldHide) => {
     const visual = visualElement(source);
     if (!visual) return;
     const isSvg = visual.namespaceURI === "http://www.w3.org/2000/svg";
-    const style = getComputedStyle(visual);
-    const rawColor = isSvg
-      ? (CSS.supports("color", style.fill) ? style.fill : (visual.style?.fill || visual.getAttribute("fill") || ""))
-      : (CSS.supports("color", style.color) ? style.color : (visual.style?.color || ""));
+    let rawColor = isSvg ? (visual.style?.fill || visual.getAttribute("fill") || "") : (visual.style?.color || "");
+    let stroke = (visual.style?.getPropertyValue("--stroke-colour") || "").trim();
+    if (!rawColor || (!stroke && isSvg)) {
+      const style = getComputedStyle(visual);
+      if (!rawColor) rawColor = isSvg ? style.fill : style.color;
+      if (!stroke) stroke = (style.getPropertyValue("--stroke-colour") || "").trim();
+    }
     if (CSS.supports("color", rawColor)) target.style.color = rawColor;
-    let stroke = (visual.style?.getPropertyValue("--stroke-colour") || style.getPropertyValue("--stroke-colour") || "").trim();
     if (!stroke && isSvg && row) {
       const strokeNode = [...row.querySelectorAll('text[fill="none"], [class*="Stroke"]')]
         .find(el => el.textContent === visual.textContent && (el.getAttribute("stroke") || el.style?.stroke));
@@ -384,7 +393,16 @@ globalThis.TTChatFeed = (chat, body, isEditing, shouldHide) => {
 
   function collect() {
     refresh();
+    if (!enabled) {
+      previousDirty = true;
+      return;
+    }
     const live = liveRows();
+    if (previousDirty) {
+      previous = new Map(live.map(row => [row, keyOf(row)]));
+      previousDirty = false;
+      return;
+    }
     const snapshot = new Map(live.map(row => [row, previous.get(row) ?? keyOf(row)]));
     const arrivals = live.filter(row => !previous.has(row));
     const rebuilt = previous.size && arrivals.length === live.length;
@@ -400,11 +418,13 @@ globalThis.TTChatFeed = (chat, body, isEditing, shouldHide) => {
       return false;
     });
     previous = snapshot;
-    if (!idle || !nativeWasOpen()) return;
+    if (!idle || !nativeWasOpen() || !unseen.length) return;
     const visible = unseen.filter(row => !shouldHide(row));
-    for (const row of (chat.classList.contains("tt-chat-stream-transient") ? visible.slice(0, options.limit).reverse() : [])) {
-      const message = records.fromRow(row);
-      if (message.text || message.system && systemParts(row).some(part => part.kind === "name")) add(message, row);
+    if (chat.classList.contains("tt-chat-stream-transient")) {
+      for (const row of visible.slice(0, options.limit).reverse()) {
+        const message = records.fromRow(row, true);
+        if (message.text || message.system && systemParts(row).some(part => part.kind === "name")) add(message, row);
+      }
     }
     if (visible.some(row => {
       const message = records.identity(row);
@@ -416,10 +436,44 @@ globalThis.TTChatFeed = (chat, body, isEditing, shouldHide) => {
   const changes = new MutationObserver(collect);
   changes.observe(body, { childList: true });
   changes.observe(chat, { attributes: true, attributeFilter: ["class"] });
-  const geometry = new MutationObserver(scheduleFit);
+  const geometry = new MutationObserver(() => {
+    if (!entries.length) return;
+    const key = [
+      chat.classList.contains("tt-chat-above") ? 1 : 0,
+      chat.classList.contains("tt-chat-stream-transient") ? 1 : 0,
+      chat.style.getPropertyValue("--tt-chat-feed-above"),
+      chat.style.getPropertyValue("--tt-chat-feed-below"),
+      chat.style.getPropertyValue("--tt-chat-x"),
+      chat.style.getPropertyValue("--tt-chat-y"),
+      chat.style.getPropertyValue("--tt-chat-view-width"),
+      chat.style.getPropertyValue("--tt-chat-view-height")
+    ].join("|");
+    if (key === lastGeoKey) return;
+    lastGeoKey = key;
+    scheduleFit(true);
+  });
   geometry.observe(chat, { attributes: true, attributeFilter: ["style", "class"] });
-  const stackSize = new ResizeObserver(scheduleFit);
+  const stackSize = new ResizeObserver(() => scheduleFit(false));
   stackSize.observe(stack);
+  const feedEvents = new AbortController();
+  const onViewportChange = () => scheduleFit(true);
+  window.addEventListener("resize", onViewportChange, { signal: feedEvents.signal });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", onViewportChange, { signal: feedEvents.signal });
+    window.visualViewport.addEventListener("scroll", onViewportChange, { passive: true, signal: feedEvents.signal });
+  }
+  let dprQuery = null;
+  function watchDpr() {
+    dprQuery?.removeEventListener("change", onDprChange);
+    dprQuery = typeof matchMedia === "function" ? matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`) : null;
+    dprQuery?.addEventListener("change", onDprChange, { once: true });
+  }
+  function onDprChange() {
+    if (feedEvents.signal.aborted) return;
+    watchDpr();
+    scheduleFit(true);
+  }
+  watchDpr();
   return {
     sourceRow(projection) {
       const entry = entries.find(item => item.element === projection);
@@ -428,21 +482,40 @@ globalThis.TTChatFeed = (chat, body, isEditing, shouldHide) => {
       const id = entry.row.dataset.chatMessageId;
       return id ? liveRows().find(row => row.dataset.chatMessageId === id) : null;
     },
-    setIdleHeight(pixels) {
+    setIdleHeight(pixels, refPixels = undefined) {
       const height = Number.isFinite(pixels) ? Math.max(0, Math.min(32768, pixels)) : null;
-      if (height !== idleHeight && idle) body.dispatchEvent(new Event("tt-chat-range-will-change"));
+      const refHeight = height !== null && Number.isFinite(refPixels) && refPixels > 0
+        ? Math.max(1, Math.min(32768, Math.round(refPixels)))
+        : null;
+      if ((height !== idleHeight || refHeight !== idleRefHeight) && idle) {
+        body.dispatchEvent(new Event("tt-chat-range-will-change"));
+      }
       idleHeight = height;
-      if (height === null) chat.style.removeProperty("--tt-stream-configured-height");
-      else chat.style.setProperty("--tt-stream-configured-height", height + "px");
+      idleRefHeight = refHeight;
+      if (height === null) {
+        chat.style.removeProperty("--tt-stream-configured-height");
+        delete chat.dataset.ttStreamConfigHeight;
+        delete chat.dataset.ttStreamRefHeight;
+      } else {
+        chat.style.setProperty("--tt-stream-configured-height", height + "px");
+        chat.dataset.ttStreamConfigHeight = String(height);
+        if (refHeight !== null) chat.dataset.ttStreamRefHeight = String(refHeight);
+        else delete chat.dataset.ttStreamRefHeight;
+      }
       refresh();
     },
     configure(on, nextOptions, onlyTemporary = false, hideInputWhenIdle = false) {
       const next = normalizeChatStreamOptions(nextOptions);
       const timingChanged = options.minSeconds !== next.minSeconds || options.maxSeconds !== next.maxSeconds;
+      const turningOn = !!on && (!enabled || previousDirty);
       options = next;
       enabled = on;
       temporaryOnly = onlyTemporary;
       hideInput = !!hideInputWhenIdle;
+      if (turningOn) {
+        previous = new Map(liveRows().map(row => [row, keyOf(row)]));
+        previousDirty = false;
+      }
       refresh();
       while (entries.length > options.limit) remove(entries.at(-1), false);
       for (const entry of [...entries]) if (shouldHide(entry.row)) remove(entry);
@@ -450,6 +523,9 @@ globalThis.TTChatFeed = (chat, body, isEditing, shouldHide) => {
     },
     refresh,
     destroy() {
+      feedEvents.abort();
+      dprQuery?.removeEventListener("change", onDprChange);
+      dprQuery = null;
       changes.disconnect();
       geometry.disconnect();
       stackSize.disconnect();
@@ -457,8 +533,10 @@ globalThis.TTChatFeed = (chat, body, isEditing, shouldHide) => {
       clear();
       const form = chat.querySelector(":scope > .content > form");
       if (form) form.inert = false;
-      chat.classList.remove("tt-chat-stream-idle", "tt-chat-stream-transient", "tt-chat-stream-legacy-only", "tt-chat-stream-hide-input");
+      chat.classList.remove("tt-has-feed", "tt-chat-stream-idle", "tt-chat-stream-transient", "tt-chat-stream-legacy-only", "tt-chat-stream-hide-input");
       chat.style.removeProperty("--tt-stream-configured-height");
+      delete chat.dataset.ttStreamConfigHeight;
+      delete chat.dataset.ttStreamRefHeight;
       layer.remove();
     }
   };

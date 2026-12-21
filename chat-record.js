@@ -69,10 +69,10 @@ globalThis.TTChatRecord = (() => {
     const isSvg = node.namespaceURI === "http://www.w3.org/2000/svg";
     let color = safeColor(isSvg ? (node.style?.fill || node.getAttribute("fill") || "") : (node.style?.color || node.getAttribute("color") || ""));
     let stroke = safeColor(node.style?.getPropertyValue("--stroke-colour") || "");
-    if (node.isConnected && (!color && (isSvg || allowComputedHtml) || !stroke)) {
+    if (node.isConnected && (isSvg || allowComputedHtml) && (!color || !stroke)) {
       try {
         const cs = getComputedStyle(node);
-        if (!color && (isSvg || allowComputedHtml)) color = safeColor(isSvg ? cs.fill : cs.color);
+        if (!color) color = safeColor(isSvg ? cs.fill : cs.color);
         if (!stroke) stroke = safeColor(cs.getPropertyValue("--stroke-colour"));
       } catch {}
     }
@@ -146,7 +146,7 @@ globalThis.TTChatRecord = (() => {
     return parts;
   }
 
-  function fromRow(row) {
+  function fromRow(row, skipColors = false) {
     const info = identity(row);
     const words = [...row.querySelectorAll("text")].filter(el => fillLayer(el) && !el.matches(username) && !el.closest(username));
     let text, textColor = "", textStroke = "", textParts = [], parts = [];
@@ -158,46 +158,55 @@ globalThis.TTChatRecord = (() => {
         const joined = word.hasAttribute("data-tt-join") || eastAsian.test(out.slice(-1)) && eastAsian.test(part[0]);
         return out + (out && !joined ? " " : "") + part;
       }, "");
-      const firstColors = extractColors(words[0], row, true);
-      textColor = firstColors.color || "";
-      textStroke = firstColors.stroke || "";
-    } else if (info.system) {
-      parts = extractSystemParts(row);
-      const sysEl = [...row.querySelectorAll(systemText)].find(fillLayer);
-      if (sysEl) {
-        const sysColors = extractColors(sysEl, row, false);
-        textColor = sysColors.color || "";
-        textStroke = sysColors.stroke || "";
+      if (!skipColors) {
+        const firstColors = extractColors(words[0], row, true);
+        textColor = firstColors.color || "";
+        textStroke = firstColors.stroke || "";
       }
-      text = parts.map(part => part.kind === "break" ? " " : part.text).join("");
-      if (!text) {
+    } else if (info.system) {
+      if (skipColors) {
         const body = row.querySelector(".messageText, .systemText");
         text = body ? body.textContent : row.textContent;
+      } else {
+        parts = extractSystemParts(row);
+        const sysEl = [...row.querySelectorAll(systemText)].find(fillLayer);
+        if (sysEl) {
+          const sysColors = extractColors(sysEl, row, false);
+          textColor = sysColors.color || "";
+          textStroke = sysColors.stroke || "";
+        }
+        text = parts.map(part => part.kind === "break" ? " " : part.text).join("");
+        if (!text) {
+          const body = row.querySelector(".messageText, .systemText");
+          text = body ? body.textContent : row.textContent;
+        }
       }
     } else {
       const textEls = [...row.querySelectorAll('.messageText, [class*="messageText" i]')].filter(el => fillLayer(el) && !el.parentElement?.closest('.messageText, [class*="messageText" i]'));
       if (textEls.length) {
         text = textEls.map(node => node.textContent).join("");
-        const styled = textEls.map(node => ({ text: node.textContent, ...extractColors(node, row, false) }));
-        const firstStyled = styled.find(item => item.color || item.stroke);
-        if (firstStyled) {
-          textColor = firstStyled.color || "";
-          textStroke = firstStyled.stroke || "";
+        if (!skipColors) {
+          const styled = textEls.map(node => ({ text: node.textContent, ...extractColors(node, row, false) }));
+          const firstStyled = styled.find(item => item.color || item.stroke);
+          if (firstStyled) {
+            textColor = firstStyled.color || "";
+            textStroke = firstStyled.stroke || "";
+          }
+          const multiStyled = styled.length > 1 && styled.some(item =>
+            (item.color || "") !== textColor || (item.stroke || "") !== textStroke);
+          if (multiStyled) textParts = styled;
         }
-        const multiStyled = styled.length > 1 && styled.some(item =>
-          (item.color || "") !== textColor || (item.stroke || "") !== textStroke);
-        if (multiStyled) textParts = styled;
       } else {
         const clone = row.cloneNode(true);
         clone.querySelectorAll(username + ", .tt-row-highlight, .tt-row-lower").forEach(el => el.remove());
         text = clone.textContent;
       }
     }
-    const cleanParts = info.system && parts.some(part => part.kind === "name" || part.color || part.stroke || part.kind === "break")
+    const cleanParts = !skipColors && info.system && parts.some(part => part.kind === "name" || part.color || part.stroke || part.kind === "break")
       ? parts.slice(0, 48) : [];
     return {
       ...info,
-      nativeNames: nativeNames(row),
+      nativeNames: skipColors ? [] : nativeNames(row),
       ...(textColor ? { textColor } : {}),
       ...(textStroke ? { textStroke } : {}),
       ...(textParts.length ? { textParts } : {}),

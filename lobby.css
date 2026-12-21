@@ -1,29 +1,29 @@
 .tt-lobby-tools {
   --tt-filter-ease: cubic-bezier(.16, .88, .28, 1);
   --tt-shell-duration: .16s;
-  --tt-lobby-text: #e6edf7;
-  --tt-lobby-muted: #8d9fb8;
+  --tt-lobby-text: #c6d4e6;
+  --tt-lobby-muted: #7f93ae;
   --tt-lobby-surface: #0f1623;
   --tt-lobby-card: #151e2e;
   --tt-lobby-card-hover: #1c283d;
   --tt-lobby-input-bg: #0b1019;
-  --tt-lobby-border: rgba(148, 163, 184, 0.19);
-  --tt-lobby-border-subtle: rgba(148, 163, 184, 0.12);
-  --tt-lobby-border-strong: rgba(56, 189, 248, 0.48);
-  --tt-lobby-accent-ring: rgba(56, 189, 248, 0.32);
-  --tt-lobby-pri-bg: linear-gradient(180deg, rgba(56, 189, 248, 0.17) 0%, rgba(14, 165, 233, 0.10) 100%);
-  --tt-lobby-pri-hover: linear-gradient(180deg, rgba(56, 189, 248, 0.26) 0%, rgba(14, 165, 233, 0.16) 100%);
-  --tt-lobby-pri-border: rgba(56, 189, 248, 0.36);
-  --tt-lobby-pri-hover-border: rgba(56, 189, 248, 0.64);
-  --tt-lobby-pri-text: #bae6fd;
-  --tt-lobby-pri-hover-text: #f0f9ff;
-  --tt-lobby-pri-shadow: inset 0 1px 0 rgba(186, 230, 253, .12), 0 1px 3px rgba(0, 0, 0, .24);
-  --tt-lobby-pri-hover-shadow: inset 0 1px 0 rgba(186, 230, 253, .18), 0 3px 10px rgba(56, 189, 248, .18);
+  --tt-lobby-border: rgba(148, 163, 184, 0.18);
+  --tt-lobby-border-subtle: rgba(148, 163, 184, 0.11);
+  --tt-lobby-border-strong: rgba(56, 189, 248, 0.46);
+  --tt-lobby-accent-ring: rgba(56, 189, 248, 0.30);
+  --tt-lobby-pri-bg: linear-gradient(180deg, rgba(56, 189, 248, 0.16) 0%, rgba(14, 165, 233, 0.09) 100%);
+  --tt-lobby-pri-hover: linear-gradient(180deg, rgba(56, 189, 248, 0.24) 0%, rgba(14, 165, 233, 0.15) 100%);
+  --tt-lobby-pri-border: rgba(56, 189, 248, 0.34);
+  --tt-lobby-pri-hover-border: rgba(56, 189, 248, 0.60);
+  --tt-lobby-pri-text: #a9d9f6;
+  --tt-lobby-pri-hover-text: #d7eefc;
+  --tt-lobby-pri-shadow: inset 0 1px 0 rgba(186, 230, 253, .10), 0 1px 3px rgba(0, 0, 0, .24);
+  --tt-lobby-pri-hover-shadow: inset 0 1px 0 rgba(186, 230, 253, .16), 0 3px 10px rgba(56, 189, 248, .16);
   --tt-lobby-sec-bg: linear-gradient(180deg, #1b2434 0%, #151d2b 100%);
   --tt-lobby-sec-hover: linear-gradient(180deg, #222e42 0%, #1a2436 100%);
-  --tt-lobby-sec-border: rgba(148, 163, 184, 0.22);
-  --tt-lobby-sec-text: #dce6f4;
-  --tt-lobby-sec-hover-text: #f8fbff;
+  --tt-lobby-sec-border: rgba(148, 163, 184, 0.20);
+  --tt-lobby-sec-text: #c2d0e3;
+  --tt-lobby-sec-hover-text: #dce7f5;
   --tt-lobby-sec-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 1px 3px rgba(0, 0, 0, .28);
   --tt-lobby-sec-hover-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), 0 3px 9px rgba(0, 0, 0, .36);
   --tt-lobby-disabled-bg: #141c29;
@@ -47,13 +47,13 @@
   overflow: clip;
   z-index: 70;
   pointer-events: none;
-  font: 600 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font: 500 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
   color: var(--tt-lobby-text);
 }
 
 :root[data-tt-theme="light"] .tt-lobby-tools {
-  --tt-lobby-text: #0f172a;
-  --tt-lobby-muted: #52647d;
+  --tt-lobby-text: #273449;
+  --tt-lobby-muted: #64748b;
   --tt-lobby-surface: #ffffff;
   --tt-lobby-card: #f6f8fc;
   --tt-lobby-card-hover: #edf2fa;
@@ -73,8 +73,8 @@
   --tt-lobby-sec-bg: linear-gradient(180deg, #ffffff 0%, #f5f8fc 100%);
   --tt-lobby-sec-hover: linear-gradient(180deg, #ffffff 0%, #edf3fb 100%);
   --tt-lobby-sec-border: rgba(15, 23, 42, 0.14);
-  --tt-lobby-sec-text: #1e293b;
-  --tt-lobby-sec-hover-text: #0f172a;
+  --tt-lobby-sec-text: #334155;
+  --tt-lobby-sec-hover-text: #1e293b;
   --tt-lobby-sec-shadow: inset 0 1px 0 #ffffff, 0 1px 3px rgba(15, 23, 42, .08);
   --tt-lobby-sec-hover-shadow: inset 0 1px 0 #ffffff, 0 2px 7px rgba(15, 23, 42, .12);
   --tt-lobby-disabled-bg: #f1f5f9;
@@ -221,16 +221,16 @@
   height: 30px;
   top: -1px;
   right: -1px;
-  grid-template-columns: minmax(0, 1fr) 14px;
-  gap: 3px;
-  padding: 0 10px;
+  grid-template-columns: minmax(0, 1fr) 12px;
+  gap: 2px;
+  padding: 0 clamp(6px, calc((var(--tt-room-button-width, 136px) - 72px) / 8 + 6px), 10px);
   border: 1px solid var(--tt-lobby-sec-border);
   border-radius: 7px;
   background: var(--tt-lobby-sec-bg);
   color: var(--tt-lobby-sec-text);
   box-shadow: var(--tt-lobby-sec-shadow);
-  font: 600 13px/1.35 system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-  font-size: clamp(11px, calc((var(--tt-room-button-width, 136px) - 28px) / 4), 13px);
+  font: 500 13px/1.35 system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  font-size: clamp(10px, calc((var(--tt-room-button-width, 136px) - 32px) / 4), 13px);
   transition: width .16s var(--tt-filter-ease), height .16s var(--tt-filter-ease),
     top .16s var(--tt-filter-ease), right .16s var(--tt-filter-ease), bottom .16s var(--tt-filter-ease),
     border-radius .16s var(--tt-filter-ease), background .14s ease, border-color .14s ease,
@@ -269,13 +269,13 @@
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .tt-lobby-room-shell .tt-lobby-find .tt-lobby-find-arrow {
   display: inline-grid;
-  width: 14px;
-  height: 14px;
+  width: 12px;
+  height: 12px;
   place-items: center;
   opacity: .72;
   transform: rotate(0deg);

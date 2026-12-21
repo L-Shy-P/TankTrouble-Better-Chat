@@ -6,7 +6,14 @@ A browser extension for [TankTrouble](https://tanktrouble.com/game). Keep a loca
 
 ## English
 
-### What's new in v4.1.0
+### What's new in v4.1.1
+
+- **Multi-Display Streaming & Auto-Sizing**: Fixes streaming messages stalling or list height freezing across multi-monitor focus switches (`window` blur / tab hide) and mixed-DPI / height-constrained monitor moves (`chatStreamIdleRefHeight` proportional scaling and viewport flip sync).
+- **In-Game Frame Rate & Auto-Scroll**: Eliminates per-frame style recalculation cascades on new messages (`@property` non-inherited fade & `style.order`), and restores reliable auto-scroll tracking.
+- **Browser Zoom & Narrow Lobby Layout**: Keeps the `Rooms` toolbar outside the game canvas under high zoom clipping, narrow sidebars, and vertical scrollbars.
+- **Popup Typography & Repo Links**: Softens popup title/label contrast and weight, and updates all repository/update URLs to `TankTrouble-Better-Chat`.
+
+#### v4.1.0 highlights
 
 - **Unified UI Themes (Dark Tech & Light Clean)**: Switch between **Dark Tech** and **Light Clean** in the extension popup; both the popup and all in-page buttons, lobby panels, chat settings, composer, multi-select toolbar, and copy menus update in sync.
 - **Idle Messages-Only Mode & Smoother Composer**: Added **Hide input box when idle** under Stream display settings; unified composer height/baseline and cross-fade transition between offline draft placeholders (localized in 12 languages) and live `Message` input.
@@ -36,7 +43,14 @@ Use the **gear beside the in-game chat** for layout and stream options. Use the 
 
 ## 简体中文
 
-### v4.1.0 更新内容
+### v4.1.1 更新内容
+
+- **多显示器流式显示与自动伸缩**：修复多显示器切窗失焦后编辑态卡死导致流式失效的问题，并按屏幕可用高度比例适配不同缩放/分辨率显示器切换时的流式收起高度与浮出方向。
+- **对局帧率与自动滚动**：优化新消息到达时的样式与滚动性能，消除短暂掉帧并修复消息列表偶尔不自动滚动的问题。
+- **浏览器缩放与房间按钮定位**：修复高缩放裁剪侧栏、窄侧栏及存在纵向滚动条时 `Rooms / 房间列表` 按钮被挤入地图画布或截断文字的问题。
+- **扩展面板视觉与仓库链接**：柔和弹窗标题文字对比度与字重，并将所有仓库与更新检测链接同步为 `TankTrouble-Better-Chat`。
+
+#### v4.1.0 更新内容
 
 - **双风格统一视觉（深色科技 / 浅色简洁）**：扩展弹窗支持一键切换**深色科技**与**浅色简洁**两种主题，扩展弹窗与游戏内房间按钮、聊天设置、输入区、多选工具栏及复制浮窗视觉完全统一。
 - **纯消息模式与输入过渡优化**：流式设置新增**空闲时隐藏输入框**；统一离线草稿（12 语言本地化）与官方 `Message` 输入框高度、基线与淡入过渡，消除高度跳动；优化备份页排版与按钮配色。

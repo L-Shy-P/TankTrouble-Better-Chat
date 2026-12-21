@@ -7,28 +7,28 @@
   --tt-ui-border: rgba(148, 163, 184, 0.19);
   --tt-ui-border-strong: rgba(56, 189, 248, 0.48);
   --tt-ui-accent-ring: rgba(56, 189, 248, 0.32);
-  --tt-ui-text: #e6edf7;
-  --tt-ui-text-muted: #8d9fb8;
+  --tt-ui-text: #c6d4e6;
+  --tt-ui-text-muted: #7f93ae;
   --tt-ui-accent: #38bdf8;
-  --tt-ui-accent-text: #7dd3fc;
-  --tt-ui-accent-soft: rgba(56, 189, 248, 0.12);
-  --tt-ui-switch-off: #273449;
+  --tt-ui-accent-text: #7cc8f5;
+  --tt-ui-accent-soft: rgba(56, 189, 248, 0.11);
+  --tt-ui-switch-off: #243145;
   --tt-ui-switch-on: linear-gradient(135deg, #0ea5e9, #38bdf8);
-  --tt-ui-btn-pri-bg: linear-gradient(180deg, rgba(56, 189, 248, 0.17) 0%, rgba(14, 165, 233, 0.10) 100%);
-  --tt-ui-btn-pri-hover: linear-gradient(180deg, rgba(56, 189, 248, 0.26) 0%, rgba(14, 165, 233, 0.16) 100%);
-  --tt-ui-btn-pri-border: rgba(56, 189, 248, 0.36);
-  --tt-ui-btn-pri-hover-border: rgba(56, 189, 248, 0.64);
-  --tt-ui-btn-pri-text: #bae6fd;
-  --tt-ui-btn-pri-hover-text: #f0f9ff;
-  --tt-ui-btn-pri-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.12), 0 1px 3px rgba(0, 0, 0, 0.24);
+  --tt-ui-btn-pri-bg: linear-gradient(180deg, rgba(56, 189, 248, 0.16) 0%, rgba(14, 165, 233, 0.09) 100%);
+  --tt-ui-btn-pri-hover: linear-gradient(180deg, rgba(56, 189, 248, 0.24) 0%, rgba(14, 165, 233, 0.15) 100%);
+  --tt-ui-btn-pri-border: rgba(56, 189, 248, 0.34);
+  --tt-ui-btn-pri-hover-border: rgba(56, 189, 248, 0.60);
+  --tt-ui-btn-pri-text: #a9d9f6;
+  --tt-ui-btn-pri-hover-text: #d7eefc;
+  --tt-ui-btn-pri-shadow: inset 0 1px 0 rgba(186, 230, 253, 0.10), 0 1px 3px rgba(0, 0, 0, 0.24);
   --tt-ui-btn-sec-bg: linear-gradient(180deg, #1b2434 0%, #151d2b 100%);
   --tt-ui-btn-sec-hover: linear-gradient(180deg, #222e42 0%, #1a2436 100%);
-  --tt-ui-btn-sec-border: rgba(148, 163, 184, 0.22);
-  --tt-ui-btn-sec-text: #dce6f4;
+  --tt-ui-btn-sec-border: rgba(148, 163, 184, 0.20);
+  --tt-ui-btn-sec-text: #c2d0e3;
   --tt-ui-shadow: 0 12px 30px rgba(0, 0, 0, 0.50);
   --tt-ui-compose-bg: #0f1623;
-  --tt-ui-compose-text: #e6edf7;
-  --tt-ui-compose-ph: #7f94b0;
+  --tt-ui-compose-text: #d5e1f0;
+  --tt-ui-compose-ph: #7c91ad;
   --tt-ui-compose-ring: rgba(56, 189, 248, 0.30);
   --tt-ui-compose-offline-bg: #121a28;
   --tt-ui-compose-offline-ring: rgba(148, 163, 184, 0.22);
@@ -45,8 +45,8 @@
   --tt-ui-border: rgba(15, 23, 42, 0.12);
   --tt-ui-border-strong: rgba(37, 99, 235, 0.42);
   --tt-ui-accent-ring: rgba(37, 99, 235, 0.26);
-  --tt-ui-text: #0f172a;
-  --tt-ui-text-muted: #52647d;
+  --tt-ui-text: #273449;
+  --tt-ui-text-muted: #64748b;
   --tt-ui-accent: #2563eb;
   --tt-ui-accent-text: #1d4ed8;
   --tt-ui-accent-soft: rgba(37, 99, 235, 0.08);
@@ -62,7 +62,7 @@
   --tt-ui-btn-sec-bg: linear-gradient(180deg, #ffffff 0%, #f5f8fc 100%);
   --tt-ui-btn-sec-hover: linear-gradient(180deg, #ffffff 0%, #edf3fb 100%);
   --tt-ui-btn-sec-border: rgba(15, 23, 42, 0.14);
-  --tt-ui-btn-sec-text: #1e293b;
+  --tt-ui-btn-sec-text: #334155;
   --tt-ui-shadow: 0 10px 26px rgba(15, 23, 42, 0.15);
   --tt-ui-compose-bg: #ffffff;
   --tt-ui-compose-text: #0f172a;
@@ -416,7 +416,7 @@
   padding: 8px var(--tt-heading-right, 12px) 5px var(--tt-heading-left, 36px);
   color: var(--tt-ui-accent-text);
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 500;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -548,8 +548,8 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background: #ffffff;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+  background: #d8e3f0;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.22);
   transition: transform .24s var(--tt-filter-ease);
 }
 
@@ -638,7 +638,7 @@
 
 /* Keep the native scrollable message list for the always-visible range.
    Only the zero-height mode uses expiring projected notifications. */
-#chat.tt-chat-viewport:has(> .tt-chat-feed) {
+#chat.tt-chat-viewport.tt-has-feed {
   --tt-chat-range: var(--tt-chat-range-track);
   --tt-chat-range: round(nearest, var(--tt-chat-range-track), 1px);
   --tt-chat-layout-range: var(--tt-chat-fixed-range, var(--tt-chat-range));
@@ -648,10 +648,10 @@
   transition: --tt-chat-range-track var(--tt-chat-range-ease);
 }
 #chat.tt-chat-viewport.tt-chat-stream-idle {
-  --tt-chat-range-track: min(var(--tt-chat-height-limit), var(--tt-stream-configured-height));
+  --tt-chat-range-track: min(var(--tt-chat-height-limit), var(--tt-stream-effective-height, var(--tt-stream-configured-height)));
 }
 #chat.tt-chat-viewport.tt-chat-stream-legacy-only { --tt-chat-range-track: 0px; }
-#chat.tt-chat-viewport:has(> .tt-chat-feed) .content > .body {
+#chat.tt-chat-viewport.tt-has-feed .content > .body {
   top: calc(var(--tt-chat-edge-y) - var(--tt-chat-side-offset) * var(--tt-chat-layout-range)) !important;
   width: var(--tt-chat-list-width) !important;
   height: var(--tt-chat-layout-range) !important;
@@ -661,30 +661,26 @@
   transition: width var(--tt-chat-range-ease),
     clip-path .2s ease, opacity .16s ease, visibility 0s;
 }
-#chat.tt-chat-viewport:is(.open, .opening):has(> .tt-chat-feed) .content > .body {
+#chat.tt-chat-viewport.tt-has-feed:is(.open, .opening) .content > .body {
   clip-path: inset(calc(var(--tt-chat-side-offset) * var(--tt-chat-hidden-range)) 0
     calc((1 - var(--tt-chat-side-offset)) * var(--tt-chat-hidden-range)) 0);
   /* The clip is driven by the single animated range, not a second transition. */
   transition-property: width, opacity, visibility;
 }
-/* The original fade uses the layout box edges. While that box stays fixed,
-   move its fade stops with the revealed edges and include the cropped rows. */
-#chat.tt-chat-viewport:is(.open, .opening):has(> .tt-chat-feed) .content > .body:not(.dragging) {
-  --tt-mask-top: calc(var(--tt-chat-side-offset) * var(--tt-chat-hidden-range));
-  --tt-mask-bottom: calc((1 - var(--tt-chat-side-offset)) * var(--tt-chat-hidden-range));
-  --tt-mask-gap-top: calc(var(--chat-scroll-top, 0px) + var(--tt-mask-top));
-  --tt-mask-gap-bottom: calc(var(--chat-scroll-bottom, 0px) + var(--tt-mask-bottom));
-  --tt-mask-width: min(40px, calc(var(--tt-chat-range) / 2));
+/* The original fade uses the layout box edges. Inline calc() avoids declaring
+   inherited custom properties on .body that would cascade to every .chatMessage
+   whenever --chat-scroll-top / --chat-scroll-bottom updates. */
+#chat.tt-chat-viewport.tt-has-feed:is(.open, .opening) .content > .body:not(.dragging) {
   mask-image: linear-gradient(to bottom,
-    transparent calc(var(--tt-mask-top) - (1px - min(var(--tt-mask-gap-top), 1px)) * 9999),
-    #000 calc(var(--tt-mask-top) + min(var(--tt-mask-gap-top), var(--tt-mask-width))),
-    #000 calc(100% - var(--tt-mask-bottom) - min(var(--tt-mask-gap-bottom), var(--tt-mask-width))),
-    transparent calc(100% - var(--tt-mask-bottom) + (1px - min(var(--tt-mask-gap-bottom), 1px)) * 9999));
+    transparent calc(var(--tt-chat-side-offset) * var(--tt-chat-hidden-range) - (1px - min(calc(var(--chat-scroll-top, 0px) + var(--tt-chat-side-offset) * var(--tt-chat-hidden-range)), 1px)) * 9999),
+    #000 calc(var(--tt-chat-side-offset) * var(--tt-chat-hidden-range) + min(calc(var(--chat-scroll-top, 0px) + var(--tt-chat-side-offset) * var(--tt-chat-hidden-range)), min(40px, calc(var(--tt-chat-range) / 2)))),
+    #000 calc(100% - (1 - var(--tt-chat-side-offset)) * var(--tt-chat-hidden-range) - min(calc(var(--chat-scroll-bottom, 0px) + (1 - var(--tt-chat-side-offset)) * var(--tt-chat-hidden-range)), min(40px, calc(var(--tt-chat-range) / 2)))),
+    transparent calc(100% - (1 - var(--tt-chat-side-offset)) * var(--tt-chat-hidden-range) + (1px - min(calc(var(--chat-scroll-bottom, 0px) + (1 - var(--tt-chat-side-offset)) * var(--tt-chat-hidden-range)), 1px)) * 9999));
 }
 #chat.tt-chat-viewport.tt-chat-stream-idle.tt-chat-stream-legacy-only > .ui-resizable-handle {
   display: none !important;
 }
-#chat.tt-chat-viewport:has(> .tt-chat-feed) > .ui-resizable-handle {
+#chat.tt-chat-viewport.tt-has-feed > .ui-resizable-handle {
   top: calc(var(--tt-chat-edge-y) + var(--tt-chat-side-sign) * var(--tt-chat-range)) !important;
   left: calc(var(--tt-chat-panel-x) + var(--tt-chat-list-width) + 20px) !important;
   transition: left var(--tt-chat-range-ease);
@@ -692,7 +688,7 @@
 }
 #chat.tt-chat-viewport[data-tt-range-drag],
 #chat.tt-chat-viewport[data-tt-range-drag] > .ui-resizable-handle { transition: none; }
-#chat.tt-chat-viewport[data-tt-range-drag]:has(> .tt-chat-feed) .content > .body {
+#chat.tt-chat-viewport.tt-has-feed[data-tt-range-drag] .content > .body {
   transition: opacity .18s ease, visibility 0s;
 }
 #chat.tt-chat-viewport[data-tt-range-drag].tt-chat-stream-transient .content > .body {
@@ -792,8 +788,8 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tt-chat-filter-dock, .tt-chat-filter-menu, .tt-chat-filter-menu *, .tt-chat-filter-menu *::after,
-  #chat .tt-chat-send, #chat .status.button, #chat .tt-chat-feed, #chat.tt-chat-viewport:has(> .tt-chat-feed),
-  #chat.tt-chat-viewport:has(> .tt-chat-feed) :is(.content > .body, .scrollbar, .ui-resizable-handle) {
+  #chat .tt-chat-send, #chat .status.button, #chat .tt-chat-feed, #chat.tt-chat-viewport.tt-has-feed,
+  #chat.tt-chat-viewport.tt-has-feed :is(.content > .body, .scrollbar, .ui-resizable-handle) {
     transition-duration: 0s !important;
     transition-delay: 0s !important;
   }
@@ -802,8 +798,8 @@
 
 /* Only extension-rendered projections need their own hover rule.
    Official live names use the website CSS and listener unchanged. */
-#chat:has(.content > form textarea:disabled):not(:has(textarea[data-tt-offline-draft]:not([hidden]))) :is(.tt-cached-rows,.tt-chat-feed) .username[data-tt-whisper-ready] { cursor: default; background-image: none; }
-#chat.tt-chat-stream-idle:has(.content > form textarea:enabled) .tt-chat-feed-stack .username[data-tt-whisper-ready] { pointer-events: auto; }
+#chat[data-tt-composer-state="disabled"] :is(.tt-cached-rows,.tt-chat-feed) .username[data-tt-whisper-ready] { cursor: default; background-image: none; }
+#chat.tt-chat-stream-idle[data-tt-composer-state="enabled"] .tt-chat-feed-stack .username[data-tt-whisper-ready] { pointer-events: auto; }
 
 /* The missing-name affordance itself uses the site's .username.foreign CSS. */
 .tt-history-mention-notice {
