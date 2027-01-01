@@ -550,6 +550,61 @@
       transition: max-height .3s ease, opacity .3s ease, padding .3s ease, margin .3s ease;
     }
 
+    body.is-tab {
+      width: 340px;
+      margin: 28px auto;
+      border: 2px solid var(--tt-border);
+      border-radius: 12px;
+      box-shadow: var(--tt-shadow-menu);
+      overflow: hidden;
+    }
+    body.is-win {
+      width: 100%;
+      min-width: 300px;
+      margin: 0;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+    }
+    .cache-summary.is-ok {
+      border-color: #208c3d;
+      color: #166534;
+      background: rgba(52, 184, 87, 0.14);
+      font-weight: 600;
+    }
+    :root[data-tt-theme="dark"] .cache-summary.is-ok {
+      color: #86efac;
+      border-color: #34b857;
+    }
+    .cache-summary.is-err {
+      border-color: #d32f2f;
+      color: #b91c1c;
+      background: rgba(239, 68, 68, 0.12);
+      font-weight: 600;
+    }
+    :root[data-tt-theme="dark"] .cache-summary.is-err {
+      color: #fca5a5;
+      border-color: #f45151;
+    }
+    .backup-drop {
+      margin: 8px 0 4px;
+      padding: 10px 10px;
+      border: 2px dashed var(--tt-border);
+      border-radius: 8px;
+      background: var(--tt-surface);
+      color: var(--tt-text-muted);
+      font-size: 11px;
+      text-align: center;
+      line-height: 1.4;
+      cursor: pointer;
+      transition: border-color .16s ease, background .16s ease, color .16s ease;
+    }
+    .backup-drop:hover,
+    .backup-drop.dragover {
+      border-color: var(--tt-accent);
+      background: var(--tt-accent-soft);
+      color: var(--tt-accent-text);
+    }
     .footer { padding: 6px 16px; text-align: center; border-top: 1px solid var(--tt-border); font-size: 10px; color: var(--tt-text-faint); }
     .footer a { color: var(--tt-accent-text); text-decoration: none; }
   </style>
@@ -830,9 +885,10 @@
             <button class="cache-btn" id="fullImportBtn" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 20h14"/></svg><span class="btn-label">Full Import</span></button>
             <button class="cache-btn" id="fullExportBtn" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 20h14"/></svg><span class="btn-label">Full Export</span></button>
           </div>
+          <div class="backup-drop" id="backupDrop">Drop a .json backup file here (or click buttons above)</div>
           <!-- 隐藏的文件选择器：导入配置/完整备份用 -->
-          <input type="file" id="cfgFile" accept=".json,application/json" style="display:none;">
-          <input type="file" id="fullFile" accept=".json,application/json" style="display:none;">
+          <input type="file" id="cfgFile" accept=".json,.txt,application/json,text/plain" style="display:none;">
+          <input type="file" id="fullFile" accept=".json,.txt,application/json,text/plain" style="display:none;">
         </div>
 
         <!-- ===== 空间管理：年 ===== -->

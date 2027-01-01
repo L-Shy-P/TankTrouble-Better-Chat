@@ -86,6 +86,8 @@ var T = {
   fullExported:{ en:"Full backup exported ({0} msgs)", zh:"完整备份已导出（{0} 条消息）", ja:"完全バックアップを書き出しました（{0}件）", ko:"전체 백업을 내보냈습니다 ({0}개 메시지)", ru:"Полная копия экспортирована ({0} сообщ.)", ar:"تم تصدير النسخة الكاملة ({0} رسالة)", fr:"Sauvegarde complète exportée ({0} msgs)", es:"Copia completa exportada ({0} msgs)", de:"Voll-Backup exportiert ({0} Nachr.)", pt:"Backup completo exportado ({0} msgs)", vi:"Đã xuất sao lưu đầy đủ ({0} tin)", bn:"সম্পূর্ণ ব্যাকআপ রপ্তানি হয়েছে ({0} বার্তা)" },
   cfgImportOk:{ en:"Config imported — reload the game page to apply", zh:"配置已导入，刷新游戏页面后生效", ja:"設定を読み込みました。ゲームページを再読み込みしてください", ko:"설정을 가져왔습니다. 게임 페이지를 새로고침하세요", ru:"Настройки импортированы — перезагрузите страницу игры", ar:"تم استيراد الإعدادات — حدّث صفحة اللعبة", fr:"Réglages importés — rechargez la page du jeu", es:"Ajustes importados: recarga la página del juego", de:"Einstellungen importiert — Spielseite neu laden", pt:"Configurações importadas — recarregue a página do jogo", vi:"Đã nhập cấu hình — tải lại trang game để áp dụng", bn:"কনফিগ আমদানি হয়েছে — গেম পেজ রিফ্রেশ করুন" },
   fullImportOk:{ en:"Full backup restored — reload the game page to apply", zh:"完整备份已恢复，刷新游戏页面后生效", ja:"完全バックアップを復元しました。ゲームページを再読み込みしてください", ko:"전체 백업이 복원되었습니다. 게임 페이지를 새로고침하세요", ru:"Полная копия восстановлена — перезагрузите страницу игры", ar:"تمت استعادة النسخة الكاملة — حدّث صفحة اللعبة", fr:"Sauvegarde complète restaurée — rechargez la page", es:"Copia completa restaurada: recarga la página", de:"Voll-Backup wiederhergestellt — Spielseite neu laden", pt:"Backup completo restaurado — recarregue a página", vi:"Đã khôi phục sao lưu đầy đủ — tải lại trang game để áp dụng", bn:"সম্পূর্ণ ব্যাকআপ পুনরুদ্ধার হয়েছে — গেম পেজ রিফ্রেশ করুন" },
+  backupDrop:{ en:"Drop a .json backup file here (or click buttons above)", zh:"将 .json 备份文件拖到此处导入（或点击上方按钮）", ja:".json バックアップファイルをここにドロップ", ko:".json 백업 파일을 여기에 끌어다 놓으세요", ru:"Перетащите .json файл резервной копии сюда", ar:"اسحب ملف النسخة الاحتياطية .json هنا", fr:"Déposez un fichier de sauvegarde .json ici", es:"Arrastra un archivo de respaldo .json aquí", de:".json-Sicherungsdatei hier ablegen", pt:"Arraste um arquivo de backup .json aqui", vi:"Kéo thả tệp sao lưu .json vào đây", bn:"এখানে .json ব্যাকআপ ফাইল ড্রপ করুন" },
+  backupWinHint:{ en:"Ready to import — click the highlighted button above or drop your .json file below.", zh:"已就绪 — 点击上方高亮按钮选择 .json 文件，或直接拖到下方区域导入。", ja:"準備完了 — 上のボタンをクリックするか、下の枠に .json をドロップしてください。", ko:"가져오기 준비됨 — 위 강조 버튼을 클릭하거나 아래에 .json 파일을 놓으세요.", ru:"Готово к импорту — нажмите выделенную кнопку выше или перетащите .json ниже.", ar:"جاهز للاستيراد — انقر الزر المميز أعلاه أو اسحب ملف .json للأسفل.", fr:"Prêt à importer — cliquez sur le bouton ci-dessus ou déposez votre fichier .json.", es:"Listo para importar — pulsa el botón resaltado o suelta tu archivo .json abajo.", de:"Bereit zum Import — klicke oben auf den Button oder lege die .json-Datei ab.", pt:"Pronto para importar — clique no botão destacado ou solte o arquivo .json abaixo.", vi:"Sẵn sàng nhập — bấm nút nổi bật phía trên hoặc kéo thả tệp .json vào bên dưới.", bn:"আমদানির জন্য প্রস্তুত — উপরের বাটনে ক্লিক করুন বা নিচে .json ফাইল ড্রপ করুন।" },
   cfgImportBad:{ en:"Not a valid backup file", zh:"不是有效的备份文件", ja:"有効なバックアップファイルではありません", ko:"유효한 백업 파일이 아닙니다", ru:"Недопустимый файл резервной копии", ar:"ملف نسخ احتياطي غير صالح", fr:"Fichier de sauvegarde invalide", es:"Archivo de respaldo no válido", de:"Ungültige Sicherungsdatei", pt:"Arquivo de backup inválido", vi:"Tệp sao lưu không hợp lệ", bn:"বৈধ ব্যাকআপ ফাইল নয়" },
   cacheWarn:{ en:"Cache is OFF: chat history will not be restored after refresh. Existing cached data is kept and can be managed in Cache Settings.", zh:"已关闭缓存：刷新页面后聊天记录将不再恢复。已缓存的数据仍会保留，可在「缓存设置」中管理。", ja:"キャッシュOFF：更新後にチャット履歴は復元されません。既存のキャッシュは保持され、キャッシュ設定で管理できます。", ko:"캐시 꺼짐: 새로고침 후 채팅 기록이 복원되지 않습니다. 기존 캐시는 유지되며 캐시 설정에서 관리할 수 있습니다.", ru:"Кэш выключен: история чата не восстановится после обновления. Существующие данные сохраняются и доступны в настройках кэша.", ar:"الذاكرة المؤقتة مغلقة: لن يُستعاد سجل الدردشة بعد التحديث. تبقى البيانات المخزنة ويمكن إدارتها في إعدادات الذاكرة.", fr:"Cache désactivé : l'historique ne sera pas restauré après actualisation. Les données existantes sont conservées et gérables dans les paramètres du cache.", es:"Caché desactivada: el historial no se restaurará al recargar. Los datos existentes se conservan y se gestionan en Ajustes de caché.", de:"Cache AUS: Der Chatverlauf wird nach dem Neuladen nicht wiederhergestellt. Vorhandene Daten bleiben erhalten und sind in den Cache-Einstellungen verwaltbar.", pt:"Cache desativado: o histórico não será restaurado após atualizar. Os dados existentes são mantidos e gerenciáveis nas configurações do cache.", vi:"Bộ nhớ đệm TẮT: lịch sử chat sẽ không được khôi phục sau khi tải lại. Dữ liệu đã lưu vẫn được giữ và có thể quản lý trong Cài đặt bộ nhớ đệm.", bn:"ক্যাশ বন্ধ: রিফ্রেশের পর চ্যাট ইতিহাস পুনরুদ্ধার হবে না। বিদ্যমান ক্যাশ সংরক্ষিত থাকবে এবং ক্যাশ সেটিংসে ব্যবস্থাপনা করা যাবে।" },
   storage:{ en:"Storage used", zh:"已用空间", ja:"使用容量", ko:"사용 용량", ru:"Занято", ar:"المساحة المستخدمة", fr:"Espace utilisé", es:"Espacio usado", de:"Belegter Speicher", pt:"Espaço usado", vi:"Dung lượng đã dùng", bn:"ব্যবহৃত স্টোরেজ" },
@@ -142,6 +144,12 @@ var settingCache = document.getElementById("settingCache");
 var settingBackup = document.getElementById("settingBackup");
 var backupTitle = document.getElementById("backupTitle");
 var backupHint = document.getElementById("backupHint");
+var backupDrop = document.getElementById("backupDrop");
+var URL_PARAMS = new URLSearchParams(location.search);
+var IS_TAB_VIEW = URL_PARAMS.has("tab");
+var IS_WIN_VIEW = URL_PARAMS.get("win") === "1";
+var IMPORT_MODE = URL_PARAMS.get("mode") || "";
+if (IS_TAB_VIEW) document.body.classList.add(IS_WIN_VIEW ? "is-win" : "is-tab");
 var cfgExportBtn = document.getElementById("cfgExportBtn");
 var cfgImportBtn = document.getElementById("cfgImportBtn");
 var cfgFile = document.getElementById("cfgFile");
@@ -239,7 +247,8 @@ function localize(l) {
   cacheMgrBtn.textContent = t("spaceMgr", l);
   cacheTrashBtn.textContent = t("trash", l);
   if (backupTitle) backupTitle.textContent = t("backupTitle", l);
-  if (backupHint) backupHint.textContent = t("backupHint", l);
+  if (backupHint) { backupHint.classList.remove("is-ok", "is-err"); backupHint.textContent = (IS_TAB_VIEW && URL_PARAMS.get("tab") === "backup") ? t("backupWinHint", l) : t("backupHint", l); }
+  if (backupDrop) backupDrop.textContent = t("backupDrop", l);
   function setBtnLabel(btn, text) {
     if (!btn) return;
     var span = btn.querySelector(".btn-label");
@@ -409,7 +418,8 @@ try {
     checkVersion();
     requestAnimationFrame(function () {
       document.body.classList.add("open");
-      syncPagesHeight(false);
+      if (IS_TAB_VIEW && URL_PARAMS.get("tab") === "backup") jumpToPageInstant("pageBackup");
+      else syncPagesHeight(false);
     });
     setTimeout(function () { void document.body.offsetHeight; requestAnimationFrame(function () { for (var lu = 0; lu < initLocks.length; lu++) { initLocks[lu].classList.remove("init-lock"); } document.body.classList.remove("pre-open"); initLangWheel(); }); }, 600);
   });
@@ -423,7 +433,8 @@ try {
   cacheKeepInp.value = 0;
   requestAnimationFrame(function () {
     document.body.classList.add("open");
-    syncPagesHeight(false);
+    if (IS_TAB_VIEW && URL_PARAMS.get("tab") === "backup") jumpToPageInstant("pageBackup");
+    else syncPagesHeight(false);
   });
   setTimeout(function () { void document.body.offsetHeight; requestAnimationFrame(function () { for (var lu2 = 0; lu2 < initLocks2.length; lu2++) { initLocks2[lu2].classList.remove("init-lock"); } document.body.classList.remove("pre-open"); initLangWheel(); }); }, 600);
 }
@@ -591,6 +602,25 @@ function goPage(target, push) {
   });
   try { closeDropdown(fmtDD); } catch (e) {}
   try { closeDropdown(langDD); } catch (e) {}
+}
+function jumpToPageInstant(pageId) {
+  var el = document.getElementById(pageId);
+  var idx = _pageEls.indexOf(el);
+  if (idx < 0) { syncPagesHeight(false); return; }
+  _pageIdx = idx;
+  for (var i = 0; i < _pageEls.length; i++) {
+    if (_pageEls[i]) _pageEls[i].style.display = (i === idx) ? "" : "none";
+  }
+  pageTrack.style.transition = "none";
+  pageTrack.style.transform = "translateX(" + (-idx * 100) + "%)";
+  void pageTrack.offsetHeight;
+  pageTrack.style.transition = "";
+  onPageShown(idx);
+  if (pageId === "pageBackup") {
+    if (cfgImportBtn) cfgImportBtn.classList.toggle("cache-btn--primary", IMPORT_MODE === "cfg");
+    if (fullImportBtn) fullImportBtn.classList.toggle("cache-btn--primary", IMPORT_MODE === "full");
+  }
+  syncPagesHeight(false);
 }
 function goBack() {
   var prev = _pageStack.length ? _pageStack.pop() : 0;
@@ -1199,6 +1229,10 @@ function fmtClock(ts) {
   var d = new Date(ts);
   return pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
 }
+function fmtStamp(ts) {
+  var d = new Date(ts);
+  return ymd(d) + " " + fmtClock(ts);
+}
 function fillTpl(str, vals) {
   for (var i = 0; i < vals.length; i++) str = str.replace("{" + i + "}", vals[i]);
   return str;
@@ -1446,7 +1480,8 @@ function autoClean(cb) {
 
 // ---- 导出 / 打开文件夹 ----
 function downloadText(name, text) {
-  var blob = new Blob([text], { type: "text/plain;charset=utf-8" });
+  var mime = /\.json$/i.test(name) ? "application/json;charset=utf-8" : "text/plain;charset=utf-8";
+  var blob = new Blob([text], { type: mime });
   var url = URL.createObjectURL(blob);
   try {
     if (chrome.downloads && chrome.downloads.download) {
@@ -1494,7 +1529,7 @@ function exportOneDay() {
 var BACKUP_KEYS = [
   "encodeEnabled", "decodeEnabled", "signatureEnabled", "format", "lang",
   "versionEnabled", "mirrorEnabled", "reverseChat", "copyDirLabel",
-  "barAlways", "cacheEnabled", "cacheChunk", "cacheKeep", "chatFilters", "chatBubblePosition", "chatListOpen", "chatPanelSize", "chatStreamIdleHeight", "chatStreamIdleRefHeight", "uiTheme"
+  "barAlways", "cacheEnabled", "cacheChunk", "cacheKeep", "chatFilters", "chatBubblePosition", "chatListOpen", "chatPanelSize", "chatStreamIdleHeight", "chatStreamIdleRefHeight", "uiTheme", "copyLastCount"
 ];
 
 function numericConfig(value, ranges) {
@@ -1537,8 +1572,10 @@ function sanitizeBackupConfig(raw) {
       if (ok) v = { x: v.x, y: v.y };
     } else if (k === "chatPanelSize") {
       ok = !!v && Number.isFinite(v.width) && v.width > 0 && v.width <= 32768 &&
-        Number.isFinite(v.height) && v.height > 0 && v.height <= 500;
+        Number.isFinite(v.height) && v.height > 0 && v.height <= 32768;
       if (ok) v = { width: v.width, height: v.height };
+    } else if (k === "copyLastCount") {
+      ok = Number.isInteger(v) && v >= 1 && v <= 500;
     } else if (k === "chatStreamIdleHeight" || k === "chatStreamIdleRefHeight") {
       ok = v === null || (Number.isInteger(v) && v >= 0 && v <= 32768);
     } else if (k === "chatListOpen") {
@@ -1605,47 +1642,65 @@ function exportFullBackup() {
   });
 }
 
+function setBackupStatus(text, state) {
+  if (!backupHint) return;
+  backupHint.classList.remove("is-ok", "is-err");
+  if (state === "ok") backupHint.classList.add("is-ok");
+  else if (state === "err") backupHint.classList.add("is-err");
+  backupHint.textContent = text;
+  syncPagesHeight(true);
+}
+
 function importConfigFile(file) {
   if (!file) return;
   var reader = new FileReader();
   reader.onload = function () {
-    var bad = function () { if (backupHint) backupHint.textContent = t("cfgImportBad", lang); };
+    var bad = function (reason) {
+      if (reason) console.warn("[popup] import failed:", reason);
+      setBackupStatus(t("cfgImportBad", lang) + (reason ? " (" + reason + ")" : ""), "err");
+    };
+    var rawText = String(reader.result || "").replace(/^\uFEFF/, "").trim();
     var data;
-    try { data = JSON.parse(String(reader.result || "")); } catch (e) { bad(); return; }
-    if (!data || typeof data !== "object") { bad(); return; }
-    if (data.kind === "full-backup" && data.history && typeof data.history === "object") {
+    try { data = JSON.parse(rawText); } catch (e) { bad(e && e.message); return; }
+    if (!data || typeof data !== "object") { bad("not object"); return; }
+    var isFull = data.kind === "full-backup" || (!data.kind && data.history && typeof data.history === "object");
+    if (isFull) {
+      var historyObj = (data.history && typeof data.history === "object") ? data.history : {};
       var parsedFull = sanitizeBackupConfig(data.config || {});
       var applyHistory = function () {
-        chrome.runtime.sendMessage({ channel: "tt-history", action: "importBackup", backup: data.history }).then(function (reply) {
-          if (!reply || !reply.ok) throw new Error("Import failed");
-          if (backupHint) backupHint.textContent = t("fullImportOk", lang);
-          try { refreshFromStorage(); } catch (e) {}
+        chrome.runtime.sendMessage({ channel: "tt-history", action: "importBackup", backup: historyObj }, function (reply) {
+          if (chrome.runtime.lastError) { bad(chrome.runtime.lastError.message); return; }
+          if (!reply || !reply.ok) { bad((reply && reply.error) || "Import failed"); return; }
+          refreshFromStorage(function () {
+            setBackupStatus(t("fullImportOk", lang), "ok");
+          });
           loadCacheIndex();
-        }).catch(function () { bad(); });
+        });
       };
       if (parsedFull.count) {
         chrome.storage.local.set(parsedFull.out, function () {
-          if (chrome.runtime.lastError) { bad(); return; }
+          if (chrome.runtime.lastError) { bad(chrome.runtime.lastError.message); return; }
           applyHistory();
         });
       } else applyHistory();
       return;
     }
-    if (data.kind !== "config" || !data.config || typeof data.config !== "object") { bad(); return; }
+    var isCfg = data.kind === "config" || (!data.kind && data.config && typeof data.config === "object");
+    if (!isCfg || !data.config || typeof data.config !== "object") { bad("bad format"); return; }
     var parsed = sanitizeBackupConfig(data.config);
-    if (!parsed.count) { bad(); return; }
+    if (!parsed.count) { bad("empty config"); return; }
     chrome.storage.local.set(parsed.out, function () {
-      if (chrome.runtime.lastError) { console.warn("[popup] 导入配置失败:", chrome.runtime.lastError.message); bad(); return; }
-      if (backupHint) backupHint.textContent = t("cfgImportOk", lang);
-      // 用新设置重刷界面（不重开 popup）
-      try { refreshFromStorage(); } catch (e) {}
+      if (chrome.runtime.lastError) { bad(chrome.runtime.lastError.message); return; }
+      refreshFromStorage(function () {
+        setBackupStatus(t("cfgImportOk", lang), "ok");
+      });
     });
   };
-  reader.onerror = function () { if (backupHint) backupHint.textContent = t("cfgImportBad", lang); };
+  reader.onerror = function () { setBackupStatus(t("cfgImportBad", lang), "err"); };
   reader.readAsText(file);
 }
 // 导入成功后把控件刷成新值（不重开 popup）：只同步控件 ↔ storage，不碰布局/版本检查。
-function refreshFromStorage() {
+function refreshFromStorage(doneCb) {
   chrome.storage.local.get(BACKUP_KEYS, function (d) {
     if (chrome.runtime.lastError) return;
     tglOn.checked = d.encodeEnabled === true;
@@ -1669,6 +1724,7 @@ function refreshFromStorage() {
     setLangText(lang);
     localize(lang);
     try { layoutLang(); } catch (e) {}
+    if (typeof doneCb === "function") doneCb();
     syncPagesHeight(true);
   });
 }
@@ -1750,21 +1806,80 @@ if (themePills) themePills.addEventListener("click", function (e) {
   save("uiTheme", next);
 });
 
-// 配置备份页
+// 配置备份页：macOS/Linux 扩展弹窗内打开系统文件选择框会导致弹窗失焦关闭；
+// 且在独立 PWA 窗口里用 tabs.create 会把标签页开到后台浏览器窗口。
+// 因此在弹窗模式下点击导入时，优先用 chrome.windows.create 打开置顶独立小窗（回退 window.open / tabs.create / 直接选文件），
+// 窗口内选择文件或拖拽 .json 均稳定生效。
+function triggerImportPicker(inputEl, mode) {
+  if (IS_TAB_VIEW) {
+    if (inputEl) inputEl.click();
+    return;
+  }
+  var winUrl = chrome.runtime.getURL("popup.html?tab=backup&win=1" + (mode ? "&mode=" + encodeURIComponent(mode) : ""));
+  var fallbackOpen = function () {
+    try {
+      var opened = window.open(winUrl, "ttBetterChatBackup", "popup=yes,width=360,height=470");
+      if (opened) { window.close(); return; }
+    } catch (e) {}
+    if (chrome.tabs && typeof chrome.tabs.create === "function") {
+      chrome.tabs.create({ url: chrome.runtime.getURL("popup.html?tab=backup" + (mode ? "&mode=" + encodeURIComponent(mode) : "")), active: true }, function (tab) {
+        if (chrome.runtime.lastError || !tab) {
+          if (inputEl) inputEl.click();
+        } else {
+          window.close();
+        }
+      });
+      return;
+    }
+    if (inputEl) inputEl.click();
+  };
+  if (chrome.windows && typeof chrome.windows.create === "function") {
+    try {
+      chrome.windows.create({ url: winUrl, type: "popup", width: 360, height: 470, focused: true }, function (win) {
+        if (chrome.runtime.lastError || !win) {
+          fallbackOpen();
+          return;
+        }
+        try { chrome.windows.update(win.id, { focused: true }); } catch (e) {}
+        window.close();
+      });
+      return;
+    } catch (e) {}
+  }
+  fallbackOpen();
+}
 if (cfgExportBtn) cfgExportBtn.addEventListener("click", exportConfig);
-if (cfgImportBtn) cfgImportBtn.addEventListener("click", function () { if (cfgFile) cfgFile.click(); });
+if (cfgImportBtn) cfgImportBtn.addEventListener("click", function () { triggerImportPicker(cfgFile, "cfg"); });
 if (cfgFile) cfgFile.addEventListener("change", function () {
   var f = this.files && this.files[0];
   importConfigFile(f);
   this.value = "";   // 允许连续导入同一个文件
 });
 if (fullExportBtn) fullExportBtn.addEventListener("click", exportFullBackup);
-if (fullImportBtn) fullImportBtn.addEventListener("click", function () { if (fullFile) fullFile.click(); });
+if (fullImportBtn) fullImportBtn.addEventListener("click", function () { triggerImportPicker(fullFile, "full"); });
 if (fullFile) fullFile.addEventListener("change", function () {
   var f = this.files && this.files[0];
   importConfigFile(f);
   this.value = "";
 });
+window.addEventListener("dragover", function (e) { e.preventDefault(); });
+window.addEventListener("drop", function (e) { e.preventDefault(); });
+if (backupDrop) {
+  backupDrop.addEventListener("click", function () { triggerImportPicker(fullFile, "full"); });
+  backupDrop.addEventListener("dragover", function (e) {
+    e.preventDefault();
+    backupDrop.classList.add("dragover");
+  });
+  backupDrop.addEventListener("dragleave", function () {
+    backupDrop.classList.remove("dragover");
+  });
+  backupDrop.addEventListener("drop", function (e) {
+    e.preventDefault();
+    backupDrop.classList.remove("dragover");
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) importConfigFile(f);
+  });
+}
 trashClearBtn.addEventListener("click", function () {
   emptyTrash(function () { loadCacheIndex(function () { renderTrash(); }); });
 });
@@ -1833,7 +1948,10 @@ function onPageShown(idx) {
     return true;
   } else if (id === "pageBackup") {
     // 每次进来把提示还原成常规说明（上一次导入/导出的结果文案不残留）
-    if (backupHint) backupHint.textContent = t("backupHint", lang);
+    if (backupHint) {
+      backupHint.classList.remove("is-ok", "is-err");
+      backupHint.textContent = (IS_TAB_VIEW && URL_PARAMS.get("tab") === "backup") ? t("backupWinHint", lang) : t("backupHint", lang);
+    }
     return false;
   }
   return false;
