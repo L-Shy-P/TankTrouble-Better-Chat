@@ -1,4 +1,4 @@
-// TankTrouble Better Chat — Popup (V4.1.1)
+// TankTrouble Better Chat — Popup (V4.2.0)
 
 var BASE = "https://github.com/L-Shy-P/TankTrouble-Better-Chat";
 
@@ -8,7 +8,7 @@ var T = {
   sig:   { en:"Signature", zh:"扩展签名", ja:"署名", ko:"서명", ru:"Подпись", ar:"توقيع", fr:"Signature", es:"Firma", de:"Signatur", pt:"Assinatura", vi:"Chữ ký", bn:"স্বাক্ষর" },
   sigD:  { en:"Append [Chat Unblocker] tag for non-users", zh:"为未安装扩展的玩家显示签名", ja:"未インストールのプレイヤーに署名を表示", ko:"확장을 설치하지 않은 플레이어에게 서명 표시", ru:"Показать подпись для игроков без расширения", ar:"إظهار توقيع للاعبين بدون الملحق", fr:"Afficher la signature pour les joueurs sans extension", es:"Mostrar firma para jugadores sin extensión", de:"Signatur für Spieler ohne Erweiterung anzeigen", pt:"Mostrar assinatura para jogadores sem extensão", vi:"Thêm thẻ [Chat Unblocker] cho người chưa cài tiện ích", bn:"অন্য ব্যবহারকারীদের জন্য [Chat Unblocker] ট্যাগ যোগ করুন" },
   ver:   { en:"Version Tag", zh:"版本号", ja:"バージョンタグ", ko:"버전 태그", ru:"Тег версии", ar:"علامة الإصدار", fr:"Tag de version", es:"Etiqueta de versión", de:"Versionstag", pt:"Tag de versão", vi:"Thẻ phiên bản", bn:"সংস্করণ ট্যাগ" },
-  verD:  { en:"Show \" | v4.1.1\" etc. version tags in decoded messages", zh:"在解码消息中显示\" | v4.1.1\"等版本号标识", ja:"デコードされたメッセージに\" | v4.1.1\"などのバージョンタグを表示", ko:"디코딩된 메시지에\" | v4.1.1\" 등의 버전 태그 표시", ru:"Показывать \" | v4.1.1\" и другие теги версий в декодированных сообщениях", ar:"إظهار \" | v4.1.1\" وغيرها من علامات الإصدار في الرسائل المفككة", fr:"Afficher \" | v4.1.1\" etc. dans les messages décodés", es:"Mostrar \" | v4.1.1\" etc. etiquetas de versión en mensajes decodificados", de:"\" | v4.1.1\" usw. Versionstags in dekodierten Nachrichten anzeigen", pt:"Mostrar \" | v4.1.1\" etc. tags de versão em mensagens decodificadas", vi:"Hiện thẻ phiên bản như \" | v4.1.1\" trong tin nhắn đã giải mã", bn:"ডিকোড করা বার্তায় \" | v4.1.1\" ইত্যাদি সংস্করণ ট্যাগ দেখান" },
+  verD:  { en:"Show \" | v4.2.0\" etc. version tags in decoded messages", zh:"在解码消息中显示\" | v4.2.0\"等版本号标识", ja:"デコードされたメッセージに\" | v4.2.0\"などのバージョンタグを表示", ko:"디코딩된 메시지에\" | v4.2.0\" 등의 버전 태그 표시", ru:"Показывать \" | v4.2.0\" и другие теги версий в декодированных сообщениях", ar:"إظهار \" | v4.2.0\" وغيرها من علامات الإصدار في الرسائل المفككة", fr:"Afficher \" | v4.2.0\" etc. dans les messages décodés", es:"Mostrar \" | v4.2.0\" etc. etiquetas de versión en mensajes decodificados", de:"\" | v4.2.0\" usw. Versionstags in dekodierten Nachrichten anzeigen", pt:"Mostrar \" | v4.2.0\" etc. tags de versão em mensagens decodificadas", vi:"Hiện thẻ phiên bản như \" | v4.2.0\" trong tin nhắn đã giải mã", bn:"ডিকোড করা বার্তায় \" | v4.2.0\" ইত্যাদি সংস্করণ ট্যাগ দেখান" },
   sigLock:{ en:"Signature is required in V1.2 mode", zh:"V1.2模式下签名必须开启", ja:"V1.2モードでは署名が必要です", ko:"V1.2 모드에서는 서명이 필요합니다", ru:"Подпись обязательна в режиме V1.2", ar:"التوقيع مطلوب في وضع V1.2", fr:"La signature est requise en mode V1.2", es:"La firma es requerida en modo V1.2", de:"Signatur ist im V1.2-Modus erforderlich", pt:"Assinatura é obrigatória no modo V1.2", vi:"Bắt buộc bật chữ ký ở chế độ V1.2", bn:"V1.2 মোডে স্বাক্ষর আবশ্যক" },
   sigV1Warn:{ en:"Warning: If you turn off the signature, V1.2 users will not be able to see your message content.", zh:"警告：关闭签名后，V1.2用户将无法看到你的消息内容。", ja:"警告：署名をオフにすると、V1.2ユーザーはメッセージ内容を表示できません。", ko:"경고: 서명을 끄면 V1.2 사용자는 메시지 내용을 볼 수 없습니다.", ru:"Внимание: Если вы отключите подпись, пользователи V1.2 не смогут видеть ваши сообщения.", ar:"تحذير: إذا قمت بإيقاف التوقيع، لن يتمكن مستخدمو V1.2 من رؤية محتوى رسالتك.", fr:"Avertissement : Si vous désactivez la signature, les utilisateurs V1.2 ne pourront pas voir votre message.", es:"Advertencia: Si desactivas la firma, los usuarios V1.2 no podrán ver tu mensaje.", de:"Warnung: Wenn du die Signatur ausschaltest, können V1.2-Nutzer deine Nachricht nicht sehen.", pt:"Aviso: Se você desativar a assinatura, os usuários V1.2 não poderão ver sua mensagem.", vi:"Cảnh báo: Nếu tắt chữ ký, người dùng V1.2 sẽ không thấy nội dung tin nhắn của bạn.", bn:"সতর্কতা: স্বাক্ষর বন্ধ করলে V1.2 ব্যবহারকারীরা আপনার বার্তার বিষয়বস্তু দেখতে পাবে না।" },
   fmt:   { en:"Message Format", zh:"消息格式", ja:"メッセージ形式", ko:"메시지 형식", ru:"Формат сообщения", ar:"تنسيق الرسالة", fr:"Format du message", es:"Formato del mensaje", de:"Nachrichtenformat", pt:"Formato da mensagem", vi:"Định dạng tin nhắn", bn:"বার্তার ফরম্যাট" },
@@ -80,8 +80,8 @@ var T = {
   fullImport:{ en:"Full Import", zh:"导入完整备份", ja:"完全インポート", ko:"전체 가져오기", ru:"Полный импорт", ar:"استيراد الكل", fr:"Import complet", es:"Importar todo", de:"Voll-Import", pt:"Importar tudo", vi:"Nhập đầy đủ", bn:"পূর্ণ আমদানি" },
   uiTheme:{ en:"UI Style", zh:"界面风格", ja:"UIスタイル", ko:"UI 스타일", ru:"Стиль интерфейса", ar:"نمط الواجهة", fr:"Style d'interface", es:"Estilo de interfaz", de:"UI-Stil", pt:"Estilo da interface", vi:"Kiểu giao diện", bn:"UI স্টাইল" },
   uiThemeD:{ en:"Unify popup & in-page buttons", zh:"统一弹窗与页面内按钮视觉风格", ja:"ポップアップと画面内ボタンを統一", ko:"팝업과 페이지 내 버튼 스타일 통일", ru:"Единый стиль окна и кнопок", ar:"توحيد مظهر النافذة وأزرار الصفحة", fr:"Unifier popup et boutons en jeu", es:"Unificar panel y botones en página", de:"Popup & Seiten-Buttons angleichen", pt:"Unificar painel e botões na página", vi:"Đồng bộ popup và nút trên trang", bn:"পপআপ ও পেজ বাটন একীভূত করুন" },
-  themeDark:{ en:"Dark Tech", zh:"深色科技", ja:"ダークテック", ko:"다크 테크", ru:"Тёмная", ar:"تقني داكن", fr:"Sombre Tech", es:"Oscuro Tech", de:"Dunkel Tech", pt:"Escuro Tech", vi:"Tối Công nghệ", bn:"ডার্ক টেক" },
-  themeLight:{ en:"Light Clean", zh:"浅色简洁", ja:"ライトシンプル", ko:"라이트 심플", ru:"Светлая", ar:"فاتح بسيط", fr:"Clair Épuré", es:"Claro Simple", de:"Hell Schlicht", pt:"Claro Simples", vi:"Sáng Tối giản", bn:"লাইট সিম্পল" },
+  themeDark:{ en:"Dark", zh:"深色", ja:"ダーク", ko:"다크", ru:"Тёмная", ar:"داكن", fr:"Sombre", es:"Oscuro", de:"Dunkel", pt:"Escuro", vi:"Tối", bn:"ডার্ক" },
+  themeLight:{ en:"Light", zh:"浅色", ja:"ライト", ko:"라이트", ru:"Светлая", ar:"فاتح", fr:"Clair", es:"Claro", de:"Hell", pt:"Claro", vi:"Sáng", bn:"লাইট" },
   cfgExported:{ en:"Config exported", zh:"配置已导出", ja:"設定を書き出しました", ko:"설정을 내보냈습니다", ru:"Настройки экспортированы", ar:"تم تصدير الإعدادات", fr:"Réglages exportés", es:"Ajustes exportados", de:"Einstellungen exportiert", pt:"Configurações exportadas", vi:"Đã xuất cấu hình", bn:"কনফিগ রপ্তানি হয়েছে" },
   fullExported:{ en:"Full backup exported ({0} msgs)", zh:"完整备份已导出（{0} 条消息）", ja:"完全バックアップを書き出しました（{0}件）", ko:"전체 백업을 내보냈습니다 ({0}개 메시지)", ru:"Полная копия экспортирована ({0} сообщ.)", ar:"تم تصدير النسخة الكاملة ({0} رسالة)", fr:"Sauvegarde complète exportée ({0} msgs)", es:"Copia completa exportada ({0} msgs)", de:"Voll-Backup exportiert ({0} Nachr.)", pt:"Backup completo exportado ({0} msgs)", vi:"Đã xuất sao lưu đầy đủ ({0} tin)", bn:"সম্পূর্ণ ব্যাকআপ রপ্তানি হয়েছে ({0} বার্তা)" },
   cfgImportOk:{ en:"Config imported — reload the game page to apply", zh:"配置已导入，刷新游戏页面后生效", ja:"設定を読み込みました。ゲームページを再読み込みしてください", ko:"설정을 가져왔습니다. 게임 페이지를 새로고침하세요", ru:"Настройки импортированы — перезагрузите страницу игры", ar:"تم استيراد الإعدادات — حدّث صفحة اللعبة", fr:"Réglages importés — rechargez la page du jeu", es:"Ajustes importados: recarga la página del juego", de:"Einstellungen importiert — Spielseite neu laden", pt:"Configurações importadas — recarregue a página do jogo", vi:"Đã nhập cấu hình — tải lại trang game để áp dụng", bn:"কনফিগ আমদানি হয়েছে — গেম পেজ রিফ্রেশ করুন" },
@@ -187,14 +187,14 @@ var verLabel = document.getElementById("verLabel");
 var themePills = document.getElementById("themePills");
 var themeDarkBtn = document.getElementById("themeDarkBtn");
 var themeLightBtn = document.getElementById("themeLightBtn");
-var LOCAL_VER = chrome.runtime?.getManifest?.().version || "4.1.1";
+var LOCAL_VER = chrome.runtime?.getManifest?.().version || "4.2.0";
 var MANIFEST_URL = "https://raw.githubusercontent.com/L-Shy-P/TankTrouble-Better-Chat/master/manifest.json";
 
 var lang = "en";
-var uiThemeVal = "dark";
+var uiThemeVal = "light";
 
 function applyUiTheme(val) {
-  uiThemeVal = val === "light" ? "light" : "dark";
+  uiThemeVal = val === "dark" ? "dark" : "light";
   document.documentElement.dataset.ttTheme = uiThemeVal;
   if (themeDarkBtn) themeDarkBtn.classList.toggle("active", uiThemeVal === "dark");
   if (themeLightBtn) themeLightBtn.classList.toggle("active", uiThemeVal === "light");

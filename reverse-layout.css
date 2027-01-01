@@ -13,12 +13,19 @@
   initial-value: 0px;
 }
 
-/* Native layout callbacks still write left/top. The bubble uses the viewport anchor. */
+/* Native layout callbacks still write left/top/right. Keep viewport anchor clean. */
 #chat.tt-chat-viewport {
   left: var(--tt-chat-x) !important;
   top: var(--tt-chat-y) !important;
+  right: auto !important;
+  bottom: auto !important;
   z-index: 1000;
   --tt-chat-clip-start: inset(0 0 100%);
+  transition: left .18s cubic-bezier(.2, .75, .25, 1), top .18s cubic-bezier(.2, .75, .25, 1);
+}
+
+#chat.tt-chat-viewport[data-tt-dragging] {
+  transition: none !important;
 }
 
 #chat.tt-chat-viewport.tt-chat-above {
@@ -35,6 +42,7 @@
 #chat.tt-chat-viewport .content > form {
   position: absolute;
   left: var(--tt-chat-panel-x);
+  right: auto !important;
   top: var(--tt-chat-form-y);
   box-sizing: border-box;
   max-width: var(--tt-chat-panel-width);
@@ -48,20 +56,28 @@
 #chat.tt-chat-viewport .content > .body {
   position: absolute;
   left: var(--tt-chat-panel-x);
+  right: auto !important;
   top: var(--tt-chat-list-y) !important;
   margin-top: 0;
   max-width: var(--tt-chat-width-limit);
   max-height: var(--tt-chat-height-limit);
   overflow-anchor: none;
-}
-
-#chat.tt-chat-viewport .content > .body {
   clip-path: var(--tt-chat-clip-start);
   transition: clip-path .2s ease;
 }
 
 #chat.tt-chat-viewport:is(.open, .opening) .content > .body {
   clip-path: inset(0);
+}
+
+/* Fully open state releases clip-path so overhanging report whistle icons are never clipped */
+#chat.tt-chat-viewport:is(.open, .opening):not([data-tt-chat-reveal]):not(.tt-chat-stream-idle) .content > .body {
+  clip-path: none;
+}
+
+#chat.tt-chat-viewport:is(.open, .opening):not(.tt-chat-stream-transient) :is(.whistle, .reportedWhistle) {
+  z-index: 8;
+  pointer-events: auto;
 }
 
 @starting-style {
@@ -120,6 +136,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  #chat.tt-chat-viewport,
   #chat.tt-chat-viewport .content > .body {
     transition: none;
   }

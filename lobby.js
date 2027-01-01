@@ -10,12 +10,12 @@
   try {
     const savedTheme = localStorage.getItem("tt-theme");
     if (!document.documentElement.dataset.ttTheme) {
-      document.documentElement.dataset.ttTheme = savedTheme === "light" ? "light" : "dark";
+      document.documentElement.dataset.ttTheme = savedTheme === "dark" ? "dark" : "light";
     }
   } catch {}
   window.addEventListener("storage", event => {
     if (event.key === "tt-theme") {
-      document.documentElement.dataset.ttTheme = event.newValue === "light" ? "light" : "dark";
+      document.documentElement.dataset.ttTheme = event.newValue === "dark" ? "dark" : "light";
     }
   });
   const listChanged = "game list changed";
@@ -186,6 +186,10 @@
     document.body.append(root);
 
     const sidebar = document.getElementById("tertiaryContent");
+    const sidebarDock = document.createElement("div");
+    sidebarDock.className = "tt-lobby-tools tt-lobby-sidebar-dock";
+    sidebarDock.hidden = true;
+    let dockedInSidebar = false;
     const listen = (node, type, fn, options = {}) => node.addEventListener(type, fn, { ...options, signal: events.signal });
     const orderTweens = new Map();
     let nativeRooms = [], rooms = [], slots = [], offset = 0, bounds, available = false, redraw = 0, refreshing = 0, roomListSource;
@@ -217,7 +221,9 @@
     }
 
     function controls() {
-      root.hidden = !showControls() || !bounds;
+      const visible = showControls() && !!bounds;
+      root.hidden = !visible;
+      sidebarDock.hidden = !visible || !dockedInSidebar;
       prev.hidden = next.hidden = screen !== "lobby" || !limit();
       prev.disabled = !offset || joining();
       next.disabled = offset >= limit() || joining();
@@ -271,6 +277,7 @@
       if (hasRightSidebar) {
         let childLeft = Infinity, childRight = -Infinity;
         for (const item of sidebar.children) {
+          if (item === sidebarDock) continue;
           const box = item.getBoundingClientRect();
           if (box.width && box.height) {
             railBottom = Math.max(railBottom, box.bottom);
@@ -291,16 +298,37 @@
       const underSidebar = hasRightSidebar &&
         (railLayoutWidth >= minButtonWidth || visibleRailRight - dockLeft >= minButtonWidth + refreshSpace);
       let buttonWidth, right, toolbarTop;
-      if (underSidebar) {
-        // Keep the toolbar docked in the right sidebar column even when high browser zoom
-        // pushes or clips part of #tertiaryContent past viewportRight, or narrows the rail slightly.
-        const minDockRight = dockLeft + minButtonWidth + refreshSpace;
-        const railRight = Math.max(minDockRight, visibleRailRight);
-        const span = railRight - dockLeft;
-        buttonWidth = Math.max(minButtonWidth, Math.min(200, span - refreshSpace));
-        right = railRight;
-        toolbarTop = railBottom + margin;
+      if (underSidebar && sidebar) {
+        // Dock natively inside #tertiaryContent below the last snippet (#ttclLabSnippet)
+        // so scrolling is 100% browser-native with zero JS scroll jitter.
+        if (sidebarDock.parentElement !== sidebar || sidebar.lastElementChild !== sidebarDock) {
+          sidebar.append(sidebarDock);
+        }
+        if (toolbar.parentElement !== sidebarDock) {
+          sidebarDock.append(toolbar);
+          toolbar.style.left = "";
+          toolbar.style.top = "";
+        }
+        dockedInSidebar = true;
+        sidebarDock.hidden = !showControls();
+        const dockBox = sidebarDock.getBoundingClientRect();
+        const span = Math.max(minButtonWidth + refreshSpace, Math.round(dockBox.width || railLayoutWidth));
+        buttonWidth = Math.max(minButtonWidth, Math.min(220, span - refreshSpace));
+        right = dockBox.width ? dockBox.right : visibleRailRight;
+        toolbarTop = dockBox.width ? dockBox.top : (railBottom + margin);
+        const panelWidth = Math.min(360, Math.max(buttonWidth, right - margin));
+        const spaceBelow = Math.max(0, viewHeight - toolbarTop - margin);
+        const spaceAbove = Math.max(0, (dockBox.width ? dockBox.bottom : toolbarTop + 34) - margin);
+        const openUp = spaceBelow < 360 && spaceAbove > spaceBelow;
+        shell.classList.toggle("tt-filter-up", openUp);
+        toolbar.hidden = false;
+        toolbar.style.setProperty("--tt-room-button-width", buttonWidth + "px");
+        toolbar.style.setProperty("--tt-shell-width", panelWidth + "px");
+        toolbar.style.setProperty("--tt-shell-room", Math.max(34, openUp ? spaceAbove : spaceBelow) + "px");
       } else {
+        dockedInSidebar = false;
+        sidebarDock.hidden = true;
+        if (toolbar.parentElement !== root) root.append(toolbar);
         const sidebarSafeRight = Math.min(viewportRight, hasRightSidebar ? Math.min(rail.left, rawLeft) - margin : Infinity);
         const minimumRight = margin + refreshSpace + minButtonWidth;
         const safeRight = sidebarSafeRight < minimumRight ? viewportRight : sidebarSafeRight;
@@ -321,19 +349,19 @@
           const bottom = (leave?.y + leave?.height) * rect.height / match.game.height;
           if (Number.isFinite(bottom)) toolbarTop = Math.max(toolbarTop, rect.top + bottom + margin);
         }
+        const toolbarX = right - buttonWidth;
+        const panelWidth = Math.min(360, Math.max(buttonWidth, right - margin));
+        const toolbarY = Math.max(margin, Math.min(viewHeight - 36, toolbarTop));
+        const spaceBelow = Math.max(0, viewHeight - toolbarY - margin);
+        const spaceAbove = Math.max(0, toolbarY + 34 - margin);
+        const openUp = spaceBelow < 360 && spaceAbove > spaceBelow;
+        shell.classList.toggle("tt-filter-up", openUp);
+        toolbar.hidden = false;
+        place(toolbar, toolbarX, toolbarY);
+        toolbar.style.setProperty("--tt-room-button-width", buttonWidth + "px");
+        toolbar.style.setProperty("--tt-shell-width", panelWidth + "px");
+        toolbar.style.setProperty("--tt-shell-room", Math.max(34, openUp ? spaceAbove : spaceBelow) + "px");
       }
-      const toolbarX = right - buttonWidth;
-      const panelWidth = Math.min(360, Math.max(buttonWidth, right - margin));
-      const toolbarY = underSidebar ? toolbarTop : Math.max(margin, Math.min(viewHeight - 36, toolbarTop));
-      const spaceBelow = Math.max(0, viewHeight - toolbarY - margin);
-      const spaceAbove = Math.max(0, toolbarY + 30 - margin);
-      const openUp = spaceBelow < 220 && spaceAbove > spaceBelow;
-      shell.classList.toggle("tt-filter-up", openUp);
-      toolbar.hidden = underSidebar && (toolbarY >= viewHeight + 4 || toolbarY + 32 <= -4);
-      place(toolbar, toolbarX, toolbarY);
-      toolbar.style.setProperty("--tt-room-button-width", buttonWidth + "px");
-      toolbar.style.setProperty("--tt-shell-width", panelWidth + "px");
-      toolbar.style.setProperty("--tt-shell-room", Math.max(30, openUp ? spaceAbove : spaceBelow) + "px");
       offset = clamp(offset);
       controls();
     }
@@ -502,6 +530,7 @@
     }
     listen(refresh, "click", requestRefresh);
     function showSearch(open) {
+      if (open) layout();
       find.setAttribute("aria-expanded", String(open));
       panel.inert = !open;
       shell.classList.toggle("tt-filter-visible", open);
@@ -604,15 +633,22 @@
     const resize = new ResizeObserver(layout);
     resize.observe(canvas);
     const sidebarChanges = new MutationObserver(changes => {
+      let relevant = false;
       for (const change of changes) {
-        for (const item of change.removedNodes) if (item.nodeType === 1) resize.unobserve(item);
-        for (const item of change.addedNodes) if (item.nodeType === 1) resize.observe(item);
+        for (const item of change.removedNodes) {
+          if (item.nodeType === 1 && item !== sidebarDock) { resize.unobserve(item); relevant = true; }
+        }
+        for (const item of change.addedNodes) {
+          if (item.nodeType === 1 && item !== sidebarDock) { resize.observe(item); relevant = true; }
+        }
       }
-      layout();
+      if (relevant) layout();
     });
     if (sidebar) {
       resize.observe(sidebar);
-      for (const item of sidebar.children) resize.observe(item);
+      for (const item of sidebar.children) {
+        if (item !== sidebarDock) resize.observe(item);
+      }
       sidebarChanges.observe(sidebar, { childList: true });
     }
     return {
@@ -678,6 +714,7 @@
         for (const motion of orderTweens.values()) motion.stop();
         if (Array.prototype.toSorted === sort) Array.prototype.toSorted = originalSort;
         if (Array.prototype.flatMap === readRooms) Array.prototype.flatMap = originalFlatMap;
+        sidebarDock.remove();
         root.remove();
       }
     };

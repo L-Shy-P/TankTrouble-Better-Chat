@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "TankTrouble Better Chat",
-  "version": "4.1.1",
+  "version": "4.2.0",
   "description": "Better chat for TankTrouble.com — multi-select copy, cached chat history, reverse order, and optional legacy encoding",
   "homepage_url": "https://github.com/L-Shy-P/TankTrouble-Better-Chat",
   "icons": {

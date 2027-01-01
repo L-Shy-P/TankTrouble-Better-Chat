@@ -11,7 +11,7 @@
   }
 
   function applyTheme(value) {
-    var theme = value === "light" ? "light" : "dark";
+    var theme = value === "dark" ? "dark" : "light";
     try { localStorage.setItem("tt-theme", theme); } catch (e) {}
     try { if (document.documentElement) document.documentElement.dataset.ttTheme = theme; } catch (e) {}
     return theme;
