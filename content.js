@@ -1,4 +1,4 @@
-// TankTrouble Better Chat — MAIN world (V4.1.1)
+// TankTrouble Better Chat — MAIN world (V4.2.0)
 (function () {
   "use strict";
 
@@ -12,7 +12,7 @@
     }
   }
 
-  var VERSION = "4.1.1";
+  var VERSION = "4.2.0";
   var V2_VER = " | v" + VERSION;
   var V2_SIG = V2_VER + " [Chat Unblocker]";
   var V1_SIG = " [Chat Unblocker]";
@@ -57,13 +57,13 @@
     return _domAdapter;
   }
 
-  var settings = { sig: true, enc: false, dec: true, fmt: "v2", lang: null, theme: "dark", ver: true, mir: true, rev: false, cdir: true, barAlways: false };
+  var settings = { sig: true, enc: false, dec: true, fmt: "v2", lang: null, theme: "light", ver: true, mir: true, rev: false, cdir: true, barAlways: false };
   var _gotInit = false;   // 是否收到过 bridge 的 init（bridge 存活判定）
   // 同步读取语言与主题，避免异步 init 消息延迟导致界面闪烁
   try { settings.lang = localStorage.getItem("tt-lang"); } catch (e) {}
   if (!settings.lang) settings.lang = "en";
   function applyUiTheme(value) {
-    var next = value === "light" ? "light" : "dark";
+    var next = value === "dark" ? "dark" : "light";
     settings.theme = next;
     try {
       if (document.documentElement) document.documentElement.dataset.ttTheme = next;
@@ -366,8 +366,8 @@
   // ---- 全局CSS：选中样式修复 + 文本换行修复 + 复制按钮样式 ----
   var style = document.createElement("style");
   style.textContent = [
-    ":root, :root[data-tt-theme='dark'] { --tt-c-sel-bg:#0ea5e9; --tt-c-sel-fg:#fff; --tt-c-accent:#38bdf8; --tt-c-accent-border:rgba(56,189,248,0.46); --tt-c-accent-glow:rgba(56,189,248,0.26); --tt-c-hl-bg:rgba(56,189,248,0.18); --tt-c-hl-prev:rgba(56,189,248,0.09); --tt-c-surf:#0f1623; --tt-c-surf-hover:#1c283d; --tt-c-btn-bg:linear-gradient(180deg,#1b2434 0%,#151d2b 100%); --tt-c-btn-hover:linear-gradient(180deg,#222e42 0%,#1a2436 100%); --tt-c-btn-pri:linear-gradient(180deg,rgba(56,189,248,0.20) 0%,rgba(14,165,233,0.11) 100%); --tt-c-btn-pri-hover:linear-gradient(180deg,rgba(56,189,248,0.28) 0%,rgba(14,165,233,0.17) 100%); --tt-c-btn-pri-fg:#a9d9f6; --tt-c-border:rgba(148,163,184,0.20); --tt-c-text:#c6d4e6; --tt-c-muted:#7f93ae; --tt-c-tip-bg:rgba(15,22,35,0.96); --tt-c-tip-fg:#d5e1f0; --tt-c-tip-border:rgba(56,189,248,0.30); --tt-c-menu-shadow:0 12px 28px rgba(0,0,0,0.48); }",
-    ":root[data-tt-theme='light'] { --tt-c-sel-bg:#2563eb; --tt-c-sel-fg:#fff; --tt-c-accent:#2563eb; --tt-c-accent-border:rgba(37,99,235,0.40); --tt-c-accent-glow:rgba(37,99,235,0.20); --tt-c-hl-bg:rgba(37,99,235,0.13); --tt-c-hl-prev:rgba(37,99,235,0.07); --tt-c-surf:#ffffff; --tt-c-surf-hover:#edf2fa; --tt-c-btn-bg:linear-gradient(180deg,#ffffff 0%,#f5f8fc 100%); --tt-c-btn-hover:linear-gradient(180deg,#ffffff 0%,#edf3fb 100%); --tt-c-btn-pri:linear-gradient(180deg,#eff6ff 0%,#e4efff 100%); --tt-c-btn-pri-hover:linear-gradient(180deg,#e5f0ff 0%,#d6e7ff 100%); --tt-c-btn-pri-fg:#1d4ed8; --tt-c-border:rgba(15,23,42,0.13); --tt-c-text:#273449; --tt-c-muted:#64748b; --tt-c-tip-bg:rgba(15,23,42,0.92); --tt-c-tip-fg:#f1f5f9; --tt-c-tip-border:rgba(255,255,255,0.14); --tt-c-menu-shadow:0 10px 24px rgba(15,23,42,0.15); }",
+    ":root, :root[data-tt-theme='dark'] { --tt-c-sel-bg:#1c72c9; --tt-c-sel-fg:#fff; --tt-c-accent:#3a96ec; --tt-c-accent-border:#155aa1; --tt-c-accent-glow:rgba(58,150,236,0.30); --tt-c-hl-bg:rgba(58,150,236,0.20); --tt-c-hl-prev:rgba(58,150,236,0.10); --tt-c-surf:#1e232b; --tt-c-surf-hover:#303744; --tt-c-btn-bg:linear-gradient(180deg,#3a4250 0%,#2a303b 100%); --tt-c-btn-hover:linear-gradient(180deg,#454f60 0%,#323946 100%); --tt-c-btn-pri:linear-gradient(180deg,#3a96ec 0%,#1c72c9 100%); --tt-c-btn-pri-hover:linear-gradient(180deg,#4ba3f5 0%,#2380dc 100%); --tt-c-btn-pri-fg:#ffffff; --tt-c-border:#4e586a; --tt-c-text:#edf1f7; --tt-c-muted:#a6b0c0; --tt-c-tip-bg:#1e232b; --tt-c-tip-fg:#edf1f7; --tt-c-tip-border:#434c5c; --tt-c-menu-shadow:0 12px 28px rgba(0,0,0,0.52); }",
+    ":root[data-tt-theme='light'] { --tt-c-sel-bg:#1c72c9; --tt-c-sel-fg:#fff; --tt-c-accent:#1c72c9; --tt-c-accent-border:#155aa1; --tt-c-accent-glow:rgba(28,114,201,0.24); --tt-c-hl-bg:rgba(28,114,201,0.15); --tt-c-hl-prev:rgba(28,114,201,0.08); --tt-c-surf:#ffffff; --tt-c-surf-hover:#e4eaf3; --tt-c-btn-bg:linear-gradient(180deg,#ffffff 0%,#e1e5eb 100%); --tt-c-btn-hover:linear-gradient(180deg,#ffffff 0%,#d7dde6 100%); --tt-c-btn-pri:linear-gradient(180deg,#3a96ec 0%,#1c72c9 100%); --tt-c-btn-pri-hover:linear-gradient(180deg,#4ba3f5 0%,#2380dc 100%); --tt-c-btn-pri-fg:#ffffff; --tt-c-border:#b5bec9; --tt-c-text:#222830; --tt-c-muted:#5a6470; --tt-c-tip-bg:#222830; --tt-c-tip-fg:#ffffff; --tt-c-tip-border:#434c5c; --tt-c-menu-shadow:0 10px 24px rgba(0,0,0,0.20); }",
     "[data-tt-chat-body] { overflow-x: hidden !important; overflow-wrap: break-word !important; }",
     "#chat .chatMessage { user-select: text !important; -webkit-user-select: text !important; overflow-wrap: break-word !important; word-break: break-word !important; white-space: normal !important; max-width: 100% !important; }",
     "#chat .messageContent, #chat .messageText, #chat .systemText, #chat text, #chat tspan { user-select: text !important; -webkit-user-select: text !important; }",
@@ -413,6 +413,10 @@
     ".tt-multi-bar .tt-mbtn-name.on:hover, .tt-multi-bar .tt-mbtn-batch.on:hover { background:var(--tt-c-btn-pri-hover); }",
     ".tt-multi-bar .tt-mbtn-clear { color:#f87171;border-color:rgba(248,113,113,0.38);margin-left:8px; }",
     ".tt-multi-bar.tt-empty .tt-mbtn-copy, .tt-multi-bar.tt-empty .tt-mbtn-copyrev, .tt-multi-bar.tt-empty .tt-mbtn-export, .tt-multi-bar.tt-empty .tt-mbtn-clear { opacity:0.48;pointer-events:none; }",
+    ".tt-multi-bar .tt-mlast-wrap { display:inline-flex;align-items:center;gap:3px;margin-left:6px;padding-left:6px;border-left:1px solid var(--tt-c-border); }",
+    ".tt-multi-bar .tt-mlast-inp { width:34px;height:26px;box-sizing:border-box;border-radius:6px;border:1px solid var(--tt-c-border);background:var(--tt-c-surf);color:var(--tt-c-text);font:600 11px/1 system-ui,sans-serif;text-align:center;outline:none;padding:0 3px; }",
+    ".tt-multi-bar .tt-mlast-inp:focus { border-color:var(--tt-c-accent-border); }",
+    ".tt-multi-bar.tt-empty .tt-mlast-btn { opacity:1;pointer-events:auto; }",
     ".tt-mtip { position:fixed;z-index:2147483002;left:0;top:0;transform:translate(0px,0px) translate(-50%,-100%);padding:4px 8px;border-radius:6px;background:var(--tt-c-tip-bg);border:1px solid var(--tt-c-tip-border);color:var(--tt-c-tip-fg);font-size:11px;font-weight:600;line-height:1.2;white-space:nowrap;pointer-events:none;opacity:0;box-shadow:0 4px 14px rgba(0,0,0,0.35);transition:opacity 0.18s ease,transform 0.18s ease,width 0.2s cubic-bezier(0.16,1,0.3,1),height 0.2s cubic-bezier(0.16,1,0.3,1); }",
     ".tt-mtip.show { opacity:1; }",
     ".tt-mtip .tt-mtip-txt { position:absolute;left:8px;top:4px;opacity:0;transition:opacity 0.16s ease; }",
@@ -818,14 +822,18 @@
 
   function getChatBubbleBounds(state, root) {
     var bounds = { left: 0, right: 0, top: 0, bottom: 0 };
+    var found = false;
     state.bubbles.forEach(function (bubble) {
       var rect = bubble.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
+      found = true;
       bounds.left = Math.min(bounds.left, rect.left - root.left);
       bounds.right = Math.max(bounds.right, rect.right - root.left);
       bounds.top = Math.min(bounds.top, rect.top - root.top);
       bounds.bottom = Math.max(bounds.bottom, rect.bottom - root.top);
     });
+    if (found) state.lastBubble = bounds;
+    else if (state.lastBubble) return state.lastBubble;
     return bounds;
   }
 
@@ -949,9 +957,6 @@
       };
       state.userMoved = true;
     }
-    setChatPixels(chat, "--tt-chat-x", x);
-    setChatPixels(chat, "--tt-chat-y", y);
-
     var open = isChatOpen(chat);
     var width = Math.min(preferred.width, maxWidth);
     var panelWidth = width + 22;
@@ -959,10 +964,16 @@
     setChatPixels(chat, "--tt-chat-list-width", width);
     setChatPixels(chat, "--tt-chat-panel-width", panelWidth);
     var formHeight = state.form.offsetHeight;
-    var above = _reverseMode;
     var visibleInput = state.form.querySelector("textarea[data-tt-offline-draft]:not([hidden]), textarea:not([data-tt-draft-source]):not([data-tt-offline-draft])");
     var oneLine = Math.max(18, parseFloat(getComputedStyle(state.form).minHeight) || 0,
       visibleInput ? parseFloat(getComputedStyle(visibleInput).minHeight) || 0 : 0);
+    var baseFormY = clampChatValue(y, view.top, view.bottom - formHeight);
+    var availAboveEst = Math.max(0, baseFormY - gap - view.top - 2);
+    var availBelowEst = Math.max(0, view.bottom - (baseFormY + formHeight + gap) - 2);
+    var minListSpace = Math.min(preferred.height, 96);
+    var above = _reverseMode;
+    if (!above && availBelowEst < minListSpace && availAboveEst > availBelowEst) above = true;
+    else if (above && availAboveEst < minListSpace && availBelowEst > availAboveEst) above = false;
     var formY = clampChatValue(above ? y - Math.max(0, formHeight - oneLine) : y, view.top, view.bottom - formHeight);
     // Reverse composition is anchored at its bottom, normal at its top.
     var listVisible = body.offsetHeight > 0;
@@ -971,14 +982,17 @@
     var available = above ? edge - view.top - 2 : view.bottom - edge - 2;
     var height = Math.max(0, Math.min(preferred.height, available));
     var formWidth = state.form.offsetWidth;
+    var hasRaximg = document.documentElement.hasAttribute("data-raximg-active") || !!document.querySelector(".tt-picker-toggle");
+    var minOpenLeft = hasRaximg ? view.left + 32 : view.left;
     var footprint = open ? Math.max(panelWidth, formWidth) + CHAT_ACTIONS_WIDTH :
       listVisible ? Math.max(panelWidth, formWidth) : formWidth;
-    var panelX = clampChatValue(x, view.left, view.right - footprint);
-    // Leave room for the bubble and the settings button when docking at the right edge.
-    panelX = Math.max(view.left, panelX - Math.min(bubble.right - bubble.left, x - panelX));
-    var panelOffset = panelX - x;
+    // Shift the entire #chat root when open so bubble, input, body and whistle stay aligned.
+    var renderX = open ? clampChatValue(x, minOpenLeft, view.right - footprint) : x;
+    var panelOffset = 0;
     var listY = above ? edge - height : edge;
     var listOffset = listY - y;
+    setChatPixels(chat, "--tt-chat-x", renderX);
+    setChatPixels(chat, "--tt-chat-y", y);
 
     var hideComposer = chat.classList.contains("tt-chat-stream-hide-input");
     var feedAbove = hideComposer ? formY : formY - gap;
@@ -1001,7 +1015,7 @@
     var changedSide = state.above !== undefined && above !== state.above;
     state.above = above;
     if (open && listVisible && changedSide) revealChatList(state);
-    var chromeKey = [open, panelOffset, listOffset, width, height, listVisible].join("/");
+    var chromeKey = [open, renderX, panelOffset, listOffset, width, height, listVisible].join("/");
     if (chromeKey !== state.chromeKey) {
       state.chromeKey = chromeKey;
       syncChatChrome(state);
@@ -1013,6 +1027,7 @@
     state.gesture.abort();
     state.gesture = null;
     state.chat.removeAttribute("data-tt-range-drag");
+    state.chat.removeAttribute("data-tt-dragging");
   }
 
   function startChatGesture(state, event) {
@@ -1055,6 +1070,8 @@
           body.dispatchEvent(new Event("tt-chat-range-will-change"));
           chat.setAttribute("data-tt-range-drag", "");
           if (idleHandle) chat.style.removeProperty("--tt-stream-effective-height");
+        } else {
+          chat.setAttribute("data-tt-dragging", "");
         }
       }
       moved = true;
@@ -1162,10 +1179,13 @@
         if (body.style.getPropertyValue(prop) !== val) body.style.setProperty(prop, val);
         for (var i = 0; i < whistles.length; i++) {
           if (whistles[i].style.getPropertyValue(prop) !== val) whistles[i].style.setProperty(prop, val);
+          var wImg = whistles[i].firstElementChild;
+          if (wImg && wImg.style.getPropertyValue(prop) !== val) wImg.style.setProperty(prop, val);
         }
         for (var j = 0; j < reported.length; j++) {
+          if (reported[j].style.getPropertyValue(prop) !== val) reported[j].style.setProperty(prop, val);
           var img = reported[j].firstElementChild;
-          if (img && img.tagName === "IMG" && img.style.getPropertyValue(prop) !== val) img.style.setProperty(prop, val);
+          if (img && img.style.getPropertyValue(prop) !== val) img.style.setProperty(prop, val);
         }
       }
       function syncFadeVal(prop, raw, priority) {
@@ -1426,6 +1446,27 @@
       stopChatGesture(state);
       applySavedChatSize({ width: 220, height: 200 }, false);
     }, { signal: signal });
+    chat.addEventListener("tt-chat-copy-last", function () {
+      var n = parseInt(chat.dataset.ttCopyLastCount, 10) || _copyLastN;
+      var res = copyLastMessages(n);
+      chat.dataset.ttCopyLastResult = JSON.stringify(res);
+      chat.dispatchEvent(new Event("tt-chat-copy-last-done"));
+    }, { signal: signal });
+    body.addEventListener("mouseover", function (ev) {
+      var row = ev.target && ev.target.closest ? ev.target.closest(".chatMessage.reportable") : null;
+      if (!row) return;
+      state.syncWhistleFade?.();
+      requestAnimationFrame(function () {
+        var whistle = chat.querySelector(":scope > .whistle");
+        if (!whistle || !whistle.offsetHeight || !row.isConnected) return;
+        var wRect = whistle.getBoundingClientRect();
+        var rRect = row.getBoundingClientRect();
+        var cRect = chat.getBoundingClientRect();
+        if (Math.abs(wRect.top - rRect.top) > 14) {
+          whistle.style.top = Math.round(rRect.top - cRect.top + (rRect.height - wRect.height) / 2) + "px";
+        }
+      });
+    }, { signal: signal, passive: true });
     window.addEventListener("resize", render, { signal: signal });
     if (window.visualViewport) {
       window.visualViewport.addEventListener("resize", render, { signal: signal });
@@ -2313,7 +2354,7 @@
           }
           lower.style.top = Math.max(0, Math.round(firstBottom)) + "px";
           lower.style.width = w;      // 与主块 left 同值 → 分界线锁定、无缝拼接
-          lower.style.background = isPrev ? "rgba(77,255,136,0.12)" : "rgba(77,255,136,0.25)";
+          lower.style.background = isPrev ? "var(--tt-c-hl-prev)" : "var(--tt-c-hl-bg)";
           lower.style.opacity = "1";
         } else if (lower) {
           lower.style.width = "0px";
@@ -2467,6 +2508,10 @@
       '<span class="tt-mbtn tt-mbtn-name ' + (_withNames ? "on" : "") + '" data-act="name" data-tip="' + escapeHTML(_L("nameToggle")) + '">\uD83D\uDC64</span>' +
       '<span class="tt-mbtn tt-mbtn-batch ' + (_batchMode ? "on" : "") + '" data-act="batch" data-tip="' + escapeHTML(_batchMode ? _L("batchOn") : _L("batchOff")) + '">\u2611</span>' +
       '<span class="tt-mbtn tt-mbtn-clear" data-act="clear" data-tip="' + escapeHTML(_L("clear")) + '">\u2715</span>' +
+      '<span class="tt-mlast-wrap">' +
+      '<input class="tt-mlast-inp" type="number" min="1" max="500" value="' + _copyLastN + '" aria-label="Copy last N messages">' +
+      '<span class="tt-mbtn tt-mlast-btn" data-act="copylast" data-tip="Copy last ' + _copyLastN + ' messages">\u29C9</span>' +
+      '</span>' +
       '</div>';
     positionMultiBar();
     // 导出反馈淡入淡出期间不抢显隐，由动画流程控制（避免被其它刷新瞬变打断）
@@ -2490,6 +2535,28 @@
     }
     else if (act === "clear") clearAllChecks();
     else if (act === "export") exportSelected();
+    else if (act === "copylast") {
+      var inp = _statusBarEl.querySelector(".tt-mlast-inp");
+      copyLastMessages(inp ? inp.value : _copyLastN);
+    }
+  }, true);
+  document.addEventListener("input", function (e) {
+    if (!_statusBarEl || !e.target || !e.target.classList || !e.target.classList.contains("tt-mlast-inp")) return;
+    var parsed = parseInt(e.target.value, 10);
+    if (Number.isFinite(parsed) && parsed >= 1 && parsed <= 500) {
+      _copyLastN = parsed;
+      try { localStorage.setItem("tt-copy-last-n", String(parsed)); } catch (err) {}
+      var btn = _statusBarEl.querySelector(".tt-mlast-btn");
+      if (btn) btn.setAttribute("data-tip", "Copy last " + parsed + " messages");
+    }
+  }, true);
+  document.addEventListener("keydown", function (e) {
+    if (!_statusBarEl || !e.target || !e.target.classList || !e.target.classList.contains("tt-mlast-inp")) return;
+    e.stopPropagation();
+    if (e.key === "Enter") {
+      e.preventDefault();
+      copyLastMessages(e.target.value);
+    }
   }, true);
 
   // ---- 按钮悬浮黑色解释气泡（出现/消失/文本切换全动画） ----
@@ -2839,12 +2906,18 @@
   // 拼接选中消息文本（复制/导出共用）：_withNames=true 含发消息者名字；false 只保留正文。
   // reverse=true 时按当前聊天记录顺序逆序拼接（工具栏 ⇅ 按钮 / 导出不受影响）。
   // settings.cdir 开启时，在最上方加一行阅读方向标识（从下往上 / 从上往下）。
-  function buildSelectedText(reverse) {
-    var rows = getSelectedRows();
-    if (reverse) rows = rows.slice().reverse();
+  var _copyLastN = 10;
+  try {
+    var savedN = parseInt(localStorage.getItem("tt-copy-last-n"), 10);
+    if (Number.isFinite(savedN) && savedN >= 1 && savedN <= 500) _copyLastN = savedN;
+  } catch (e) {}
+
+  function buildRowsText(rows, reverse) {
+    if (!rows || !rows.length) return "";
+    var list = reverse ? rows.slice().reverse() : rows;
     var parts = [];
-    for (var i = 0; i < rows.length; i++) {
-      var row = rows[i];
+    for (var i = 0; i < list.length; i++) {
+      var row = list[i];
       var clone = row.cloneNode(true);
       stripStrokeLayers(clone);
       if (!_withNames) {
@@ -2855,13 +2928,30 @@
       }
       var line = svgTextOf(clone);
       if (!_withNames) line = line.replace(/^[\s:：]+/, "");   // 清掉名字残留的前导冒号
-      parts.push(line);
+      if (line) parts.push(line);
     }
     var body = parts.join("\n");
     if (settings.cdir && body) {
       body = _L(reverse ? "dirBottom" : "dirTop") + "\n" + body;
     }
     return body;
+  }
+
+  function buildSelectedText(reverse) {
+    return buildRowsText(getSelectedRows(), reverse);
+  }
+
+  function copyLastMessages(count) {
+    var n = Math.max(1, Math.min(500, parseInt(count, 10) || _copyLastN || 10));
+    _copyLastN = n;
+    try { localStorage.setItem("tt-copy-last-n", String(n)); } catch (e) {}
+    var all = getAllMessageRows();
+    if (!all.length) return { ok: false, copied: 0, requested: n };
+    var target = _reverseMode ? all.slice(-n) : all.slice(0, n);
+    var txt = buildRowsText(target, false);
+    if (!txt) return { ok: false, copied: 0, requested: n };
+    copySafe(txt, function () { flashStatusBar(false); }, function () { flashStatusBar(true); });
+    return { ok: true, copied: target.length, requested: n };
   }
 
   // 复制选中消息（reverse=true：逆着当前聊天记录顺序）
@@ -3261,9 +3351,9 @@
     _iconEl.style.borderColor = err ? "#e5484d" : "#4caf50";
     setTimeout(function () {
       if (!_iconEl) return;
-      _iconEl.style.transform = "scale(1)";
-      _iconEl.style.background = "rgba(255,255,255,0.94)";
-      _iconEl.style.borderColor = "rgba(0,0,0,0.1)";
+      _iconEl.style.transform = "";
+      _iconEl.style.background = "";
+      _iconEl.style.borderColor = "";
     }, 200);
   }
 
@@ -3325,48 +3415,51 @@
   // 让轮询停止、tt-chatbox-ready 事件又无人派发（死代码）→ 挂载失败即**永久失败**，只能刷新页面。
   // （英文此前"正常"只是因为它不需要编码、由游戏自己发送，与挂载是否成功无关。）
   var _domSenderInstalled = false;
+  var _lastDomSendAt = 0;
+  var _lastDomSendRaw = "";
   function installDomSender() {
     if (_domSenderInstalled) return;
     _domSenderInstalled = true;
     try { console.log("[TT] DOM sender armed (document-capture keydown)"); } catch (e) {}
     document.addEventListener("keydown", function (e) {
       var el = e.target;
-      // 裸诊断（只在 Enter 时打印一次，避免逐键刷屏）：确认监听器是否触发、事件目标真实标签。
-      // 按回车后这行不出现 = 监听未挂载（页面未刷新/扩展未重载）或被更外层的捕获监听截断；
-      // tag 不是 TEXTAREA/INPUT = 游戏改了输入框结构（下方守卫会拦下，可据此调整判定）。
-      try {
-        if (el && el.closest && el.closest("#chat") && e.key === "Enter") {
-          console.log("[TT] sender: raw keydown — tag=" + el.tagName + " key=" + e.key + " code=" + e.code + " composing=" + e.isComposing + " shift=" + e.shiftKey + " valueLen=" + (el.value ? el.value.length : 0));
-        }
-      } catch (err) {}
       if (!el || (el.tagName !== "TEXTAREA" && el.tagName !== "INPUT") || !el.closest || !el.closest("#chat")) return;
       if (e.key !== "Enter" || e.shiftKey) return;
-      // 诊断日志（现场排查用）：Enter 到达扩展时各条件状态。
-      // 现象对照：这行不出现 = 监听没跑（页面未刷新/扩展未重载/被别的扩展拦截）；
-      // 出现但随后没有 encoded 行 = 被 composing/disabled/无中文 条件挡下。
-      try { console.log("[TT] sender: Enter — composing=" + e.isComposing + " disabled=" + el.disabled + " nonAscii=" + hasNonAscii(el.value)); } catch (err) {}
-      if (e.isComposing) return;                  // 输入法组合中（回车确认候选词）：绝不改写
-      if (el.disabled) return;                    // 发送中：游戏会忽略这次回车，内容不许动
+      if (e.isComposing) return;
+      var chatRoot = el.closest("#chat");
+      if (e.repeat || el.disabled || el.readOnly || (chatRoot && chatRoot.classList.contains("send"))) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return;
+      }
       var raw = el.value;
-      if (!raw || !raw.trim()) return;
+      var trimmed = raw ? raw.trim() : "";
+      if (!trimmed) return;
+      if (/l-[a-f0-9]{16}/.test(raw)) return;
+      var now = Date.now();
+      if (now - _lastDomSendAt < 450 && trimmed === _lastDomSendRaw) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        return;
+      }
+      _lastDomSendAt = now;
+      _lastDomSendRaw = trimmed;
+      document.dispatchEvent(new Event("tt-chat-send-submit"));
       var out = buildOutgoingText(raw);
-      if (!out || out === raw) return;
-      el.value = out;                             // 写回编码文本，游戏随后读取并发送
-      try { console.log("[TT] sender: encoded " + raw.length + "→" + out.length + " chars: " + out.slice(0, 60)); } catch (err) {}
-      // 收尾：清掉编码文本、还原输入框高度（等价老版"回车即清空"），避免编码串在框内可见。
-      // 仅当"我写入的编码文本仍原样在框内、且游戏已进入发送（disabled）"才清：普通发送本次
-      // 事件内同步 disable（microtask 赶上渲染前清除）；@私聊要等异步查名后才 disable
-      // （250ms/800ms 两档兜底）；若用户已动过输入框（value ≠ out）则永不误清。
-      var cleanup = function () {
-        if (el.value === out && el.disabled) {
-          el.value = "";
-          try { if (window.jQuery) window.jQuery(el).outerHeight(16); } catch (err) {}
-        }
-      };
-      if (typeof queueMicrotask === "function") queueMicrotask(cleanup);
-      else setTimeout(cleanup, 0);
-      setTimeout(cleanup, 250);
-      setTimeout(cleanup, 800);
+      if (out && out !== raw) {
+        el.value = out;
+        try { console.log("[TT] sender: encoded " + raw.length + "→" + out.length + " chars: " + out.slice(0, 60)); } catch (err) {}
+        var cleanup = function () {
+          if (el.value === out && (el.disabled || (chatRoot && chatRoot.classList.contains("send")))) {
+            el.value = "";
+            try { if (window.jQuery) window.jQuery(el).outerHeight(16); } catch (err) {}
+          }
+        };
+        if (typeof queueMicrotask === "function") queueMicrotask(cleanup);
+        else setTimeout(cleanup, 0);
+        setTimeout(cleanup, 250);
+        setTimeout(cleanup, 800);
+      }
     }, true);
   }
 

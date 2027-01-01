@@ -310,7 +310,7 @@ async function importHistoryBackup(payload) {
       updateDay(out, nextTrash, trashPrefix + date, date, rows);
     }
   }
-  const existingKeys = await storage.getKeys();
+  const existingKeys = typeof storage.getKeys === "function" ? await storage.getKeys() : Object.keys(await storage.get(null));
   const stale = existingKeys.filter(k =>
     k === liveIndex || k === trashIndex || k.startsWith(livePrefix) || k.startsWith(trashPrefix) ||
     k.startsWith("ttc:player-colors:") || k.startsWith("ttChatDraft:")
@@ -335,7 +335,9 @@ async function importHistoryBackup(payload) {
 
 chrome.runtime.onMessage.addListener((message, sender, reply) => {
   if (sender.id !== chrome.runtime.id || message?.channel !== "tt-history") return;
-  const popup = sender.url === chrome.runtime.getURL("popup.html");
+  const popupUrl = chrome.runtime.getURL("popup.html");
+  const popup = sender.url === popupUrl ||
+    !!(sender.url && (sender.url.startsWith(popupUrl + "?") || sender.url.startsWith(popupUrl + "#")));
   let site;
   try {
     const url = new URL(sender.url);
@@ -358,7 +360,7 @@ chrome.runtime.onMessage.addListener((message, sender, reply) => {
       case "clear": {
         const index = indexOf(await storage.get(liveIndex), liveIndex);
         for (const date of Object.keys(index.days)) await transferDay(date, false);
-        const keys = await storage.getKeys();
+        const keys = typeof storage.getKeys === "function" ? await storage.getKeys() : Object.keys(await storage.get(null));
         await storage.remove(keys.filter(key => key.startsWith("ttc:player-colors:")));
       }
     }

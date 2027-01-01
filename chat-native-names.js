@@ -79,6 +79,27 @@ const TTNativeChatNames = (() => {
   try { lang = normalizeLang(localStorage.getItem("tt-lang")); } catch {}
   let notice, noticeTimer, noticeAnchor, noticeObserver, noticeFade;
   let draftState, savedDraft = "", editedDraft = false;
+  let sendGraceUntil = 0, wasSending = false, graceTimer = 0;
+
+  function markSendInFlight(ms = 1400) {
+    wasSending = true;
+    sendGraceUntil = Math.max(sendGraceUntil, Date.now() + ms);
+    clearTimeout(graceTimer);
+    graceTimer = setTimeout(() => {
+      graceTimer = 0;
+      schedule(true, false);
+    }, ms + 60);
+  }
+
+  document.addEventListener("tt-chat-send-submit", () => markSendInFlight(1400));
+  document.addEventListener("keydown", event => {
+    const el = event.target;
+    if (!draftState || el !== draftState.stock) return;
+    if (event.key !== "Enter" || event.shiftKey || event.isComposing || event.repeat) return;
+    if (el.disabled || el.readOnly || !el.value.trim()) return;
+    if (/l-[a-f0-9]{16}/.test(el.value)) return;
+    markSendInFlight(1400);
+  }, true);
 
   function label(key) {
     return (LABELS[lang] || LABELS.en)[key];
@@ -112,14 +133,14 @@ const TTNativeChatNames = (() => {
     if (event.source !== window || event.origin !== location.origin ||
         event.data?.source !== "tt-bridge" || !event.data.data) return;
     const data = event.data.data;
-    if (data.type === "init") { setLanguage(data.lang); if (data.theme) document.documentElement.dataset.ttTheme = data.theme === "light" ? "light" : "dark"; }
+    if (data.type === "init") { setLanguage(data.lang); if (data.theme) document.documentElement.dataset.ttTheme = data.theme === "dark" ? "dark" : "light"; }
     else if (data.type === "lang") setLanguage(data.value);
-    else if (data.type === "theme") document.documentElement.dataset.ttTheme = data.value === "light" ? "light" : "dark";
+    else if (data.type === "theme") document.documentElement.dataset.ttTheme = data.value === "dark" ? "dark" : "light";
     else if (data.type === "reset") setLanguage("en");
   });
   window.addEventListener("storage", event => {
     if (event.key === "tt-lang") setLanguage(event.newValue);
-    else if (event.key === "tt-theme") document.documentElement.dataset.ttTheme = event.newValue === "light" ? "light" : "dark";
+    else if (event.key === "tt-theme") document.documentElement.dataset.ttTheme = event.newValue === "dark" ? "dark" : "light";
   });
 
   function rememberDraft(value) {
@@ -187,10 +208,15 @@ const TTNativeChatNames = (() => {
     const receive = siteChat._handleChatSendReceipt;
     const resize = siteChat._updateInputHeight;
     if (typeof receive === "function") siteChat._handleChatSendReceipt = function(receipt) {
-      const sentDraft = receipt != null && receipt !== "" && chat?.classList.contains("send");
+      const hadSend = chat?.classList.contains("send") || wasSending;
       const result = receive.apply(this, arguments);
-      if (sentDraft && siteChat.chat?.[0] === chat &&
-          !chat.classList.contains("send") && draftState?.stock.value === "") rememberDraft("");
+      if (hadSend && siteChat.chat?.[0] === chat &&
+          !chat.classList.contains("send") && draftState?.stock.value === "") {
+        wasSending = false;
+        sendGraceUntil = 0;
+        if (draftState.local) draftState.local.value = "";
+        rememberDraft("");
+      }
       return result;
     };
     if (typeof resize === "function") siteChat._updateInputHeight = function() {
@@ -316,7 +342,16 @@ const TTNativeChatNames = (() => {
       state.layoutObserver.observe(form, { box: "border-box" });
     }
     const state = draftState;
-    const offline = blocked && !chat.classList.contains("send");
+    const sendingNow = chat.classList.contains("send");
+    if (sendingNow) markSendInFlight(900);
+    const inSendGrace = sendingNow || Date.now() < sendGraceUntil;
+    if (!blocked && !sendingNow && stock.value === "" && (wasSending || Date.now() < sendGraceUntil)) {
+      wasSending = false;
+      sendGraceUntil = 0;
+      if (state.local) state.local.value = "";
+      rememberDraft("");
+    }
+    const offline = blocked && !inSendGrace;
     form.toggleAttribute("data-tt-offline", offline);
     const compState = !blocked ? "enabled" : offline ? "offline" : "disabled";
     if (chat.dataset.ttComposerState !== compState) chat.dataset.ttComposerState = compState;

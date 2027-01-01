@@ -1,98 +1,132 @@
+/* Official TankTrouble Dark Theme (chunky 3D bevels, dark charcoal surfaces) */
 .tt-lobby-tools {
   --tt-filter-ease: cubic-bezier(.16, .88, .28, 1);
   --tt-shell-duration: .16s;
-  --tt-lobby-text: #c6d4e6;
-  --tt-lobby-muted: #7f93ae;
-  --tt-lobby-surface: #0f1623;
-  --tt-lobby-card: #151e2e;
-  --tt-lobby-card-hover: #1c283d;
-  --tt-lobby-input-bg: #0b1019;
-  --tt-lobby-border: rgba(148, 163, 184, 0.18);
-  --tt-lobby-border-subtle: rgba(148, 163, 184, 0.11);
-  --tt-lobby-border-strong: rgba(56, 189, 248, 0.46);
-  --tt-lobby-accent-ring: rgba(56, 189, 248, 0.30);
-  --tt-lobby-pri-bg: linear-gradient(180deg, rgba(56, 189, 248, 0.16) 0%, rgba(14, 165, 233, 0.09) 100%);
-  --tt-lobby-pri-hover: linear-gradient(180deg, rgba(56, 189, 248, 0.24) 0%, rgba(14, 165, 233, 0.15) 100%);
-  --tt-lobby-pri-border: rgba(56, 189, 248, 0.34);
-  --tt-lobby-pri-hover-border: rgba(56, 189, 248, 0.60);
-  --tt-lobby-pri-text: #a9d9f6;
-  --tt-lobby-pri-hover-text: #d7eefc;
-  --tt-lobby-pri-shadow: inset 0 1px 0 rgba(186, 230, 253, .10), 0 1px 3px rgba(0, 0, 0, .24);
-  --tt-lobby-pri-hover-shadow: inset 0 1px 0 rgba(186, 230, 253, .16), 0 3px 10px rgba(56, 189, 248, .16);
-  --tt-lobby-sec-bg: linear-gradient(180deg, #1b2434 0%, #151d2b 100%);
-  --tt-lobby-sec-hover: linear-gradient(180deg, #222e42 0%, #1a2436 100%);
-  --tt-lobby-sec-border: rgba(148, 163, 184, 0.20);
-  --tt-lobby-sec-text: #c2d0e3;
-  --tt-lobby-sec-hover-text: #dce7f5;
-  --tt-lobby-sec-shadow: inset 0 1px 0 rgba(255, 255, 255, .06), 0 1px 3px rgba(0, 0, 0, .28);
-  --tt-lobby-sec-hover-shadow: inset 0 1px 0 rgba(255, 255, 255, .09), 0 3px 9px rgba(0, 0, 0, .36);
-  --tt-lobby-disabled-bg: #141c29;
-  --tt-lobby-disabled-border: rgba(148, 163, 184, 0.12);
-  --tt-lobby-disabled-text: #5a6c85;
-  --tt-lobby-shell-shadow: 0 14px 34px rgba(0, 0, 0, .52);
-  --tt-lobby-badge-bg: rgba(56, 189, 248, 0.11);
-  --tt-lobby-badge-border: rgba(56, 189, 248, 0.24);
-  --tt-lobby-badge-text: #7dd3fc;
-  --tt-lobby-count-bg: rgba(148, 163, 184, 0.10);
-  --tt-lobby-priority-bg: #201b13;
-  --tt-lobby-priority-border: rgba(217, 155, 38, 0.65);
-  --tt-lobby-fav-text: #fbbf24;
-  --tt-lobby-fav-bg: rgba(245, 158, 11, 0.14);
-  --tt-lobby-fav-border: rgba(251, 191, 36, 0.4);
-  --tt-lobby-premium-bg: rgba(245, 158, 11, 0.14);
-  --tt-lobby-premium-border: rgba(217, 155, 38, 0.55);
-  --tt-lobby-premium-text: #fcd34d;
+  --tt-lobby-ui-font: "Arial Rounded MT Bold", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --tt-lobby-body-font: Arial, Helvetica, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --tt-lobby-text: #edf1f7;
+  --tt-lobby-muted: #a6b0c0;
+  --tt-lobby-surface: #1e232b;
+  --tt-lobby-card: #262c36;
+  --tt-lobby-card-hover: #303744;
+  --tt-lobby-input-bg: #191e25;
+  --tt-lobby-border: #434c5c;
+  --tt-lobby-border-subtle: #3c4556;
+  --tt-lobby-border-strong: #4a9df0;
+  --tt-lobby-accent-ring: rgba(58, 150, 236, 0.36);
+  --tt-lobby-pri-bg: linear-gradient(180deg, #3a96ec 0%, #1c72c9 100%);
+  --tt-lobby-pri-hover: linear-gradient(180deg, #4ba3f5 0%, #2380dc 100%);
+  --tt-lobby-pri-border: #155aa1;
+  --tt-lobby-pri-hover-border: #11477f;
+  --tt-lobby-pri-text: #ffffff;
+  --tt-lobby-pri-hover-text: #ffffff;
+  --tt-lobby-pri-shadow: 0 2px 0 #11477f;
+  --tt-lobby-pri-hover-shadow: 0 2px 0 #11477f, 0 4px 10px rgba(28, 114, 201, .32);
+  --tt-lobby-sec-bg: linear-gradient(180deg, #3a4250 0%, #2a303b 100%);
+  --tt-lobby-sec-hover: linear-gradient(180deg, #454f60 0%, #323946 100%);
+  --tt-lobby-sec-border: #4e586a;
+  --tt-lobby-sec-text: #eef2f8;
+  --tt-lobby-sec-hover-text: #ffffff;
+  --tt-lobby-sec-shadow: 0 2px 0 #1d222b;
+  --tt-lobby-sec-hover-shadow: 0 2px 0 #1d222b, 0 3px 8px rgba(0, 0, 0, .35);
+  --tt-lobby-disabled-bg: #252b35;
+  --tt-lobby-disabled-border: #3a4250;
+  --tt-lobby-disabled-text: #6e7a8c;
+  --tt-lobby-shell-shadow: 0 14px 36px rgba(0, 0, 0, .58);
+  --tt-lobby-badge-bg: #243854;
+  --tt-lobby-badge-border: #3b5d8a;
+  --tt-lobby-badge-text: #9bc5ff;
+  --tt-lobby-count-bg: #303744;
+  --tt-lobby-priority-bg: #2d2618;
+  --tt-lobby-priority-border: #c9942a;
+  --tt-lobby-fav-text: #f5c04a;
+  --tt-lobby-fav-bg: #3f3216;
+  --tt-lobby-fav-border: #c9942a;
+  --tt-lobby-premium-bg: #3f3216;
+  --tt-lobby-premium-border: #c9942a;
+  --tt-lobby-premium-text: #ffd670;
   position: fixed;
   inset: 0;
   overflow: clip;
   z-index: 70;
   pointer-events: none;
-  font: 500 13px/1.35 system-ui, -apple-system, "Segoe UI", sans-serif;
+  font: 700 13px/1.35 var(--tt-lobby-body-font);
   color: var(--tt-lobby-text);
 }
 
+/* Official TankTrouble Light Theme (matches native TankTrouble / Maze Creator UI) */
 :root[data-tt-theme="light"] .tt-lobby-tools {
-  --tt-lobby-text: #273449;
-  --tt-lobby-muted: #64748b;
-  --tt-lobby-surface: #ffffff;
-  --tt-lobby-card: #f6f8fc;
-  --tt-lobby-card-hover: #edf2fa;
+  --tt-lobby-text: #222830;
+  --tt-lobby-muted: #5a6470;
+  --tt-lobby-surface: #f0f2f5;
+  --tt-lobby-card: #ffffff;
+  --tt-lobby-card-hover: #f5f8fc;
   --tt-lobby-input-bg: #ffffff;
-  --tt-lobby-border: rgba(15, 23, 42, 0.12);
-  --tt-lobby-border-subtle: rgba(15, 23, 42, 0.08);
-  --tt-lobby-border-strong: rgba(37, 99, 235, 0.42);
-  --tt-lobby-accent-ring: rgba(37, 99, 235, 0.26);
-  --tt-lobby-pri-bg: linear-gradient(180deg, #eff6ff 0%, #e4efff 100%);
-  --tt-lobby-pri-hover: linear-gradient(180deg, #e5f0ff 0%, #d6e7ff 100%);
-  --tt-lobby-pri-border: rgba(37, 99, 235, 0.30);
-  --tt-lobby-pri-hover-border: rgba(37, 99, 235, 0.52);
-  --tt-lobby-pri-text: #1d4ed8;
-  --tt-lobby-pri-hover-text: #1e40af;
-  --tt-lobby-pri-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), 0 1px 2px rgba(37, 99, 235, .08);
-  --tt-lobby-pri-hover-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 2px 7px rgba(37, 99, 235, .14);
-  --tt-lobby-sec-bg: linear-gradient(180deg, #ffffff 0%, #f5f8fc 100%);
-  --tt-lobby-sec-hover: linear-gradient(180deg, #ffffff 0%, #edf3fb 100%);
-  --tt-lobby-sec-border: rgba(15, 23, 42, 0.14);
-  --tt-lobby-sec-text: #334155;
-  --tt-lobby-sec-hover-text: #1e293b;
-  --tt-lobby-sec-shadow: inset 0 1px 0 #ffffff, 0 1px 3px rgba(15, 23, 42, .08);
-  --tt-lobby-sec-hover-shadow: inset 0 1px 0 #ffffff, 0 2px 7px rgba(15, 23, 42, .12);
-  --tt-lobby-disabled-bg: #f1f5f9;
-  --tt-lobby-disabled-border: #e2e8f0;
-  --tt-lobby-disabled-text: #94a3b8;
-  --tt-lobby-shell-shadow: 0 12px 28px rgba(15, 23, 42, .15);
-  --tt-lobby-badge-bg: #eef4ff;
-  --tt-lobby-badge-border: #d4e2fa;
-  --tt-lobby-badge-text: #1d4ed8;
-  --tt-lobby-count-bg: #e9eff8;
-  --tt-lobby-priority-bg: #fffcf2;
-  --tt-lobby-priority-border: #deb866;
+  --tt-lobby-border: #c3c9d1;
+  --tt-lobby-border-subtle: #d1d7e0;
+  --tt-lobby-border-strong: #1c72c9;
+  --tt-lobby-accent-ring: rgba(28, 114, 201, 0.28);
+  --tt-lobby-pri-bg: linear-gradient(180deg, #3a96ec 0%, #1c72c9 100%);
+  --tt-lobby-pri-hover: linear-gradient(180deg, #4ba3f5 0%, #2380dc 100%);
+  --tt-lobby-pri-border: #155aa1;
+  --tt-lobby-pri-hover-border: #11477f;
+  --tt-lobby-pri-text: #ffffff;
+  --tt-lobby-pri-hover-text: #ffffff;
+  --tt-lobby-pri-shadow: 0 2px 0 #11477f;
+  --tt-lobby-pri-hover-shadow: 0 2px 0 #11477f, 0 3px 9px rgba(28, 114, 201, .28);
+  --tt-lobby-sec-bg: linear-gradient(180deg, #ffffff 0%, #e1e5eb 100%);
+  --tt-lobby-sec-hover: linear-gradient(180deg, #ffffff 0%, #d7dde6 100%);
+  --tt-lobby-sec-border: #b5bec9;
+  --tt-lobby-sec-text: #2b323b;
+  --tt-lobby-sec-hover-text: #161b22;
+  --tt-lobby-sec-shadow: 0 2px 0 #9aa4b2;
+  --tt-lobby-sec-hover-shadow: 0 2px 0 #8d97a6, 0 3px 7px rgba(0, 0, 0, .10);
+  --tt-lobby-disabled-bg: #e6eaef;
+  --tt-lobby-disabled-border: #cfd5de;
+  --tt-lobby-disabled-text: #8c96a4;
+  --tt-lobby-shell-shadow: 0 14px 34px rgba(0, 0, 0, .24);
+  --tt-lobby-badge-bg: #e3eefc;
+  --tt-lobby-badge-border: #b6d3f7;
+  --tt-lobby-badge-text: #155aa1;
+  --tt-lobby-count-bg: #eef1f6;
+  --tt-lobby-priority-bg: #fffcf0;
+  --tt-lobby-priority-border: #e0b34c;
   --tt-lobby-fav-text: #92400e;
-  --tt-lobby-fav-bg: #fef3c7;
-  --tt-lobby-fav-border: #f59e0b;
+  --tt-lobby-fav-bg: #fde8a6;
+  --tt-lobby-fav-border: #e69514;
   --tt-lobby-premium-bg: #fef6dc;
   --tt-lobby-premium-border: #e2bd69;
   --tt-lobby-premium-text: #854d0e;
+}
+
+/* Native zero-jitter dock right below Message Color Lab inside #tertiaryContent */
+.tt-lobby-tools.tt-lobby-sidebar-dock {
+  position: relative;
+  inset: auto;
+  overflow: visible;
+  width: 100%;
+  height: 34px;
+  margin: 8px 0 2px;
+  box-sizing: border-box;
+  z-index: 70;
+  pointer-events: auto;
+}
+
+.tt-lobby-sidebar-dock .tt-lobby-toolbar {
+  position: absolute;
+  right: 0;
+  top: 0;
+  left: auto;
+  height: 32px;
+}
+
+/* Ensure the open Rooms panel always stacks above chat, raximg +, and gear */
+#tertiaryContent:has(.tt-lobby-room-shell.tt-filter-visible) {
+  position: relative;
+  z-index: 2147483646;
+}
+.tt-lobby-tools:has(.tt-lobby-room-shell.tt-filter-visible) {
+  z-index: 2147483646;
 }
 
 .tt-lobby-tools button {
@@ -100,12 +134,12 @@
   display: inline-grid;
   place-items: center;
   padding: 5px 10px;
-  border: 1px solid var(--tt-lobby-sec-border);
-  border-radius: 6px;
+  border: 2px solid var(--tt-lobby-sec-border);
+  border-radius: 7px;
   background: var(--tt-lobby-sec-bg);
   color: var(--tt-lobby-sec-text);
   box-shadow: var(--tt-lobby-sec-shadow);
-  font: inherit;
+  font: 800 12.5px/1.2 var(--tt-lobby-ui-font);
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
@@ -125,7 +159,7 @@
   box-shadow: 0 0 0 2px var(--tt-lobby-accent-ring);
 }
 
-.tt-lobby-tools button:active { transform: translateY(0.5px) scale(.985); }
+.tt-lobby-tools button:active { transform: translateY(1px); }
 .tt-lobby-tools button:disabled {
   background: var(--tt-lobby-disabled-bg) !important;
   color: var(--tt-lobby-disabled-text) !important;
@@ -163,12 +197,12 @@
   width: 30px;
   height: 30px;
   padding: 0;
-  border: 1px solid var(--tt-lobby-sec-border);
+  border: 2px solid var(--tt-lobby-sec-border);
   border-radius: 7px;
   background: var(--tt-lobby-sec-bg);
   color: var(--tt-lobby-sec-text);
   box-shadow: var(--tt-lobby-sec-shadow);
-  font: 600 16px/1 Arial, sans-serif;
+  font: 800 16px/1 var(--tt-lobby-ui-font);
   pointer-events: auto;
   transition: right .16s var(--tt-filter-ease), top .16s var(--tt-filter-ease), bottom .16s var(--tt-filter-ease),
     width .16s var(--tt-filter-ease), height .16s var(--tt-filter-ease),
@@ -209,8 +243,8 @@
 .tt-lobby-room-shell.tt-filter-visible {
   width: var(--tt-shell-width);
   height: min(var(--tt-shell-room), calc(42px + var(--tt-view-height)));
-  border-color: var(--tt-lobby-border);
-  border-radius: 10px;
+  border: 3px solid var(--tt-lobby-border);
+  border-radius: 11px;
   background: var(--tt-lobby-surface);
   box-shadow: var(--tt-lobby-shell-shadow);
 }
@@ -222,15 +256,16 @@
   top: -1px;
   right: -1px;
   grid-template-columns: minmax(0, 1fr) 12px;
-  gap: 2px;
+  gap: 4px;
   padding: 0 clamp(6px, calc((var(--tt-room-button-width, 136px) - 72px) / 8 + 6px), 10px);
-  border: 1px solid var(--tt-lobby-sec-border);
+  border: 2px solid var(--tt-lobby-pri-border);
   border-radius: 7px;
-  background: var(--tt-lobby-sec-bg);
-  color: var(--tt-lobby-sec-text);
-  box-shadow: var(--tt-lobby-sec-shadow);
-  font: 500 13px/1.35 system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
-  font-size: clamp(10px, calc((var(--tt-room-button-width, 136px) - 32px) / 4), 13px);
+  background: var(--tt-lobby-pri-bg);
+  color: var(--tt-lobby-pri-text);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
+  box-shadow: var(--tt-lobby-pri-shadow);
+  font: 800 13px/1.2 var(--tt-lobby-ui-font);
+  font-size: clamp(10.5px, calc((var(--tt-room-button-width, 136px) - 32px) / 4), 13px);
   transition: width .16s var(--tt-filter-ease), height .16s var(--tt-filter-ease),
     top .16s var(--tt-filter-ease), right .16s var(--tt-filter-ease), bottom .16s var(--tt-filter-ease),
     border-radius .16s var(--tt-filter-ease), background .14s ease, border-color .14s ease,
@@ -243,10 +278,10 @@
 }
 
 .tt-lobby-tools .tt-lobby-find:is(:hover, [aria-expanded="true"]) {
-  background: var(--tt-lobby-sec-hover);
-  border-color: var(--tt-lobby-border-strong);
-  color: var(--tt-lobby-sec-hover-text);
-  box-shadow: var(--tt-lobby-sec-hover-shadow);
+  background: var(--tt-lobby-pri-hover);
+  border-color: var(--tt-lobby-pri-hover-border);
+  color: var(--tt-lobby-pri-hover-text);
+  box-shadow: var(--tt-lobby-pri-hover-shadow);
 }
 
 .tt-lobby-room-shell.tt-filter-visible .tt-lobby-find {
@@ -269,7 +304,7 @@
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
-  font-weight: 500;
+  font-weight: 800;
 }
 
 .tt-lobby-room-shell .tt-lobby-find .tt-lobby-find-arrow {
@@ -323,6 +358,7 @@
   border-color: var(--tt-lobby-pri-border);
   background: var(--tt-lobby-pri-bg);
   color: var(--tt-lobby-pri-text);
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.35);
   box-shadow: var(--tt-lobby-pri-shadow);
 }
 
@@ -363,9 +399,10 @@
 .tt-lobby-search-form input {
   height: 30px;
   background: var(--tt-lobby-input-bg);
-  border: 1px solid var(--tt-lobby-border);
-  border-radius: 6px;
+  border: 2px solid var(--tt-lobby-border);
+  border-radius: 7px;
   color: var(--tt-lobby-text);
+  font: 700 12.5px/1.2 var(--tt-lobby-body-font);
   padding: 0 9px;
 }
 .tt-lobby-search-form input::placeholder { color: var(--tt-lobby-muted); }
@@ -437,8 +474,8 @@
 .tt-lobby-room {
   box-sizing: border-box;
   padding: 8px 9px;
-  border: 1px solid var(--tt-lobby-border-subtle);
-  border-radius: 8px;
+  border: 2px solid var(--tt-lobby-border-subtle);
+  border-radius: 9px;
   background: var(--tt-lobby-card);
   transition: background-color .18s ease, border-color .18s ease;
 }

@@ -17,6 +17,7 @@
       back: "Back", name: "Find a player", mute: "Mute", unmute: "Unmute", suggestions: "Recent players",
       alreadyMuted: "Already muted", noMuted: "No muted players.", noMatch: "No matching players.",
       empty: "Other players will appear here after they chat.", send: "Send", close: "Close chat",
+      lightTheme: "Light mode", copyLast: "Copy last", copyBtn: "Copy", copied: "Copied",
       native: "Local filter. The game's /i and /u commands work separately." },
     zh: { title: "聊天设置", system: "隐藏系统消息", stream: "流式消息", players: "屏蔽玩家",
       temporaryOnly: "仅临时显示新消息", temporaryHint: "只按条数和时长显示，不设高度。关闭后恢复原来的常显高度。",
@@ -27,12 +28,13 @@
       back: "返回", name: "搜索玩家", mute: "屏蔽", unmute: "取消屏蔽", suggestions: "最近发言的玩家",
       alreadyMuted: "已屏蔽", noMuted: "暂无已屏蔽的玩家。", noMatch: "没有匹配的玩家。",
       empty: "其他玩家发言后，名称会显示在这里。", send: "发送", close: "收起聊天",
+      lightTheme: "浅色模式", copyLast: "复制最近", copyBtn: "复制", copied: "已复制",
       native: "这是本地显示过滤。游戏的 /i 和 /u 命令可独立使用。" }
   };
   const canonical = name => (record.mentionName(name) || name).normalize("NFKC").trim().toLowerCase();
   let language = "en", preferences = {
     system: false, stream: false, temporaryOnly: false, hideInput: false, players: [], streamOptions: TT_STREAM_DEFAULTS, appearance: normalizeAppearance()
-  }, state, savedListOpen;
+  }, state, savedListOpen, savedCopyLastCount = 10;
 
   function normalizeAppearance(value) {
     return Object.fromEntries(Object.entries(APPEARANCE).map(([key, [fallback, min, max]]) => {
@@ -244,6 +246,11 @@
     ctx.system.setAttribute("aria-checked", preferences.system);
     ctx.stream.firstChild.textContent = t.stream;
     ctx.stream.setAttribute("aria-checked", preferences.stream);
+    ctx.lightThemeBtn.firstChild.textContent = t.lightTheme;
+    ctx.lightThemeBtn.setAttribute("aria-checked", String(document.documentElement.dataset.ttTheme === "light"));
+    ctx.copyLastLabel.textContent = t.copyLast;
+    if (!ctx.copyLastTimer) ctx.copyLastBtn.textContent = t.copyBtn;
+    if (document.activeElement !== ctx.copyLastInput) ctx.copyLastInput.value = String(savedCopyLastCount);
     ctx.streamOptions.firstChild.textContent = t.streamOptions;
     ctx.temporary.firstChild.textContent = t.temporaryOnly;
     ctx.temporary.setAttribute("aria-checked", preferences.temporaryOnly);
@@ -299,6 +306,37 @@
     });
   }
 
+  function syncRaximgButton(ctx) {
+    if (!document.documentElement.hasAttribute("data-raximg-active")) return;
+    const picker = document.querySelector(".tt-picker-toggle");
+    if (!picker) return;
+    const form = ctx.form.getBoundingClientRect();
+    if (!form.width || !form.height) return;
+    const bubble = currentBubble(ctx)?.getBoundingClientRect();
+    const anchorLeft = bubble && bubble.width ? Math.min(form.left, bubble.left) : form.left;
+    const left = Math.max(4, Math.round(anchorLeft - 28));
+    const top = Math.max(4, Math.min(window.innerHeight - 28, Math.round(form.top + (form.height - 23) / 2)));
+    picker.classList.add("tt-bc-raximg-left");
+    if (picker.style.getPropertyValue("--tt-raximg-left") !== left + "px") {
+      picker.style.setProperty("--tt-raximg-left", left + "px");
+    }
+    if (picker.style.getPropertyValue("--tt-raximg-top") !== top + "px") {
+      picker.style.setProperty("--tt-raximg-top", top + "px");
+    }
+  }
+
+  function trackChatSlide(ctx, ms = 240) {
+    ctx.slideUntil = Math.max(ctx.slideUntil || 0, performance.now() + ms);
+    if (ctx.slideFrame) return;
+    const tick = now => {
+      ctx.slideFrame = 0;
+      if (state !== ctx || !ctx.chat.isConnected) return;
+      layout(ctx);
+      if (now < ctx.slideUntil) ctx.slideFrame = requestAnimationFrame(tick);
+    };
+    ctx.slideFrame = requestAnimationFrame(tick);
+  }
+
   function layout(ctx, opening = false) {
     if (!isOpen(ctx) || !ctx.chat.isConnected ||
         (preferences.stream && preferences.hideInput && !ctx.editing && !ctx.open && !ctx.pinned && !ctx.keyboard)) {
@@ -345,6 +383,7 @@
     for (const [name, value] of Object.entries(options)) {
       if (ctx.dock.style.getPropertyValue(name) !== value) ctx.dock.style.setProperty(name, value);
     }
+    syncRaximgButton(ctx);
   }
 
   function fit(ctx) {
@@ -435,6 +474,9 @@
 
   function sendDraft(ctx) {
     if (!isOpen(ctx) || !ctx.input.value.trim() || ctx.input.disabled || ctx.composing) return;
+    const now = Date.now();
+    if (now - (ctx.lastSendAt || 0) < 400) return;
+    ctx.lastSendAt = now;
     ctx.input.focus({ preventScroll: true });
     ctx.input.dispatchEvent(new KeyboardEvent("keydown", {
       key: "Enter", code: "Enter", keyCode: 13, which: 13, bubbles: true, cancelable: true
@@ -526,7 +568,7 @@
       const step = key === "ArrowDown" ? 1 : -1;
       select(ctx, controls[(controls.indexOf(target) + step + controls.length) % controls.length]);
     } else if (key === "Escape" || (key === "ArrowLeft" &&
-        (!(target === ctx.search || numberField) || target.selectionEnd === 0))) {
+        (!(target === ctx.search || target === ctx.copyLastInput || numberField) || target.selectionEnd === 0))) {
       event.preventDefault();
       if (ctx.view) showView(ctx, 0, true);
       else dismiss(ctx, true);
@@ -536,7 +578,10 @@
     } else if (key === "Enter" && numberField) {
       event.preventDefault();
       saveNumberField(target);
-    } else if (key === "Enter" || (key === " " && target !== ctx.search)) {
+    } else if (key === "Enter" && target === ctx.copyLastInput) {
+      event.preventDefault();
+      ctx.copyLastBtn.click();
+    } else if (key === "Enter" || (key === " " && target !== ctx.search && target !== ctx.copyLastInput)) {
       event.preventDefault();
       (target === ctx.search ? ctx.add : target).click();
     }
@@ -570,13 +615,19 @@
       clearTimeout(state.hoverTimer);
       clearTimeout(state.leaveTimer);
       clearTimeout(state.resetMotionEnd);
+      clearTimeout(state.copyLastTimer);
       cancelAnimationFrame(state.layoutFrame);
+      cancelAnimationFrame(state.slideFrame);
       state.dock.remove();
       state.send.remove();
       state.form.classList.remove("tt-chat-compose");
       state = null;
     }
-    if (!input || state) return;
+    if (state) {
+      if (isOpen(state)) syncRaximgButton(state);
+      return;
+    }
+    if (!input) return;
 
     const send = button("tt-chat-send");
     send.disabled = input.disabled || input.readOnly;
@@ -619,7 +670,19 @@
     const resetIcon = make("span", "tt-filter-reset-range-icon", "↺");
     resetIcon.setAttribute("aria-hidden", "true");
     resetRange.append(make("span"), resetIcon);
-    views[0].append(system, stream, streamOptions, appearanceOptions, players, resetRange);
+    const lightThemeBtn = button("tt-filter-option");
+    lightThemeBtn.setAttribute("role", "switch");
+    lightThemeBtn.append(make("span"), make("span", "tt-filter-switch"));
+    const copyLastRow = make("div", "tt-filter-copy-last");
+    const copyLastLabel = make("span");
+    const copyLastInput = make("input");
+    copyLastInput.type = "text";
+    copyLastInput.inputMode = "numeric";
+    copyLastInput.maxLength = 3;
+    copyLastInput.value = String(savedCopyLastCount);
+    const copyLastBtn = button("tt-filter-copy-last-btn");
+    copyLastRow.append(copyLastLabel, copyLastInput, copyLastBtn);
+    views[0].append(system, stream, lightThemeBtn, copyLastRow, streamOptions, appearanceOptions, players, resetRange);
     const back = button("tt-filter-option tt-filter-back");
     const entry = make("div", "tt-filter-entry");
     const search = make("input");
@@ -680,8 +743,8 @@
     document.body.append(dock);
 
     const ctx = { body, chat, form, input, send, dock, menu, gear, contents, heading,
-      views, cursors, system, stream, streamOptions, temporary, temporaryHint, hideInput: hideInputBtn, hideInputHint, appearanceOptions, numberPanels, resetRange,
-      players, count, back, search, add, list, native, view: 0, layoutFrame: 0,
+      views, cursors, system, stream, lightThemeBtn, copyLastLabel, copyLastInput, copyLastBtn, streamOptions, temporary, temporaryHint, hideInput: hideInputBtn, hideInputHint, appearanceOptions, numberPanels, resetRange,
+      players, count, back, search, add, list, native, view: 0, layoutFrame: 0, slideFrame: 0, slideUntil: 0, copyLastTimer: 0,
       open: false, editing: form.contains(document.activeElement) && document.activeElement.matches("textarea"), muted: new Set(), own: new Set(), recent: new Map(),
       events: new AbortController(), rowAnimations: new WeakMap() };
     state = ctx;
@@ -728,6 +791,47 @@
     listen(input, "compositionend", () => { ctx.composing = false; });
     listen(system, "click", () => save({ ...preferences, system: !preferences.system }));
     listen(stream, "click", () => save({ ...preferences, stream: !preferences.stream }));
+    listen(lightThemeBtn, "click", () => {
+      const next = document.documentElement.dataset.ttTheme === "light" ? "dark" : "light";
+      document.documentElement.dataset.ttTheme = next;
+      chrome.storage.local.set({ uiTheme: next }).catch(() => {});
+      lightThemeBtn.setAttribute("aria-checked", String(next === "light"));
+    });
+    function triggerCopyLast() {
+      const parsed = parseInt(copyLastInput.value.trim(), 10);
+      const n = Number.isFinite(parsed) ? Math.max(1, Math.min(500, parsed)) : savedCopyLastCount;
+      savedCopyLastCount = n;
+      copyLastInput.value = String(n);
+      chrome.storage.local.set({ copyLastCount: n }).catch(() => {});
+      chat.dataset.ttCopyLastCount = String(n);
+      chat.dispatchEvent(new Event("tt-chat-copy-last"));
+    }
+    listen(copyLastBtn, "click", triggerCopyLast);
+    listen(copyLastInput, "change", () => {
+      const parsed = parseInt(copyLastInput.value.trim(), 10);
+      if (Number.isFinite(parsed) && parsed >= 1 && parsed <= 500) {
+        savedCopyLastCount = parsed;
+        chrome.storage.local.set({ copyLastCount: parsed }).catch(() => {});
+      }
+      copyLastInput.value = String(savedCopyLastCount);
+    });
+    listen(chat, "tt-chat-copy-last-done", () => {
+      let copied = 0;
+      try { copied = JSON.parse(chat.dataset.ttCopyLastResult || "{}").copied || 0; } catch {}
+      const t = labels[language];
+      copyLastBtn.textContent = copied ? `${t.copied} ${copied}` : "0";
+      clearTimeout(ctx.copyLastTimer);
+      ctx.copyLastTimer = setTimeout(() => {
+        ctx.copyLastTimer = 0;
+        copyLastBtn.textContent = labels[language].copyBtn;
+      }, 1400);
+    });
+    listen(chat, "transitionrun", e => {
+      if (e.target === chat && (e.propertyName === "left" || e.propertyName === "top")) trackChatSlide(ctx, 240);
+    });
+    listen(chat, "transitionend", e => {
+      if (e.target === chat && (e.propertyName === "left" || e.propertyName === "top")) layout(ctx);
+    });
     listen(streamOptions, "click", () => showView(ctx, 2, ctx.keyboard));
     listen(temporary, "click", () => save({ ...preferences, temporaryOnly: !preferences.temporaryOnly }));
     listen(hideInputBtn, "click", () => save({ ...preferences, hideInput: !preferences.hideInput }));
@@ -828,6 +932,7 @@
     const chatInteraction = [
       ".chatMessage", ".tt-copy-icon", ".tt-copy-menu", ".tt-check", ".tt-multi-bar",
       ".tt-chat-filter-dock", ".tt-history-mention-notice", ".tt-lobby-tools", ".tt-lobby-room-shell",
+      ".tt-picker-toggle", ".tt-picker-panel", ".tt-draft-preview",
       "#chat",
       "button, a, input, textarea, select, label, summary, [role=button], [role=menu], [contenteditable=true]"
     ].join(",");
@@ -999,6 +1104,8 @@
     language = data.lang === "zh" ? "zh" : "en";
     if (data.uiTheme === "light" || data.uiTheme === "dark") {
       document.documentElement.dataset.ttTheme = data.uiTheme;
+    } else if (!document.documentElement.dataset.ttTheme) {
+      document.documentElement.dataset.ttTheme = "light";
     }
     const value = data[key];
     preferences = { system: value?.system === true, stream: value?.stream === true, temporaryOnly: value?.temporaryOnly === true,
@@ -1022,15 +1129,29 @@
       state?.feed.setIdleHeight(streamIdleHeight, streamIdleRefHeight);
     }
     if (area === "local" && changes.uiTheme) {
-      document.documentElement.dataset.ttTheme = changes.uiTheme.newValue === "light" ? "light" : "dark";
+      const nextTheme = changes.uiTheme.newValue === "dark" ? "dark" : "light";
+      document.documentElement.dataset.ttTheme = nextTheme;
+      state?.lightThemeBtn?.setAttribute("aria-checked", String(nextTheme === "light"));
+    }
+    if (area === "local" && changes.copyLastCount) {
+      const nextN = Number(changes.copyLastCount.newValue);
+      if (Number.isFinite(nextN) && nextN >= 1 && nextN <= 500) {
+        savedCopyLastCount = Math.round(nextN);
+        if (state?.copyLastInput && document.activeElement !== state.copyLastInput) {
+          state.copyLastInput.value = String(savedCopyLastCount);
+        }
+      }
     }
     if (area === "local" && (changes.lang || changes[key])) chrome.storage.local.get(["lang", key, "uiTheme"]).then(readSettings);
   });
-  chrome.storage.local.get(["lang", key, "chatListOpen", "chatStreamIdleHeight", "chatStreamIdleRefHeight", "uiTheme"]).then(data => {
+  chrome.storage.local.get(["lang", key, "chatListOpen", "chatStreamIdleHeight", "chatStreamIdleRefHeight", "uiTheme", "copyLastCount"]).then(data => {
     streamIdleHeight = Number.isFinite(data.chatStreamIdleHeight) ? data.chatStreamIdleHeight : null;
     streamIdleRefHeight = Number.isFinite(data.chatStreamIdleRefHeight) && data.chatStreamIdleRefHeight > 0 ? data.chatStreamIdleRefHeight : null;
     state?.feed.setIdleHeight(streamIdleHeight, streamIdleRefHeight);
     savedListOpen = data.chatListOpen;
+    if (Number.isFinite(Number(data.copyLastCount)) && Number(data.copyLastCount) >= 1 && Number(data.copyLastCount) <= 500) {
+      savedCopyLastCount = Math.round(Number(data.copyLastCount));
+    }
     readSettings(data);
     setInterval(bind, 160);
   });
